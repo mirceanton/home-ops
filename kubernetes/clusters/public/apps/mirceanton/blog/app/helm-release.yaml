@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/mirceanton.com
-              tag: 2026.11.28@sha256:b61e604dc25ed46c1431116fa2c0caa1bdcd84c69a5efaeb91309dda2452e712
+              tag: 2026.11.28@sha256:ddf297d91ae067837cb624ec1fa69e22d2a2eb0517d16845687ec45ec69f84e5
 
             env:
               NGINX_ENTRYPOINT_QUIET_LOGS: "1"
