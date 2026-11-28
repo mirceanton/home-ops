@@ -22,10 +22,7 @@
     {
       "description": "The blog and links sites are my own static nginx images, built from my own repos and tagged with CalVer (so the CalVer rule above would otherwise block automerge for their digest bumps). Automerge them straight to main as a branch merge, with no PR. Must stay below the CalVer rule so it wins",
       "matchDatasources": ["docker"],
-      "matchPackageNames": [
-        "ghcr.io/mirceanton/mirceanton.com",
-        "ghcr.io/mirceanton/links.mirceanton.com"
-      ],
+      "matchPackageNames": ["ghcr.io/mirceanton/mirceanton.com", "ghcr.io/mirceanton/links.mirceanton.com"],
       "automerge": true,
       "automergeType": "branch"
     },
