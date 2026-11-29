@@ -24,13 +24,14 @@ spec:
           git-sync:
             image:
               repository: registry.k8s.io/git-sync/git-sync
-              tag: v4.7.1
+              tag: v4.8.1
             args:
               - --repo=https://github.com/homarr-labs/dashboard-icons.git
               - --root=/tmp/git
               - --link=icons
               - --one-time
               - --depth=1
+              - --git-config=safe.directory:/tmp/git
             resources:
               requests:
                 cpu: 5m
