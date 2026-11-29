@@ -5,7 +5,7 @@ metadata:
   name: renovate-cache
 spec:
   accessModes: [ReadWriteOnce]
-  storageClassName: openebs-zfs-cache
+  storageClassName: openebs-zfs
   resources:
     requests:
       storage: 10Gi

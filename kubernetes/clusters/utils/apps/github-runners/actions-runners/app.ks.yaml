@@ -8,9 +8,9 @@ spec:
   interval: 10m
   prune: true
   wait: false
-  targetNamespace: github-actions
+  targetNamespace: github-runners
 
-  path: ./kubernetes/clusters/home/apps/github-actions/actions-runners/app
+  path: ./kubernetes/clusters/utils/apps/github-runners/actions-runners/app
   sourceRef:
     kind: GitRepository
     name: flux-system

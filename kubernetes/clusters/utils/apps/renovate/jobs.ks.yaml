@@ -8,21 +8,22 @@ spec:
   interval: 10m
   prune: true
   wait: true
-  targetNamespace: github-actions
+  targetNamespace: renovate
 
-  path: ./kubernetes/clusters/home/apps/github-actions/renovate/jobs
-  components:
-    - ../../../../../../components/dragonfly/
+  path: ./kubernetes/clusters/utils/apps/renovate/jobs
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
 
   postBuild:
-    substitute:
-      APP: renovate
+    substitute: {}
 
   dependsOn:
     - name: renovate-operator
+    - name: 1password-connect
+      namespace: security-system
     - name: dragonfly-operator
       namespace: database-system
+    - name: openebs
+      namespace: storage-system

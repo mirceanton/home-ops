@@ -15,9 +15,9 @@ concurrency:
 jobs:
   konflate:
     name: Trigger Konflate
-    # Runs on the in-cluster self-hosted runner (infra-runners scale set) so it
-    # can reach konflate's ClusterIP directly instead of waiting on its 30m
-    # poll. Also lets it reach the in-cluster 1Password Connect server directly.
+    # Runs on the self-hosted runner (infra-runners scale set, utils cluster) so it
+    # can reach konflate on the LAN instead of waiting on its 30m poll. Also lets
+    # it reach the LAN-only 1Password Connect server directly.
     runs-on: infra-runners
     steps:
       - name: Load push token from 1Password
@@ -35,4 +35,4 @@ jobs:
         run: |
           curl -sf -X POST \
             -H "Authorization: Bearer ${KONFLATE_PUSH_TOKEN}" \
-            "http://konflate.github-actions.svc.cluster.local:8080/api/prs/${PR_NUMBER}/refresh"
+            "https://konflate.home.mirceanton.com/api/prs/${PR_NUMBER}/refresh"

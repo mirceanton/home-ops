@@ -35,8 +35,8 @@ spec:
 
     resources:
       requests:
-        cpu: 100m
-        memory: 128Mi
+        cpu: 50m
+        memory: 96Mi
       limits:
         memory: 256Mi
 
@@ -49,35 +49,19 @@ spec:
       deleteSuccessfulJobs: false
       # -- TTL for finished renovate jobs in seconds, -1 means they are kept forever
       jobTTLSecondsAfterFinished: -1
-      # -- global limit for concurrent renovate executor jobs across all RenovateJobs (0 = unlimited)
-      globalParallelismLimit: 0
+      # -- global limit for concurrent renovate executor jobs across all RenovateJobs (0 = unlimited); capped at two so the Zimaboard is never swamped
+      globalParallelismLimit: 2
 
     logging:
       level: info
       format: json
 
-    auth:
-      oidc:
-        enabled: true
-        issuerUrl: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
-        clientId: renovate-operator
-        existingSecret: renovate-operator-oidc-secret
-        # the operator auto-detects its callback URL's scheme from `ingress.tls`,
-        # which is unset here since we route via Gateway API instead of Ingress
-        redirectScheme: https
-
-    # authentication only, no per-job access rules - every authenticated user is an admin
-    authorization: { enabled: false }
-
+    #? No Keycloak on this cluster, so there is no OIDC and no HTTPRoute: the UI is reachable
+    #? with `kubectl port-forward` only.
     webhook: { enabled: false }
-    route:
-      enabled: true
-      hostnames: ["renovate.home.mirceanton.com"]
-      parentRefs:
-        - name: envoy-internal
-          namespace: network-system
+    route: { enabled: false }
 
     metrics:
       enabled: true
-      serviceMonitor: { enabled: true }
+      serviceMonitor: { enabled: false } #? no prometheus-operator CRDs on this cluster
       dashboard: { enabled: false }
