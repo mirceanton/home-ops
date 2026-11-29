@@ -31,6 +31,7 @@ spec:
               - --link=icons
               - --one-time
               - --depth=1
+              - --git-config=safe.directory:/tmp/git
             resources:
               requests:
                 cpu: 5m
