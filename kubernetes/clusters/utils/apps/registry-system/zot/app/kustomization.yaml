@@ -6,6 +6,7 @@ resources:
   - ./external-secret.yaml
   - ./helm-release.yaml
   - ./oci-repository.yaml
+  - ./push-secret.yaml
   - ./zot-data.pvc.yaml
 
 generatorOptions:

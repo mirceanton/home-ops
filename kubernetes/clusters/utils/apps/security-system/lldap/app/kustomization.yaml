@@ -7,3 +7,4 @@ resources:
   - ./helm-release.yaml
   - ./lldap-data.pvc.yaml
   - ./oci-repository.yaml
+  - ./push-secret.yaml

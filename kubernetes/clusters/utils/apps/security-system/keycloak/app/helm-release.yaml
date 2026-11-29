@@ -46,9 +46,6 @@ spec:
               KC_HEALTH_ENABLED: "true"
               #? single replica, no cluster discovery
               KC_CACHE: local
-            envFrom:
-              - secretRef:
-                  name: keycloak-secret
             probes:
               liveness:
                 enabled: true

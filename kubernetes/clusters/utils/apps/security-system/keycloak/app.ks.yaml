@@ -22,10 +22,6 @@ spec:
       APP: *app
 
   dependsOn:
-    - name: external-secrets-operator
-      namespace: security-system
-    - name: 1password-connect
-      namespace: security-system
     - name: openebs
       namespace: storage-system
     - name: envoy-gateway

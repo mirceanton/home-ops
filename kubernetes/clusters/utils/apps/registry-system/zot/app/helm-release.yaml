@@ -85,7 +85,7 @@ spec:
             readOnly: true
       auth:
         type: secret
-        name: zot-htpasswd
+        name: zot-admin
         globalMounts:
           - path: /etc/zot-auth
             readOnly: true

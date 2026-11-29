@@ -28,13 +28,22 @@ spec:
               TZ: Europe/Bucharest
               LLDAP_LDAP_BASE_DN: dc=mirceanton,dc=com
               LLDAP_HTTP_URL: https://lldap.admin.mirceanton.com
+              #? keeps the admin password equal to the generated one, also on migrated data
+              LLDAP_FORCE_LDAP_USER_PASS_RESET: always
+              LLDAP_LDAP_USER_PASS:
+                valueFrom:
+                  secretKeyRef:
+                    name: lldap-admin
+                    key: password
               LLDAP_SMTP_OPTIONS__ENABLE_PASSWORD_RESET: "true"
               LLDAP_SMTP_OPTIONS__SERVER: smtp.migadu.com
               LLDAP_SMTP_OPTIONS__PORT: "465"
               LLDAP_SMTP_OPTIONS__SMTP_ENCRYPTION: TLS
             envFrom:
               - secretRef:
-                  name: lldap-secret
+                  name: lldap-jwt
+              - secretRef:
+                  name: lldap-smtp
             probes:
               liveness: &probe
                 enabled: true
