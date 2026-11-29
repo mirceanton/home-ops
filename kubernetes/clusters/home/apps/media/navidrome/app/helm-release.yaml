@@ -20,7 +20,7 @@ spec:
           navidrome:
             image:
               repository: ghcr.io/navidrome/navidrome
-              tag: 0.64.2
+              tag: 0.65.0
             env:
               ND_DATAFOLDER: /data
               ND_ENABLEDOWNLOADS: "true"
