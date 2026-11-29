@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: keycloak
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: keycloak
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      keycloak:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: quay.io/keycloak/keycloak
+              tag: 26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+            args: ["start"]
+            env:
+              TZ: Europe/Bucharest
+              KC_DB: postgres
+              KC_DB_URL_HOST: keycloak-postgres-rw
+              KC_DB_URL_DATABASE: keycloak
+              KC_DB_USERNAME:
+                valueFrom:
+                  secretKeyRef:
+                    name: keycloak-postgres-app
+                    key: username
+              KC_DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: keycloak-postgres-app
+                    key: password
+              KC_HOSTNAME: https://keycloak.admin.mirceanton.com
+              KC_HTTP_ENABLED: "true"
+              KC_PROXY_HEADERS: xforwarded
+              KC_HEALTH_ENABLED: "true"
+              #? single replica, no cluster discovery
+              KC_CACHE: local
+            envFrom:
+              - secretRef:
+                  name: keycloak-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health/live, port: 9000 }
+                  periodSeconds: 10
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health/ready, port: 9000 }
+                  periodSeconds: 10
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health/started, port: 9000 }
+                  periodSeconds: 5
+                  failureThreshold: 120
+            resources:
+              requests:
+                cpu: 100m
+                memory: 768Mi
+              limits:
+                memory: 2Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              #? `start` rebuilds the server under /opt/keycloak on boot
+              readOnlyRootFilesystem: false
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 0
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      app:
+        controller: keycloak
+        ports:
+          http:
+            port: 8080
+
+    route:
+      app:
+        hostnames: ["keycloak.admin.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+            sectionName: https

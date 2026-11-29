@@ -1,0 +1,100 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: lldap
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: lldap
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      lldap:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lldap/lldap
+              tag: 2026-09-22-alpine-rootless@sha256:0b694bb4cf324f2b918c73db13a6518926e5de6a73996c27e0238b1f3d342aae
+            env:
+              TZ: Europe/Bucharest
+              LLDAP_LDAP_BASE_DN: dc=mirceanton,dc=com
+              LLDAP_HTTP_URL: https://lldap.admin.mirceanton.com
+              LLDAP_SMTP_OPTIONS__ENABLE_PASSWORD_RESET: "true"
+              LLDAP_SMTP_OPTIONS__SERVER: smtp.migadu.com
+              LLDAP_SMTP_OPTIONS__PORT: "465"
+              LLDAP_SMTP_OPTIONS__SMTP_ENCRYPTION: TLS
+            envFrom:
+              - secretRef:
+                  name: lldap-secret
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health, port: 17170 }
+                  periodSeconds: 10
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health, port: 17170 }
+                  periodSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      app:
+        controller: lldap
+        ports:
+          http:
+            port: 17170
+          ldap:
+            port: 3890
+
+    route:
+      app:
+        hostnames: ["lldap.admin.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+            sectionName: https
+
+    persistence:
+      data:
+        existingClaim: lldap-data
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
