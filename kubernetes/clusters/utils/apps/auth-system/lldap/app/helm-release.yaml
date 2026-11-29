@@ -1,0 +1,107 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app lldap
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: lldap
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      lldap:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        #? sqlite on a single RWO volume: never run two pods at once
+        strategy: Recreate
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lldap/lldap
+              tag: 2026-09-22-alpine-rootless
+            env:
+              TZ: Europe/Bucharest
+              LLDAP_LDAP_BASE_DN: dc=mirceanton,dc=com
+              LLDAP_HTTP_URL: https://lldap.admin.mirceanton.com
+              LLDAP_DATABASE_URL: sqlite:///data/users.db?mode=rwc
+              LLDAP_SMTP_OPTIONS__ENABLE_PASSWORD_RESET: "true"
+              LLDAP_SMTP_OPTIONS__SERVER: smtp.migadu.com
+              LLDAP_SMTP_OPTIONS__PORT: "465"
+              LLDAP_SMTP_OPTIONS__SMTP_ENCRYPTION: TLS
+            envFrom:
+              - secretRef:
+                  name: lldap-secret
+
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+
+    service:
+      app:
+        controller: lldap
+        ports:
+          http:
+            port: 17170
+          ldap:
+            port: 3890
+
+    route:
+      app:
+        hostnames: ["lldap.admin.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 17170
+
+    persistence:
+      data:
+        enabled: true
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        storageClass: openebs-zfs
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

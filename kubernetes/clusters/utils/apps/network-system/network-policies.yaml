@@ -54,6 +54,22 @@ spec:
               control-plane: envoy-gateway
       ports:
         - { port: 18000, protocol: TCP }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: auth-system }
+          podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/instance, operator: In, values: [keycloak, lldap] }
+      ports:
+        - { port: 8080, protocol: TCP } #? keycloak
+        - { port: 17170, protocol: TCP } #? lldap web UI
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: registry-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: zot }
+      ports:
+        - { port: 5000, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? Serves xDS to the proxies and a webhook to the API server.

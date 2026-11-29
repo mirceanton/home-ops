@@ -1,0 +1,28 @@
+---
+# Keycloak's database. The realm itself is declarative (terraform/keycloak in
+# truenas-terraform), so this only needs to survive pod restarts; there is no S3 on
+# this cluster yet, so no WAL archiving/backups are configured.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: keycloak-postgres
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+
+  bootstrap:
+    initdb:
+      database: keycloak
+      owner: keycloak
+
+  storage:
+    storageClass: openebs-zfs
+    size: 4Gi
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 128Mi
+    limits:
+      memory: 512Mi

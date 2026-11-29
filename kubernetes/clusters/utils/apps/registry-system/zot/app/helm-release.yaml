@@ -1,0 +1,104 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app zot
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: zot
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      zot:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/project-zot/zot-linux-amd64
+              tag: v2.1.23
+            args: ["serve", "/etc/zot/config.json"]
+
+            #? distroless image: no shell or curl, so only TCP probes are possible
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
+
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+
+    service:
+      app:
+        controller: zot
+        ports:
+          http:
+            port: 5000
+
+    route:
+      app:
+        hostnames: ["registry.admin.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+
+    persistence:
+      data:
+        enabled: true
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 50Gi
+        storageClass: openebs-zfs
+        globalMounts:
+          - path: /var/lib/registry
+      config:
+        type: configMap
+        name: zot-config
+        globalMounts:
+          - path: /etc/zot/config.json
+            subPath: config.json
+            readOnly: true
+      htpasswd:
+        type: secret
+        name: zot-htpasswd
+        globalMounts:
+          - path: /etc/zot/htpasswd
+            subPath: htpasswd
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

@@ -1,0 +1,113 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app keycloak
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: keycloak
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      keycloak:
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        containers:
+          app:
+            image:
+              repository: quay.io/keycloak/keycloak
+              tag: 26.8.2
+            args: ["start"]
+            env:
+              TZ: Europe/Bucharest
+              KC_DB: postgres
+              KC_DB_URL: jdbc:postgresql://keycloak-postgres-rw.auth-system.svc.cluster.local:5432/keycloak
+              KC_DB_USERNAME:
+                valueFrom:
+                  secretKeyRef: { name: keycloak-postgres-app, key: username }
+              KC_DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef: { name: keycloak-postgres-app, key: password }
+              KC_HOSTNAME: https://keycloak.admin.mirceanton.com
+              KC_HTTP_ENABLED: "true"
+              KC_PROXY_HEADERS: xforwarded
+              KC_HEALTH_ENABLED: "true"
+              #? keep the heap inside the container limit
+              JAVA_OPTS_KC_HEAP: -XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=30
+            envFrom:
+              - secretRef:
+                  name: keycloak-secret
+
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health/live, port: 9000 }
+                  periodSeconds: 10
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health/ready, port: 9000 }
+                  periodSeconds: 10
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health/ready, port: 9000 }
+                  periodSeconds: 5
+                  failureThreshold: 60
+
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
+
+            #? Without --optimized, `start` re-augments Quarkus at boot (KC_DB is set at runtime),
+            #? which writes under /opt/keycloak, so the root filesystem cannot be read-only.
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: false
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+
+    service:
+      app:
+        controller: keycloak
+        ports:
+          http:
+            port: 8080
+
+    route:
+      app:
+        hostnames: ["keycloak.admin.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
