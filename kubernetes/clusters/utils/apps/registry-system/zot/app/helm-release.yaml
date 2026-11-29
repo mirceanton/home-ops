@@ -68,7 +68,7 @@ spec:
       app:
         hostnames: ["registry.admin.mirceanton.com"]
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-registry
             namespace: network-system
             sectionName: https
 

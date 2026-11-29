@@ -7,3 +7,5 @@ resources:
   - ./envoy-proxy.yaml
   - ./gateway-class.yaml
   - ./gateway.yaml
+  - ./gateway-keycloak.yaml
+  - ./gateway-registry.yaml

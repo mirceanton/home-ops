@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/gateway_v1.json
+#? Own address, so the router can allow other VLANs to reach registry and nothing else.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-registry
+  annotations:
+    external-dns.kubernetes.io/target: &loadbalancerIP 10.0.20.17
+spec:
+  gatewayClassName: envoy-internal
+
+  infrastructure:
+    annotations:
+      metallb.io/loadBalancerIPs: *loadbalancerIP
+
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces: { from: Same } #? same namespace only, for https redirect
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: registry.admin.mirceanton.com
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels: { kubernetes.io/metadata.name: registry-system }
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: admin-mirceanton-tls

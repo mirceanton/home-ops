@@ -46,7 +46,7 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: network-system }
           podSelector:
             matchLabels:
-              gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+              gateway.envoyproxy.io/owning-gateway-name: envoy-registry
       ports:
         - { port: 5000, protocol: TCP }
   egress:

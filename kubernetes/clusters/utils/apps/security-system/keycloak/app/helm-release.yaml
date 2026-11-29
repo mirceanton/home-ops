@@ -98,6 +98,6 @@ spec:
       app:
         hostnames: ["keycloak.admin.mirceanton.com"]
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-keycloak
             namespace: network-system
             sectionName: https

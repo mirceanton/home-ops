@@ -7,9 +7,15 @@ metadata:
   annotations:
     external-dns.kubernetes.io/controller: none
 spec:
-  # Apply this HTTPRoute to the internal Envoy Gateway
+  # Apply this HTTPRoute to every Envoy Gateway
   parentRefs:
     - name: envoy-internal
+      namespace: network-system
+      sectionName: http
+    - name: envoy-keycloak
+      namespace: network-system
+      sectionName: http
+    - name: envoy-registry
       namespace: network-system
       sectionName: http
 
