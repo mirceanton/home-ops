@@ -36,12 +36,6 @@ services:
         target: "_blank"
         logo: "assets/icons/webp/headlamp.webp"
 
-      - name: "Konflate"
-        subtitle: "Integration Platform"
-        url: "https://konflate.admin.mirceanton.com"
-        target: "_blank"
-        icon: "fas fa-diagram-project"
-
       - name: "Dagu"
         subtitle: "Workflow Orchestration"
         url: "https://dagu.home.mirceanton.com"
