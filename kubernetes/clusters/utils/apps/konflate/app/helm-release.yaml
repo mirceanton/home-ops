@@ -13,12 +13,13 @@ spec:
   values:
     config:
       repo: github://mirceanton/home-ops
+      #? renders the home cluster's apps; point at ./utils/apps too if you want those diffs
       clusterPath: kubernetes/clusters/home/apps
       appClientId: "900136"
       logFormat: json
       statusChecks: true
       prComments: true
-      publicUrl: https://konflate.home.mirceanton.com
+      publicUrl: https://konflate.admin.mirceanton.com
 
     # The chart's default memory limit is 1Gi (it drives GOMEMLIMIT = 90%); a
     # large diff render can spike past it and the kernel OOM-kills the container
@@ -36,16 +37,16 @@ spec:
 
     httpRoute:
       enabled: true
-      hostnames: ["konflate.home.mirceanton.com"]
+      hostnames: ["konflate.admin.mirceanton.com"]
       parentRefs:
         - name: envoy-internal
           namespace: network-system
 
     persistence:
       enabled: true
-      storageClass: openebs-zfs-cache
+      storageClass: openebs-zfs
       size: 2Gi
 
     monitoring:
       serviceMonitor:
-        enabled: true
+        enabled: false #? no prometheus-operator CRDs on this cluster

@@ -30,7 +30,7 @@ spec:
         - { port: 53, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? Reads from 1Password Connect, writes Secrets through the API server.
+#? Reads from 1Password Connect, writes Secrets through the API server, mints GitHub App tokens.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -51,6 +51,13 @@ spec:
               app.kubernetes.io/name: onepassword
       ports:
         - { port: 80, protocol: TCP }
+    #? GithubAccessToken generator (Renovate's GitHub App token) calls api.github.com.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { port: 443, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? Manages the webhook certificate through the API server.
@@ -93,7 +100,7 @@ spec:
         - { port: 6443, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? Only external-secrets may query Connect; it syncs with 1Password.com over HTTPS.
+#? Only external-secrets and the CI runners may query Connect; it syncs with 1Password.com over HTTPS.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -108,6 +115,12 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: external-secrets
+      ports:
+        - { port: 80, protocol: TCP }
+    #? CI jobs on the in-cluster runners load secrets with their own per-repo tokens.
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: github-runners }
       ports:
         - { port: 80, protocol: TCP }
   egress:

@@ -15,9 +15,9 @@ concurrency:
 jobs:
   konflate:
     name: Trigger Konflate
-    # Runs on the in-cluster self-hosted runner (infra-runners scale set) so it
-    # can reach konflate's ClusterIP directly instead of waiting on its 30m
-    # poll. Also lets it reach the in-cluster 1Password Connect server directly.
+    # Runs on the self-hosted runner (infra-runners scale set, utils cluster) so it
+    # can reach konflate's in-cluster service instead of waiting on its 30m poll.
+    # Also lets it reach the in-cluster 1Password Connect server directly.
     runs-on: infra-runners
     steps:
       - name: Load push token from 1Password
@@ -27,7 +27,7 @@ jobs:
         env:
           OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
           OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
-          KONFLATE_PUSH_TOKEN: op://kubernetes-home-ops/Konflate - Push Token/password
+          KONFLATE_PUSH_TOKEN: op://kubernetes-utils-manual/Konflate - Push Token/password
 
       - name: Refresh PR render
         env:
@@ -35,4 +35,4 @@ jobs:
         run: |
           curl -sf -X POST \
             -H "Authorization: Bearer ${KONFLATE_PUSH_TOKEN}" \
-            "http://konflate.github-actions.svc.cluster.local:8080/api/prs/${PR_NUMBER}/refresh"
+            "http://konflate.konflate.svc.cluster.local:8080/api/prs/${PR_NUMBER}/refresh"

@@ -7,12 +7,18 @@ metadata:
 spec:
   schedule: 15/30 * * * * # every 30 minutes
   image: ghcr.io/renovatebot/renovate:44.264.1
-  parallelism: 5
+  #? hard cap: at most two Renovate workers at once
+  parallelism: 2
 
   resources:
     requests:
-      cpu: 100m
+      cpu: 50m
       memory: 128Mi
+      ephemeral-storage: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1536Mi
+      ephemeral-storage: 4Gi
 
   discoveryFilters: ["mirceanton/*"]
   provider: { name: github }

@@ -15,17 +15,18 @@ spec:
     githubConfigUrl: https://github.com/mirceanton
     githubConfigSecret: github-org-token
     minRunners: 1
-    maxRunners: 10
+    #? hard cap: at most two jobs run at once on the Zimaboard
+    maxRunners: 2
 
     controllerServiceAccount:
       name: actions-runner-controller
-      namespace: github-actions
+      namespace: github-runners
 
     containerMode:
       type: kubernetes
       kubernetesModeWorkVolumeClaim:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: openebs-zfs-cache
+        storageClassName: openebs-zfs
         resources:
           requests:
             storage: 4Gi
@@ -95,11 +96,13 @@ spec:
 
             resources:
               requests:
-                cpu: 100m
-                memory: 256Mi
+                cpu: 50m
+                memory: 128Mi
+                ephemeral-storage: 256Mi
               limits:
-                cpu: 4000m
-                memory: 4Gi
+                cpu: 2000m
+                memory: 2Gi
+                ephemeral-storage: 8Gi
 
         volumes:
           - name: cache

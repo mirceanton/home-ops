@@ -30,23 +30,11 @@ services:
         target: "_blank"
         logo: "assets/icons/webp/flux-cd.webp"
 
-      - name: "Renovate"
-        subtitle: "Dependency Updates"
-        url: "https://renovate.home.mirceanton.com"
-        target: "_blank"
-        logo: "assets/icons/webp/renovate.webp"
-
       - name: "Headlamp"
         subtitle: "Kubernetes Dashboard"
         url: "https://headlamp.home.mirceanton.com"
         target: "_blank"
         logo: "assets/icons/webp/headlamp.webp"
-
-      - name: "Konflate"
-        subtitle: "Integration Platform"
-        url: "https://konflate.home.mirceanton.com"
-        target: "_blank"
-        icon: "fas fa-diagram-project"
 
       - name: "Dagu"
         subtitle: "Workflow Orchestration"
