@@ -111,6 +111,12 @@ spec:
     capabilities:
       drop: [ALL]
 
+  # The image runs as uid 65532; fsGroup makes the ChatGPT token PVC writable
+  # so LiteLLM can persist refreshed OAuth tokens.
+  podSecurityContext:
+    fsGroup: 65532
+    fsGroupChangePolicy: OnRootMismatch
+
   livenessProbe:
     httpGet:
       path: /
