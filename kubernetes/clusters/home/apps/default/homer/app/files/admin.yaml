@@ -38,7 +38,7 @@ services:
 
       - name: "Konflate"
         subtitle: "Integration Platform"
-        url: "https://konflate.home.mirceanton.com"
+        url: "https://konflate.admin.mirceanton.com"
         target: "_blank"
         icon: "fas fa-diagram-project"
 

@@ -2,9 +2,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: github-actions
+namespace: konflate
 
 resources:
   - ./namespace.yaml
-  # - ./buildkit
-  - ./konflate
+  - ./network-policies.yaml
+  - ./app.ks.yaml

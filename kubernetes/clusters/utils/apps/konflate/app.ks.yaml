@@ -8,18 +8,19 @@ spec:
   interval: 10m
   prune: true
   wait: true
-  targetNamespace: github-actions
+  targetNamespace: konflate
 
-  path: ./kubernetes/clusters/home/apps/github-actions/konflate/app
+  path: ./kubernetes/clusters/utils/apps/konflate/app
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
 
-  decryption: { provider: sops }
   postBuild:
     substitute: {}
 
   dependsOn:
-    - name: external-secrets-operator
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
+    - name: openebs
+      namespace: storage-system

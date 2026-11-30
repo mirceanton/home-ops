@@ -67,7 +67,7 @@ name: zfs
 ---
 #? default-node: matches the PodNodeSelector clusterDefaultNodeSelector (see control-plane.yaml),
 #? so pods in namespaces without their own node-selector can schedule here.
-#? remote-node: selected by the ai and github-actions namespaces.
+#? remote-node: selected by the ai namespace.
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
