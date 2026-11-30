@@ -1,0 +1,16 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: tools
+
+resources:
+  - ./namespace.yaml
+  - ./carbon
+  - ./convertx
+  - ./deckcraft
+  - ./drawio
+  - ./gridcraft
+  - ./omni-tools
+  - ./openspeedtest
+  - ./wordcraft

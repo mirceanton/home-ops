@@ -1,0 +1,200 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: karakeep
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: karakeep
+  interval: 30m
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+
+    controllers:
+      karakeep:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/karakeep-app/karakeep
+              tag: 0.35.0
+            envFrom:
+              - secretRef: { name: karakeep-secret }
+            env:
+              # LLM auto-tagging/summarization, routed through the LiteLLM gateway.
+              # No vision model is deployed, so OCR_USE_LLM stays off (Tesseract handles OCR).
+              OPENAI_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              OPENAI_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: karakeep-litellm-key
+                    key: key
+              INFERENCE_TEXT_MODEL: qwen3.8-flash
+              EMBEDDING_TEXT_MODEL: qwen3-embedding-0.6b
+              INFERENCE_ENABLE_AUTO_SUMMARIZATION: true
+              BROWSER_WEB_URL: http://karakeep-chrome:9222
+              CRAWLER_DOWNLOAD_BANNER_IMAGE: true
+              CRAWLER_ENABLE_ADBLOCKER: true
+              CRAWLER_STORE_SCREENSHOT: true
+              CRAWLER_NUM_WORKERS: 4
+              DATA_DIR: /data
+              DISABLE_SIGNUPS: true
+              DISABLE_PASSWORD_AUTH: true
+              DISABLE_NEW_RELEASE_CHECK: true
+              COREPACK_INTEGRITY_KEYS: 0
+              MEILI_ADDR: http://karakeep-meilisearch:7700
+              NEXTAUTH_URL: https://karakeep.home.mirceanton.com
+              OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING: true
+              OAUTH_PROVIDER_NAME: Keycloak
+              OAUTH_WELLKNOWN_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/.well-known/openid-configuration
+              OAUTH_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: karakeep-oidc-secret
+                    key: client-id
+              OAUTH_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: karakeep-oidc-secret
+                    key: client-secret
+
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            resources:
+              requests:
+                cpu: 10m
+                memory: 576Mi
+              limits:
+                memory: 1536Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                # karakeep 0.34.0 ships /run owned by `node`, so s6-overlay's
+                # preinit chowns it back to the container user (root here) and
+                # needs CAP_CHOWN to do it. Dropping ALL capabilities makes that
+                # chown fail and the container exits before any service starts.
+                drop: ["ALL"]
+                add: ["CHOWN"]
+
+      chrome:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/zenika/alpine-chrome
+              tag: "124"
+            command:
+              - chromium-browser
+            args:
+              - --headless
+              - --no-sandbox
+              - --disable-gpu
+              - --disable-dev-shm-usage
+              - --remote-debugging-address=0.0.0.0
+              - --remote-debugging-port=9222
+              - --hide-scrollbars
+            resources:
+              requests:
+                cpu: 10m
+                memory: 96Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+
+      meilisearch:
+        containers:
+          app:
+            image:
+              repository: docker.io/getmeili/meilisearch
+              tag: v1.59.0
+            args: ["/bin/meilisearch"]
+            env:
+              MEILI_NO_ANALYTICS: true
+              MEILI_MASTER_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: karakeep-secret
+                    key: MEILI_MASTER_KEY
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+
+    service:
+      app:
+        controller: karakeep
+        ports:
+          http: { port: 3000 }
+      chrome:
+        controller: chrome
+        ports:
+          http: { port: 9222 }
+      meilisearch:
+        controller: meilisearch
+        ports:
+          http: { port: 7700 }
+
+    serviceMonitor:
+      app:
+        serviceName: karakeep
+        selector:
+          matchLabels:
+            app.kubernetes.io/service: karakeep-app
+        endpoints:
+          - port: http
+            path: /api/metrics
+            interval: 30s
+            authorization:
+              credentials:
+                name: karakeep-secret
+                key: PROMETHEUS_AUTH_TOKEN
+
+    route:
+      home:
+        hostnames: ["karakeep.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+
+    persistence:
+      data:
+        existingClaim: ${APP}
+        advancedMounts:
+          karakeep:
+            app: [{ path: /data }]
+      meilisearch-data:
+        type: emptyDir
+        advancedMounts:
+          meilisearch:
+            app: [{ path: /meili_data }]
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          karakeep:
+            app: [{ path: /tmp }]
+          meilisearch:
+            app: [{ path: /tmp }]

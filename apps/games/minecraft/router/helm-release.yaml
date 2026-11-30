@@ -1,0 +1,58 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: minecraft-router
+spec:
+  interval: 15m
+  chartRef:
+    kind: OCIRepository
+    name: mc-router
+
+  values:
+    fullnameOverride: minecraft-router
+
+    image:
+      repository: ghcr.io/itzg/mc-router
+      tag: 1.57.2@sha256:0e9817c1692885896ba1db51dbfc8f99d566644a2fbe69ccdde43c5c4108c7c8
+      pullPolicy: IfNotPresent
+    extraArgs: ["--in-kube-cluster"]
+
+    minecraftRouter:
+      autoScale:
+        up: { enabled: true }
+        down:
+          enabled: true
+          after: "30m"
+
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        memory: 512Mi
+
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+    securityContext:
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      privileged: false
+      capabilities: { drop: ["ALL"] }
+
+    services:
+      api:
+        type: ClusterIP
+        port: 8080
+      minecraft:
+        type: LoadBalancer
+        port: 25565
+        annotations:
+          lbipam.cilium.io/ips: 10.0.10.253
+          external-dns.kubernetes.io/hostname: badoink-mc.home.mirceanton.com

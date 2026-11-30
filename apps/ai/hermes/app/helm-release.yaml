@@ -1,0 +1,210 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hermes
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: hermes
+
+  values:
+    controllers:
+      hermes:
+        # Single replica on an RWO volume; a surge pod can't fit on the single node anyway.
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        containers:
+          app:
+            image:
+              repository: nousresearch/hermes-agent
+              tag: v0.23.4@sha256:ef0650d523ee1b5ab32c779acabc446d9936869a9932591553688a62bcf0c42f
+            args: ["sleep", "infinity"]
+
+            envFrom:
+              - secretRef: { name: hermes-secret }
+            env:
+              TZ: Europe/Bucharest
+              HOME: /opt/data
+              HERMES_HOME: /opt/data
+              PATH: "/opt/data/.local/share/mise/shims:/opt/mise:/opt/hermes/bin:/opt/hermes/.venv/bin:/opt/data/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+              S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
+
+              # LiteLLM
+              LITELLM_BASE_URL: "http://litellm.ai.svc.cluster.local:4000/v1"
+              LITELLM_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermes-litellm-key
+                    key: key
+
+              # DASHBOARD settings
+              HERMES_DASHBOARD: "1"
+              HERMES_DASHBOARD_HOST: 0.0.0.0
+              HERMES_DASHBOARD_PORT: &port 9119
+              HERMES_DASHBOARD_PUBLIC_URL: "https://hermes-dashboard.home.mirceanton.com"
+              # offline_access: refresh tokens become Keycloak offline-session
+              # tokens, surviving SSO idle expiry (no re-login after idle).
+              HERMES_DASHBOARD_OIDC_SCOPES: "openid profile email offline_access"
+              HERMES_DASHBOARD_OIDC_ISSUER: "https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab"
+              HERMES_DASHBOARD_OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermes-oidc-secret
+                    key: client-id
+              HERMES_DASHBOARD_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermes-oidc-secret
+                    key: client-secret
+
+              # OpenAI-compatible API consumed by Hermano and webhook clients.
+              API_SERVER_ENABLED: "true"
+              API_SERVER_HOST: 0.0.0.0
+              API_SERVER_PORT: "8642"
+
+            resources:
+              requests:
+                cpu: 150m
+                memory: 1Gi
+              limits:
+                memory: 4Gi
+
+            ports:
+              - containerPort: &dashboard_port 9119
+                name: dashboard
+                protocol: TCP
+              - containerPort: &webapp_port 9120
+                name: webapp
+                protocol: TCP
+              - containerPort: &api_port 8642
+                name: api
+                protocol: TCP
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      terminationGracePeriodSeconds: 600
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      dashboard:
+        controller: hermes
+        ports:
+          http:
+            port: *dashboard_port
+
+      # The Webapp (hermes webapp, enabled in config.yaml) listens on its own port.
+      webapp:
+        controller: hermes
+        ports:
+          http:
+            port: *webapp_port
+
+      api:
+        controller: hermes
+        ports:
+          http:
+            port: *api_port
+
+    route:
+      dashboard:
+        hostnames: ["hermes-dashboard.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - backendRefs:
+              - identifier: dashboard
+                port: http
+
+      webapp:
+        hostnames: ["hermes.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - backendRefs:
+              - identifier: webapp
+                port: http
+
+    persistence:
+      data:
+        existingClaim: hermes
+        advancedMounts:
+          hermes:
+            app:
+              - path: /opt/data
+
+      mise:
+        type: image
+        image: ghcr.io/jdx/mise:2026.11.16
+        advancedMounts:
+          hermes:
+            app:
+              - path: /opt/mise
+                subPath: usr/local/bin
+                readOnly: true
+
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+
+      run:
+        type: emptyDir
+        globalMounts:
+          - path: /run
+
+      media-music:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/tank/Media/Music
+        globalMounts:
+          - path: /Volumes/Media/Music
+      media-movies:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/rusty/Media/Movies
+        globalMounts:
+          - path: /Volumes/Media/Movies
+      media-tvshows:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/rusty/Media/TV_Shows
+        globalMounts:
+          - path: /Volumes/Media/TV_Shows
+      media-books:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/tank/Media/Books
+        globalMounts:
+          - path: /Volumes/Media/Books
+
+      # Same STL/3D-print library ModelHub serves (its /library mount).
+      media-3d-printing:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/tank/Media/3D_Models
+        globalMounts:
+          - path: /Volumes/3D_Printing
+
+      projects-mirceanton:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/tank/Projects/mirceanton
+        globalMounts:
+          - path: /Volumes/Projects/mirceanton

@@ -1,0 +1,9 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ./litellm-chatgpt-tokens.pvc.yaml
+
+  - ./gpt6.yaml
+  - ./gpt6.1.yaml

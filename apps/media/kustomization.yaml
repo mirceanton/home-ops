@@ -1,0 +1,15 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: media
+
+resources:
+  - ./namespace.yaml
+  - ./grafana-folder.yaml
+  - ./bookorbit
+  - ./immich
+  - ./jellyfin
+  - ./karakeep
+  - ./navidrome
+  - ./paperless

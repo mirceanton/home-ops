@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: wan2.7-image-pro
+spec:
+  modelName: wan2.7-image-pro
+  params:
+    model: qwencloud/wan2.7-image-pro
+    apiBase: https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation
+    apiKeyRef:
+      name: qwencloud-token
+      key: QWENCLOUD_API_KEY
+    # Open WebUI always sends response_format=b64_json, which litellm rejects for this
+    # provider; the response carries both a URL and b64 data anyway.
+    dropParams: true
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: wan2.7-image
+spec:
+  modelName: wan2.7-image
+  params:
+    model: qwencloud/wan2.7-image
+    apiBase: https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation
+    apiKeyRef:
+      name: qwencloud-token
+      key: QWENCLOUD_API_KEY
+    # Open WebUI always sends response_format=b64_json, which litellm rejects for this
+    # provider; the response carries both a URL and b64 data anyway.
+    dropParams: true

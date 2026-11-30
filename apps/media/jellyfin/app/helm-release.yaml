@@ -1,0 +1,163 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: jellyfin
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: jellyfin
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      jellyfin:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Jellyfin only honours X-Forwarded-For when the sending address is listed
+        # under Dashboard -> Networking -> Known proxies, which is stored in
+        # /config/config/network.xml on the volsync-backed PVC. Without it every
+        # request appears to come from the Envoy pod and the activity log cannot
+        # show the real client, so register the pod network before Jellyfin starts.
+        initContainers:
+          known-proxies:
+            image:
+              repository: ghcr.io/home-operations/busybox
+              tag: 1.38.0
+            command:
+              - /bin/sh
+              - -c
+              - |
+                # Flux postBuild substitutes dollar-brace expressions in this
+                # manifest and resolves unknown ones to empty strings, so this
+                # script deliberately holds no shell variables: the path and CIDR
+                # are literal. It must never block the pod either, hence no -e.
+                if [ ! -f /config/config/network.xml ]; then
+                  mkdir -p /config/config
+                  cat > /config/config/network.xml <<'EOF'
+                <?xml version="1.0" encoding="utf-8"?>
+                <NetworkConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+                  <KnownProxies>
+                    <string>10.244.0.0/24</string>
+                  </KnownProxies>
+                </NetworkConfiguration>
+                EOF
+                fi
+
+                if ! grep -qF '<string>10.244.0.0/24</string>' /config/config/network.xml 2>/dev/null; then
+                  if grep -qF '<KnownProxies />' /config/config/network.xml; then
+                    sed -i 's|<KnownProxies />|<KnownProxies><string>10.244.0.0/24</string></KnownProxies>|' /config/config/network.xml
+                  elif grep -qF '</KnownProxies>' /config/config/network.xml; then
+                    sed -i 's|</KnownProxies>|<string>10.244.0.0/24</string></KnownProxies>|' /config/config/network.xml
+                  else
+                    sed -i 's|</NetworkConfiguration>|<KnownProxies><string>10.244.0.0/24</string></KnownProxies></NetworkConfiguration>|' /config/config/network.xml
+                  fi
+                fi
+
+                if grep -qF '<string>10.244.0.0/24</string>' /config/config/network.xml; then
+                  echo "known proxy 10.244.0.0/24 is registered in /config/config/network.xml"
+                else
+                  echo "WARNING: could not register 10.244.0.0/24 as a known proxy"
+                fi
+                exit 0
+            securityContext:
+              readOnlyRootFilesystem: true
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+        containers:
+          main:
+            image:
+              repository: ghcr.io/jellyfin/jellyfin
+              tag: 10.11.11
+            env:
+              TZ: "Europe/Bucharest"
+              DOTNET_SYSTEM_IO_DISABLEFILELOCKING: "true"
+              JELLYFIN_FFmpeg__probesize: 50000000
+              JELLYFIN_FFmpeg__analyzeduration: 50000000
+            resources:
+              requests:
+                cpu: 20m
+                memory: 768Mi
+                devic.es/dri-render: 1
+              limits:
+                memory: 4Gi
+                devic.es/dri-render: 1
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8096
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 30
+              readiness: *probe
+              startup: *probe
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: "OnRootMismatch"
+
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+
+    route:
+      home:
+        hostnames: ["jellyfin.home.mirceanton.com", "movies.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+
+    persistence:
+      config:
+        existingClaim: ${APP}
+        globalMounts:
+          - path: /config
+      tvshows:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/rusty/Media/TV_Shows
+        globalMounts:
+          - path: /nfs-media/TV_Shows
+            readOnly: true
+      movies:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/rusty/Media/Movies
+        globalMounts:
+          - path: /nfs-media/Movies
+            readOnly: true
+      transcode:
+        type: emptyDir
+        globalMounts:
+          - path: /transcode
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /cache
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

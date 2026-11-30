@@ -1,0 +1,12 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ./oci-repository.yaml
+  - ./helm-release.yaml
+  - ./alertmanager-config.yaml
+
+  - ./grafana-dashboards.yaml
+  - ./prometheus-rules
+  - ./scrape-configs

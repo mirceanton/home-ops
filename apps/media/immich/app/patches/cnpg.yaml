@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: ${APP}-postgres
+spec:
+  postgresql:
+    shared_preload_libraries:
+      - "vchord.so"
+      - "timescaledb"
+
+    parameters:
+      timescaledb.telemetry_level: "off"
+      max_locks_per_transaction: "128"
+
+    extensions:
+      - name: pgvector
+        image:
+          # renovate: datasource=docker
+          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
+      - name: postgis
+        ld_library_path: [system]
+        image:
+          # renovate: datasource=docker
+          reference: ghcr.io/cloudnative-pg/postgis-extension-testing:3.7.0-18-trixie@sha256:2b7e08c2e4010a1ca70491b7b9c0395a5d0804c9a9e205c0311a9553e304512f
+      - name: vchord
+        image:
+          # renovate: datasource=docker
+          reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1@sha256:bdea43bed2a414e21bbf71767bf6f0739747ac480b267b51772dc214ac28dcb3
+        dynamic_library_path: ["/usr/lib/postgresql/18/lib"]
+        extension_control_path: ["/usr/share/postgresql/18/"]
+      - name: timescaledb
+        image:
+          # renovate: datasource=docker
+          reference: ghcr.io/shusaan/timescaledb-testing:2.24.0-18-trixie@sha256:dae25c2dde06455214ac5553b51d3ef2d48fe84795c2cfa48c51c6e15877044e
+
+  managed:
+    roles:
+      - name: immich
+        ensure: present
+        login: true
+
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: ${APP}
+spec:
+  extensions:
+    - name: vector
+    - name: vchord
+    - name: cube
+    - name: earthdistance
+    - name: postgis
+    - name: timescaledb
