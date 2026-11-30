@@ -35,4 +35,4 @@ jobs:
         run: |
           curl -sf -X POST \
             -H "Authorization: Bearer ${KONFLATE_PUSH_TOKEN}" \
-            "http://konflate.konflate.svc.cluster.local:8080/api/prs/${PR_NUMBER}/refresh"
+            "http://konflate.konflate.svc.cluster.local:8080/home/api/prs/${PR_NUMBER}/refresh"
