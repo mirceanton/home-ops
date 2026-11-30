@@ -1,5 +1,0 @@
----
-apiVersion: v1alpha1
-kind: KubeTalosAPIAccessConfig
-allowedRoles: ["os:admin"]
-allowedKubernetesNamespaces: ["jobs", "github-actions"]
