@@ -37,11 +37,8 @@ spec:
 
       kustomize:
         patches:
-          - # Increase the number of workers
+          - # Reconcile dependencies promptly
             patch: |
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --concurrent=10
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --requeue-dependency=5s

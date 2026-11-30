@@ -37,7 +37,6 @@ spec:
     serviceMonitor: { enabled: true }
     dashboard: { enabled: true }
 
-    maxConcurrentReconciles: 4
     logging:
       level: info
       encoder: json
