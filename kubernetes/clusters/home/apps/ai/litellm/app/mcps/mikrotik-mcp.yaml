@@ -91,7 +91,7 @@ spec:
       data:
         inventory.yml: |
           # Fleet inventory for the MikroTik MCP, rendered from the read-only
-          # RouterOS accounts (1Password vault mikrotik-users, items "<DEVICE> - mcp-readonly").
+          # RouterOS accounts (1Password vault kubernetes-home-ops-mikrotik, items "<DEVICE> - mcp-readonly").
           # Every interpolated value is quoted: the generated passwords contain YAML metacharacters.
           - title: RB5009
             host: 10.0.0.1
