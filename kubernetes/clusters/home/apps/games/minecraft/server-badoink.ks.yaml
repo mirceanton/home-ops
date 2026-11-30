@@ -30,7 +30,7 @@ spec:
     - name: minecraft-router
     - name: openebs
       namespace: storage-system
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync
       namespace: storage-system

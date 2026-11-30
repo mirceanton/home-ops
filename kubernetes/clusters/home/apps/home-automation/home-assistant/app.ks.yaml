@@ -31,7 +31,7 @@ spec:
   decryption: { provider: sops }
   dependsOn:
     - name: zigbee2mqtt
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync
       namespace: storage-system

@@ -35,7 +35,7 @@ spec:
       namespace: ai
     - name: grafana-operator
       namespace: monitoring-system
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: cloudnative-pg-operator
       namespace: database-system

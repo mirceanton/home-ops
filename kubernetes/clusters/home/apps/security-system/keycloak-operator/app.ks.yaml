@@ -22,7 +22,7 @@ spec:
       APP: *app
 
   dependsOn:
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: external-secrets-operator
       namespace: security-system

@@ -3,15 +3,16 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: 1password-connect
+  name: external-secrets-operator-cluster-secret-store
 spec:
-  interval: 1m30s
+  interval: 10m
+  retryInterval: 1m
   timeout: 5m
   prune: true
   wait: true
   targetNamespace: security-system
 
-  path: ./kubernetes/clusters/home/apps/security-system/1password-connect/app
+  path: ./kubernetes/clusters/home/apps/security-system/external-secrets-operator/store
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -22,14 +23,10 @@ spec:
     substitute: {}
 
   dependsOn:
+    #? provides the CRDs and the validating webhook
     - name: external-secrets-operator
-  healthChecks:
-    - apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      name: onepassword
-      namespace: security-system
   healthCheckExprs:
     - apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore
-      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
-      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+      failed: status.conditions.exists(e, e.type == 'Ready' && e.status == 'False')
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')

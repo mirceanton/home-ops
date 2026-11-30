@@ -37,7 +37,7 @@ spec:
       KEYCLOAK_CLIENT_OPTIONAL_SCOPES: '["offline_access"]'
 
   dependsOn:
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: litellm
       namespace: ai

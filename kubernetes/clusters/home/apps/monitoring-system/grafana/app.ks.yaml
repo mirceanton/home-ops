@@ -26,8 +26,8 @@ spec:
       KEYCLOAK_CLIENT_HOME_URL: "https://grafana.home.mirceanton.com"
 
   dependsOn:
-    #? wait for the 1password-connect secret store to be ready
-    - name: 1password-connect
+    #? wait for the secret store to be ready
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: grafana-operator
     - name: openebs

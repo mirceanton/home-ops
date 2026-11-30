@@ -92,8 +92,8 @@ spec:
 
 **When to add `components` and `dependsOn`:**
 
-- **Persistent data with backup** → add `components: [../../../../../../components/volsync/]` and add `dependsOn` entries for `1password-connect` (security-system), `volsync` (storage-system), and `openebs` (storage-system).
-- **Secrets via ExternalSecret** → add `dependsOn` for `external-secrets-operator` (security-system) and `1password-connect` (security-system).
+- **Persistent data with backup** → add `components: [../../../../../../components/volsync/]` and add `dependsOn` entries for `external-secrets-operator-cluster-secret-store` (security-system), `volsync` (storage-system), and `openebs` (storage-system).
+- **Secrets via ExternalSecret** → add `dependsOn` for `external-secrets-operator-cluster-secret-store` (security-system).
 - **CNPG Postgres** → add `components: [../../../../../../components/cnpg/]` and relevant deps.
 - **If no substitutions** → use `postBuild: substitute: {}`.
 
