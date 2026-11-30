@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/gateway_v1.json
+#? 1Password Connect for other clusters, on its own address so the router can open just this.
+#? HTTPS only: requests carry the Connect token.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-op
+  annotations:
+    external-dns.kubernetes.io/target: &loadbalancerIP 10.0.20.18
+spec:
+  gatewayClassName: envoy-internal
+
+  infrastructure:
+    annotations:
+      metallb.io/loadBalancerIPs: *loadbalancerIP
+
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: op.admin.mirceanton.com
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels: { kubernetes.io/metadata.name: security-system }
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: admin-mirceanton-tls

@@ -9,8 +9,16 @@ spec:
     - 10.0.20.15/32
 ---
 apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: envoy-op
+spec:
+  addresses:
+    - 10.0.20.18/32
+---
+apiVersion: metallb.io/v1beta1
 kind: L2Advertisement
 metadata:
   name: envoy-internal
 spec:
-  ipAddressPools: [envoy-internal]
+  ipAddressPools: [envoy-internal, envoy-op]

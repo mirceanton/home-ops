@@ -111,6 +111,15 @@ spec:
       app.kubernetes.io/name: onepassword
   policyTypes: [Ingress, Egress]
   ingress:
+    #? other clusters, through the envoy-op gateway
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-op
+      ports:
+        - { port: 80, protocol: TCP }
     - from:
         - podSelector:
             matchLabels:
