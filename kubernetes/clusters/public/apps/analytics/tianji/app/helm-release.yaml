@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: docker.io/moonrailgun/tianji
-              tag: 1.34.6@sha256:d81b90d9580bbc1ec1ecd9cf67fcd8a7ed25052f5512ebea84109d1237fff231
+              tag: 1.34.7@sha256:8ddbad46ec8aae3cd7feb41bc4b9a17c815913d16432a371b7b87fd5f474365a
 
             #? Upstream CMD also starts `tianji-reporter`, which phones a hard-coded workspace
             #? on the server itself, and applies ClickHouse migrations we don't use.
