@@ -6,7 +6,7 @@ metadata:
   name: mirceanton
 spec:
   schedule: 15/30 * * * * # every 30 minutes
-  image: ghcr.io/renovatebot/renovate:44.257.9
+  image: ghcr.io/renovatebot/renovate:44.264.1
   #? hard cap: at most two Renovate workers at once
   parallelism: 2
 
@@ -69,7 +69,7 @@ spec:
     - name: mise-bin
       image:
         # renovate: datasource=docker
-        reference: ghcr.io/jdx/mise:2026.11.14
+        reference: ghcr.io/jdx/mise:2026.11.16
         pullPolicy: IfNotPresent
     - name: helm-docs-bin
       image:

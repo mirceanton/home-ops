@@ -100,7 +100,7 @@ spec:
         - { port: 6443, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? Only external-secrets may query Connect; it syncs with 1Password.com over HTTPS.
+#? Only external-secrets and the CI runners may query Connect; it syncs with 1Password.com over HTTPS.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -115,6 +115,12 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: external-secrets
+      ports:
+        - { port: 80, protocol: TCP }
+    #? CI jobs on the in-cluster runners load secrets with their own per-repo tokens.
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: github-runners }
       ports:
         - { port: 80, protocol: TCP }
   egress:

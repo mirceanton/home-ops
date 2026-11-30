@@ -21,7 +21,7 @@ spec:
 
   dependsOn:
     - name: renovate-operator
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: dragonfly-operator
       namespace: database-system
