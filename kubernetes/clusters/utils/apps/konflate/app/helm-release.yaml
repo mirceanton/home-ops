@@ -13,24 +13,25 @@ spec:
   values:
     config:
       repo: github://mirceanton/home-ops
-      #? renders the home cluster's apps; point at ./utils/apps too if you want those diffs
       clusterPath: kubernetes/clusters/home/apps
       appClientId: "900136"
       logFormat: json
       statusChecks: true
       prComments: true
       publicUrl: https://konflate.admin.mirceanton.com
+      extraEnv:
+        - name: KONFLATE_PUSH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: konflate-home-token
+              key: password
 
-    # The chart's default memory limit is 1Gi (it drives GOMEMLIMIT = 90%); a
-    # large diff render can spike past it and the kernel OOM-kills the container
-    # before the GC reclaims. 2Gi gives the render pipeline headroom; keep the
-    # requests small so the pod stays Burstable.
     resources:
       requests:
         cpu: 50m
         memory: 512Mi
       limits:
-        memory: 1536Mi
+        memory: 2Gi
 
     secret:
       existingSecret: konflate-secret
@@ -49,4 +50,4 @@ spec:
 
     monitoring:
       serviceMonitor:
-        enabled: false #? no prometheus-operator CRDs on this cluster
+        enabled: false

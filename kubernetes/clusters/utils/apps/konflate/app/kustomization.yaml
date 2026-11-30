@@ -5,4 +5,5 @@ kind: Kustomization
 resources:
   - ./oci-repository.yaml
   - ./external-secret.yaml
+  - ./push-secret.yaml
   - ./helm-release.yaml
