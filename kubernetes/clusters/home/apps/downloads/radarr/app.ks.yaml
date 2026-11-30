@@ -30,7 +30,7 @@ spec:
       VOLSYNC_PGID: "568"
 
   dependsOn:
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync
       namespace: storage-system

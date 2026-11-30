@@ -28,7 +28,7 @@ spec:
       KEYCLOAK_CLIENT_HOME_URL: "https://rss.home.mirceanton.com"
 
   dependsOn:
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: cloudnative-pg-operator
       namespace: database-system

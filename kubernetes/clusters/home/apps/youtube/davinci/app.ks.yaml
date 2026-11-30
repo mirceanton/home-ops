@@ -28,5 +28,5 @@ spec:
       namespace: database-system
     - name: cloudnative-pg-plugins
       namespace: database-system
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system

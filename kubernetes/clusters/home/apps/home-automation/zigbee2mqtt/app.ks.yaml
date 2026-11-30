@@ -27,7 +27,7 @@ spec:
   decryption: { provider: sops }
   dependsOn:
     - name: mosquitto
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync
       namespace: storage-system

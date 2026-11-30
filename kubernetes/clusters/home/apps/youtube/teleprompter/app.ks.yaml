@@ -29,7 +29,7 @@ spec:
   dependsOn:
     - name: keycloak-operator-config
       namespace: security-system
-    - name: 1password-connect
+    - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync
       namespace: storage-system
