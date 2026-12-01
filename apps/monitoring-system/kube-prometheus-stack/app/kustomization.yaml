@@ -9,4 +9,3 @@ resources:
 
   - ./grafana-dashboards.yaml
   - ./prometheus-rules
-  - ./scrape-configs

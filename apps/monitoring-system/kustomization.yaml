@@ -14,6 +14,5 @@ resources:
 
   # Exporters
   - ./blackbox-exporter
-  - ./ipmi-exporter
   - ./kube-state-metrics
   - ./node-exporter
