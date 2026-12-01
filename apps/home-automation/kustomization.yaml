@@ -9,5 +9,4 @@ resources:
   - ./grafana-folder.yaml
   - ./home-assistant
   - ./mosquitto
-  - ./telegraf
   - ./zigbee2mqtt

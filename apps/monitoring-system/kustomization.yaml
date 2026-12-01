@@ -17,4 +17,3 @@ resources:
   - ./ipmi-exporter
   - ./kube-state-metrics
   - ./node-exporter
-  - ./speedtest-exporter
