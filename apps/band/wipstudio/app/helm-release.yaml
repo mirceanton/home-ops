@@ -1,0 +1,160 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: wipstudio
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: wipstudio
+  values:
+    global:
+      createDefaultServiceAccount: false
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    controllers:
+      wipstudio:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          migrate:
+            image: &image
+              repository: ghcr.io/mirceanton/wipstudio
+              tag: 0.10.2-fork.1
+            command: [bun, scripts/migrate.ts]
+            env:
+              DATABASE_URL: &databaseUrl
+                valueFrom:
+                  secretKeyRef:
+                    name: wipstudio-postgres-app
+                    key: uri
+            resources:
+              requests: { cpu: 20m, memory: 128Mi }
+              limits: { memory: 512Mi }
+            securityContext: &security
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+        containers:
+          app:
+            image: *image
+            env:
+              DATABASE_URL: *databaseUrl
+              BETTER_AUTH_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: wipstudio-session
+                    key: password
+              NODE_ENV: production
+              WEB_URL: https://studio.home.mirceanton.com
+              STORAGE_BACKEND: filesystem
+              STORAGE_PATH: /data/uploads
+              EMAIL_ENABLED: "false"
+              DISABLE_SIGN_UP: "true"
+              DISABLE_EMAIL_PASSWORD_AUTH: "true"
+              OPENID_ENABLED: "true"
+              OPENID_ID: keycloak
+              OPENID_NAME: Keycloak
+              OPENID_CLIENT_ID: wipstudio
+              OPENID_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: wipstudio-oidc-secret
+                    key: client-secret
+              OPENID_REDIRECT_URI: https://studio.home.mirceanton.com/api/auth/oauth2/callback/keycloak
+              OPENID_DISCOVERY_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/.well-known/openid-configuration
+              OPENID_USERINFO_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
+              OPENID_REQUIRED_GROUP: wipstudio
+              OPENID_SCOPES: openid profile email groups
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: { port: 3000 }
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health, port: 3000 }
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: { port: 3000 }
+                  failureThreshold: 30
+                  periodSeconds: 5
+            resources:
+              requests: { cpu: 100m, memory: 384Mi }
+              limits: { memory: 1Gi }
+            securityContext: *security
+          websocket:
+            image: *image
+            command: [bun, run, websocket]
+            env:
+              DATABASE_URL: *databaseUrl
+              WEBSOCKET_PORT: "3001"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: { port: 3001 }
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: { port: 3001 }
+            resources:
+              requests: { cpu: 20m, memory: 128Mi }
+              limits: { memory: 512Mi }
+            securityContext: *security
+    service:
+      app:
+        controller: wipstudio
+        ports:
+          http: { port: 3000 }
+          websocket: { port: 3001 }
+    route:
+      home:
+        hostnames: [studio.home.mirceanton.com]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - name: websocket
+            matches:
+              - path: { type: PathPrefix, value: /ws }
+            backendRefs:
+              - identifier: app
+                port: websocket
+          - name: web
+            backendRefs:
+              - identifier: app
+                port: http
+    persistence:
+      uploads:
+        existingClaim: ${APP}
+        advancedMounts:
+          wipstudio:
+            app:
+              - path: /data/uploads
+      cache:
+        type: emptyDir
+        advancedMounts:
+          wipstudio:
+            app:
+              - path: /app/.next/cache
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

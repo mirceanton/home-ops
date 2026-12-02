@@ -1,0 +1,89 @@
+---
+# Require Keycloak group membership at the gateway as well as in the app.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.envoyproxy.io/backend_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: wipstudio-keycloak
+spec:
+  endpoints:
+    - fqdn:
+        hostname: keycloak.nas.svc.h.mirceanton.com
+        port: 443
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/backendtlspolicy_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: wipstudio-keycloak-tls
+spec:
+  targetRefs:
+    - group: gateway.envoyproxy.io
+      kind: Backend
+      name: wipstudio-keycloak
+  validation:
+    hostname: keycloak.nas.svc.h.mirceanton.com
+    wellKnownCACertificates: System
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: wipstudio-oidc
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: wipstudio
+
+  # Stage 1: log in against Keycloak and forward the access token upstream as an
+  # Authorization: Bearer header (forwardIDToken is not used, see the note in
+  # finance/firefly/app/oidc.yaml). The "groups" claim is in the access token via
+  # the default "groups" client scope (security-system/keycloak-operator).
+  oidc:
+    provider:
+      issuer: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+      # Explicit endpoints so the envoy-gateway controller skips its own OIDC
+      # discovery fetch - see components/oidc/security-policy.yaml for why.
+      authorizationEndpoint: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
+      tokenEndpoint: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: wipstudio-keycloak
+          port: 443
+    clientID: wipstudio
+    clientSecret:
+      name: wipstudio-oidc-secret
+    redirectURL: "https://studio.home.mirceanton.com/oauth2/callback"
+    logoutPath: "/oauth2/logout"
+    forwardAccessToken: true
+
+  # Stage 2: verify that access token's signature against Keycloak's JWKS so the
+  # claims below can be trusted.
+  jwt:
+    providers:
+      - name: keycloak
+        issuer: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+        remoteJWKS:
+          uri: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/certs
+          backendRefs:
+            - group: gateway.envoyproxy.io
+              kind: Backend
+              name: wipstudio-keycloak
+              port: 443
+
+  # Stage 3: only members of the "wipstudio" Keycloak group get through (see
+  # keycloak-group.yaml). Everyone else who can log in gets a 403.
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: wipstudio-group
+        action: Allow
+        principal:
+          jwt:
+            provider: keycloak
+            claims:
+              - name: groups
+                valueType: StringArray
+                values: ["wipstudio"]
