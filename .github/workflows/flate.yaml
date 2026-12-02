@@ -25,7 +25,7 @@ jobs:
         with:
           export-env: true
         env:
-          OP_CONNECT_HOST: http://onepassword.security-system.svc.cluster.local
+          OP_CONNECT_HOST: http://onepassword.onepassword.svc.cluster.local
           OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
           KONFLATE_PUSH_TOKEN: op://kubernetes-utils/Konflate-Home - Push Token/password
 
