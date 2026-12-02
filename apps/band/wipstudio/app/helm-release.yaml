@@ -29,7 +29,7 @@ spec:
           migrate:
             image: &image
               repository: ghcr.io/mirceanton/wipstudio
-              tag: 0.10.4-fork.1
+              tag: 0.11.0-fork.1
             command: [bun, scripts/migrate.ts]
             env:
               DATABASE_URL: &databaseUrl
