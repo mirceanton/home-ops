@@ -11,3 +11,4 @@ resources:
   - ./backend-traffic-policy.yaml
   - ./client-traffic-policy.yaml
   - ./https-redirect.http-route.yaml
+  - ./keycloak-home.yaml
