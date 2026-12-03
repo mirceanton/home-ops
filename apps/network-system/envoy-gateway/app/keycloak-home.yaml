@@ -6,7 +6,7 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: keycloak.admin.mirceanton.com
+        hostname: auth.admin.mirceanton.com
         port: 443
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -17,7 +17,7 @@ spec:
   targetRefs:
     - { group: gateway.envoyproxy.io, kind: Backend, name: keycloak-home }
   validation:
-    hostname: keycloak.admin.mirceanton.com
+    hostname: auth.admin.mirceanton.com
     wellKnownCACertificates: System
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -36,6 +36,6 @@ spec:
       filters:
         - type: URLRewrite
           urlRewrite:
-            hostname: keycloak.admin.mirceanton.com
+            hostname: auth.admin.mirceanton.com
       backendRefs:
         - { group: gateway.envoyproxy.io, kind: Backend, name: keycloak-home }
