@@ -84,7 +84,7 @@ spec:
                   secretKeyRef: { name: miniflux-oidc-secret, key: client-secret }
               # Discovery endpoint must NOT include the trailing
               # /.well-known/openid-configuration - Miniflux appends it.
-              OAUTH2_OIDC_DISCOVERY_ENDPOINT: "https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab"
+              OAUTH2_OIDC_DISCOVERY_ENDPOINT: "https://auth.home.mirceanton.com/realms/Homelab"
               OAUTH2_REDIRECT_URL: "https://rss.home.mirceanton.com/oauth2/oidc/callback"
               OAUTH2_USER_CREATION: "1"
 

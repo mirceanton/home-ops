@@ -1,0 +1,37 @@
+---
+#? The `groups` client scope in the Homelab realm on the utils Keycloak (imported from the NAS; adopted by name).
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclientscope_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClientScope
+metadata:
+  name: groups-utils
+  annotations:
+    keycloak.hostzero.com/preserve-resource: "true"
+spec:
+  name: groups
+  clusterRealmRef:
+    name: homelab-utils
+  definition:
+    protocol: openid-connect
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakprotocolmapper_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakProtocolMapper
+metadata:
+  name: groups-utils
+  annotations:
+    keycloak.hostzero.com/preserve-resource: "true"
+spec:
+  name: groups
+  clientScopeRef:
+    name: groups-utils
+  definition:
+    protocol: openid-connect
+    protocolMapper: oidc-group-membership-mapper
+    config:
+      full.path: "false"
+      id.token.claim: "true"
+      access.token.claim: "true"
+      userinfo.token.claim: "true"
+      claim.name: groups

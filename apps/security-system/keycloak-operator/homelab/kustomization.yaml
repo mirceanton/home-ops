@@ -6,3 +6,4 @@ resources:
   - ./credentials.yaml
   - ./instance.yaml
   - ./realm.yaml
+  - ./groups-scope.yaml

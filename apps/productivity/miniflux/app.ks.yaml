@@ -23,6 +23,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_REALM: homelab-utils
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://rss.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://rss.home.mirceanton.com"]'
       KEYCLOAK_CLIENT_HOME_URL: "https://rss.home.mirceanton.com"
@@ -35,4 +36,6 @@ spec:
     - name: cloudnative-pg-plugins
       namespace: database-system
     - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-homelab
       namespace: security-system
