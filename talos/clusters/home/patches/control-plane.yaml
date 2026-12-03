@@ -19,7 +19,7 @@ resources:
   limits:
     memory: 6Gi
 ---
-#? Headlamp SSO via Keycloak. Talos 1.14 rejects the --oidc-* flags, so this is the structured
+#? SSO via Keycloak (Headlamp and kubectl). Talos 1.14 rejects the --oidc-* flags, so this is the structured
 #? equivalent of the old cluster's flags, including their implicit defaults: usernames are
 #? prefixed with "<issuer>#" (the flag default for a non-email claim), groups are unprefixed
 #? (the k8s-admins / k8s-viewers ClusterRoleBindings rely on that).
@@ -35,13 +35,25 @@ configuration:
       - path: /readyz
       - path: /healthz
   jwt:
+    #? Homelab realm: Headlamp SSO for home users.
     - issuer:
-        url: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+        url: https://auth.home.mirceanton.com/realms/Homelab
         audiences: ["headlamp"]
       claimMappings:
         username:
           claim: preferred_username
-          prefix: "https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab#"
+          prefix: "https://auth.home.mirceanton.com/realms/Homelab#"
+        groups:
+          claim: groups
+          prefix: ""
+    #? Admin realm on the utils Keycloak: kubectl via kubelogin (client "kubernetes", managed in admin-ops).
+    - issuer:
+        url: https://auth.admin.mirceanton.com/realms/admin
+        audiences: ["kubernetes"]
+      claimMappings:
+        username:
+          claim: preferred_username
+          prefix: "https://auth.admin.mirceanton.com/realms/admin#"
         groups:
           claim: groups
           prefix: ""
