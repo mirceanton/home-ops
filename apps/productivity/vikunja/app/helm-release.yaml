@@ -61,7 +61,7 @@ spec:
               VIKUNJA_AUTH_LOCAL_ENABLED: "false"
               VIKUNJA_AUTH_OPENID_ENABLED: "true"
               VIKUNJA_AUTH_OPENID_PROVIDERS_KEYCLOAK_NAME: "Keycloak"
-              VIKUNJA_AUTH_OPENID_PROVIDERS_KEYCLOAK_AUTHURL: "https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab"
+              VIKUNJA_AUTH_OPENID_PROVIDERS_KEYCLOAK_AUTHURL: "https://auth.home.mirceanton.com/realms/Homelab"
               VIKUNJA_AUTH_OPENID_PROVIDERS_KEYCLOAK_CLIENTID:
                 valueFrom:
                   secretKeyRef:

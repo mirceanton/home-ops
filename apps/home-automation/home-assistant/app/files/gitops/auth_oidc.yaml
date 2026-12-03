@@ -9,4 +9,4 @@
 # values in this file - it lives in git.
 client_id: !secret oidc_client_id
 client_secret: !secret oidc_client_secret
-discovery_url: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/.well-known/openid-configuration
+discovery_url: https://auth.home.mirceanton.com/realms/Homelab/.well-known/openid-configuration

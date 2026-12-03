@@ -101,7 +101,7 @@ services:
     items:
       - name: "Keycloak"
         subtitle: "Identity Provider"
-        url: "https://keycloak.nas.svc.h.mirceanton.com"
+        url: "https://keycloak.admin.mirceanton.com/admin/Homelab/console/"
         target: "_blank"
         logo: "assets/icons/webp/keycloak.webp"
 

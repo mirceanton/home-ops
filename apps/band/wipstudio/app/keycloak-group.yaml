@@ -8,6 +8,6 @@ metadata:
   name: wipstudio
 spec:
   clusterRealmRef:
-    name: homelab
+    name: homelab-utils
   name: wipstudio
   definition: {}

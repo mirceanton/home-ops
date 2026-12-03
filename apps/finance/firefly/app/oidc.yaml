@@ -6,7 +6,7 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: keycloak.nas.svc.h.mirceanton.com
+        hostname: auth.home.mirceanton.com
         port: 443
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/backendtlspolicy_v1.json
@@ -20,7 +20,7 @@ spec:
       kind: Backend
       name: firefly-keycloak
   validation:
-    hostname: keycloak.nas.svc.h.mirceanton.com
+    hostname: auth.home.mirceanton.com
     wellKnownCACertificates: System
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
@@ -47,12 +47,12 @@ spec:
   # actually works.
   oidc:
     provider:
-      issuer: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+      issuer: https://auth.home.mirceanton.com/realms/Homelab
       # Explicit endpoint so the envoy-gateway controller skips its own
       # OIDC discovery fetch (.well-known/openid-configuration) - see
       # components/oidc/security-policy.yaml for why.
-      authorizationEndpoint: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
-      tokenEndpoint: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+      authorizationEndpoint: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
+      tokenEndpoint: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
@@ -78,9 +78,9 @@ spec:
   jwt:
     providers:
       - name: keycloak
-        issuer: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+        issuer: https://auth.home.mirceanton.com/realms/Homelab
         remoteJWKS:
-          uri: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/certs
+          uri: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/certs
           backendRefs:
             - group: gateway.envoyproxy.io
               kind: Backend

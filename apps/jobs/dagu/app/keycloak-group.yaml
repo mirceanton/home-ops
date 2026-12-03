@@ -8,6 +8,6 @@ metadata:
   name: dagu
 spec:
   clusterRealmRef:
-    name: homelab
+    name: homelab-utils
   name: dagu
   definition: {}

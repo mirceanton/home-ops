@@ -72,8 +72,8 @@ spec:
                     name: wipstudio-oidc-secret
                     key: client-secret
               OPENID_REDIRECT_URI: https://studio.home.mirceanton.com/api/auth/oauth2/callback/keycloak
-              OPENID_DISCOVERY_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/.well-known/openid-configuration
-              OPENID_USERINFO_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
+              OPENID_DISCOVERY_URL: https://auth.home.mirceanton.com/realms/Homelab/.well-known/openid-configuration
+              OPENID_USERINFO_URL: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
               OPENID_REQUIRED_GROUP: wipstudio
               OPENID_SCOPES: openid profile email groups
             probes:

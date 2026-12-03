@@ -67,7 +67,7 @@ spec:
               THUMBNAIL_CONCURRENCY: "2" #? limit concurrent thumbnail generation to avoid OOMs
 
               # OIDC / Keycloak SSO
-              OIDC_ISSUER_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+              OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               OIDC_GROUPS_CLAIM: groups
               OIDC_DEFAULT_ROLE: "deny"
               OIDC_ADMIN_GROUPS: modelhub-admins
