@@ -5,6 +5,5 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./session-secret.yaml
-  - ./generated-secrets-push.yaml
   - ./oidc.yaml
   - ./keycloak-group.yaml
