@@ -30,7 +30,7 @@ spec:
   hostnames: ["auth.home.mirceanton.com"]
   rules:
     - matches:
-        - path: { type: PathPrefix, value: /realms/home }
+        - path: { type: PathPrefix, value: /realms/Homelab }
         - path: { type: PathPrefix, value: /resources }
         - path: { type: PathPrefix, value: /.well-known }
       filters:
