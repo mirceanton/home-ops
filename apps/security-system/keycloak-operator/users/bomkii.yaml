@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-user-bomkii
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { name: onepassword, kind: ClusterSecretStore }
+  target: { name: keycloak-user-bomkii, creationPolicy: Owner }
+  data:
+    - secretKey: password
+      remoteRef: { key: bomkii, property: password }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakuser_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUser
+metadata:
+  name: bomkii
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  username: bomkii
+  definition:
+    enabled: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakusercredential_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUserCredential
+metadata:
+  name: bomkii
+spec:
+  userRef: { name: bomkii }
+  userSecret:
+    secretName: keycloak-user-bomkii
+    passwordKey: password
+    create: false

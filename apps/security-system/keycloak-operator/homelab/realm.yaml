@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/clusterkeycloakrealm_v1beta1.json
+#? Imported from the NAS Keycloak, so user and client IDs are unchanged. Only the fields below are managed here;
+#? the rest of the realm stays as imported. Deleting this resource never deletes the realm.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: ClusterKeycloakRealm
+metadata:
+  name: homelab-utils
+  annotations:
+    keycloak.hostzero.com/preserve-resource: "true"
+spec:
+  clusterInstanceRef: { name: utils }
+  realmName: Homelab
+  smtpSecretRef:
+    name: keycloak-homelab-smtp
+    namespace: security-system
+    userKey: username
+    passwordKey: password
+  definition:
+    realm: Homelab
+    enabled: true
+    attributes:
+      frontendUrl: https://auth.home.mirceanton.com
+    #? Passwords come from 1Password; users cannot reset or change them here.
+    resetPasswordAllowed: false
+    bruteForceProtected: true
+    smtpServer:
+      host: smtp.migadu.com
+      port: "587"
+      from: keycloak.bot@mirceanton.com
+      fromDisplayName: Homelab
+      auth: "true"
+      starttls: "true"
+      ssl: "false"
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrequiredaction_v1beta1.json
+#? Users cannot set their own password; it is synced from 1Password.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRequiredAction
+metadata:
+  name: homelab-update-password
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  alias: UPDATE_PASSWORD
+  definition:
+    enabled: false
+    defaultAction: false
