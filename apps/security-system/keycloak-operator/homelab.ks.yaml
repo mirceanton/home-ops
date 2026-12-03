@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+#? The Homelab realm on the utils Keycloak, managed through the home-operator account.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: keycloak-homelab
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  targetNamespace: security-system
+
+  path: ./apps/security-system/keycloak-operator/homelab
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  dependsOn:
+    - name: keycloak-operator
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+#? People in the Homelab realm. Their passwords come from the 1Password vault `Homelab Users`.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: keycloak-homelab-users
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  targetNamespace: security-system
+
+  path: ./apps/security-system/keycloak-operator/users
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  dependsOn:
+    - name: keycloak-homelab

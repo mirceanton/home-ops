@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-user-vlad
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { name: onepassword, kind: ClusterSecretStore }
+  target: { name: keycloak-user-vlad, creationPolicy: Owner }
+  data:
+    - secretKey: password
+      remoteRef: { key: Vlad Mateescu, property: password }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakuser_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUser
+metadata:
+  name: vlad
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  username: vlad
+  definition:
+    enabled: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakusercredential_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUserCredential
+metadata:
+  name: vlad
+spec:
+  userRef: { name: vlad }
+  userSecret:
+    secretName: keycloak-user-vlad
+    passwordKey: password
+    create: false
