@@ -19,12 +19,10 @@ resources:
   limits:
     memory: 6Gi
 ---
-#? Headlamp SSO via Keycloak. Talos 1.14 rejects the --oidc-* flags, so this is the structured
-#? equivalent of the old cluster's flags, including their implicit defaults: usernames are
-#? prefixed with "<issuer>#" (the flag default for a non-email claim), groups are unprefixed
-#? (the k8s-admins / k8s-viewers ClusterRoleBindings rely on that).
-#? `configuration` is replaced wholesale rather than merged, so the Talos default anonymous
-#? access for health endpoints has to be restated here.
+#? API server SSO, trusting two realms on the utils Keycloak (Talos 1.14 rejects the --oidc-* flags, so this is the
+#? structured config). Usernames are prefixed with "<issuer>#" (the flag default for a non-email claim).
+#? `configuration` is replaced wholesale rather than merged, so the Talos default anonymous access for health
+#? endpoints has to be restated here.
 apiVersion: v1alpha1
 kind: KubeAuthenticationConfig
 configuration:
@@ -35,16 +33,26 @@ configuration:
       - path: /readyz
       - path: /healthz
   jwt:
+    #? Homelab realm, for Headlamp. Groups are unprefixed: the k8s-admins / k8s-viewers ClusterRoleBindings rely on it.
     - issuer:
-        url: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+        url: https://auth.home.mirceanton.com/realms/Homelab
         audiences: ["headlamp"]
       claimMappings:
         username:
           claim: preferred_username
-          prefix: "https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab#"
+          prefix: "https://auth.home.mirceanton.com/realms/Homelab#"
         groups:
           claim: groups
           prefix: ""
+    #? Admin realm, for kubectl through kubelogin (client kubernetes-home in admin-ops). Its tokens carry no groups;
+    #? access is bound per user (see apps/flux-system/headlamp/app/cluster-role-binding.yaml).
+    - issuer:
+        url: https://auth.admin.mirceanton.com/realms/admin
+        audiences: ["kubernetes-home"]
+      claimMappings:
+        username:
+          claim: preferred_username
+          prefix: "https://auth.admin.mirceanton.com/realms/admin#"
 ---
 #? Expose controller-manager and scheduler metrics for Prometheus scraping
 apiVersion: v1alpha1
