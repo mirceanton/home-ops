@@ -96,7 +96,7 @@ spec:
                 cpu: 13m
                 memory: 1280Mi
               limits:
-                memory: 4Gi
+                memory: 12Gi
                 devic.es/dri-render: 1
 
             probes:
