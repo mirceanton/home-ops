@@ -21,7 +21,7 @@ spec:
       oidc:
         secret:
           create: false
-        issuerURL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+        issuerURL: https://auth.home.mirceanton.com/realms/Homelab
         scopes: "email,profile,groups"
       extraArgs:
         - -oidc-client-id=$(OIDC_CLIENT_ID)

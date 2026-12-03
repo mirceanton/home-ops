@@ -36,7 +36,7 @@ spec:
               # https://github.com/maziggy/bambuddy/pull/2625, fixes #2593).
               # Not active until that PR merges and ships in a release.
               BAMBUDDY_OIDC_NAME: Keycloak
-              BAMBUDDY_OIDC_ISSUER_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+              BAMBUDDY_OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               BAMBUDDY_OIDC_AUTO_CREATE_USERS: "true"
               BAMBUDDY_OIDC_CLIENT_ID:
                 valueFrom:

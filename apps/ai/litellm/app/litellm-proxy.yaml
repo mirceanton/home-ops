@@ -73,11 +73,11 @@ spec:
           name: litellm-oidc-secret
           key: client-secret
     - name: GENERIC_AUTHORIZATION_ENDPOINT
-      value: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
+      value: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
     - name: GENERIC_TOKEN_ENDPOINT
-      value: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+      value: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
     - name: GENERIC_USERINFO_ENDPOINT
-      value: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
+      value: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
     - name: GENERIC_SCOPE
       value: openid profile email
     - name: AUTO_REDIRECT_UI_LOGIN_TO_SSO

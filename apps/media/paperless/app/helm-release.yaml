@@ -66,7 +66,7 @@ spec:
                     key: client-secret
               PAPERLESS_SOCIALACCOUNT_PROVIDERS:
                 value: >-
-                  {"openid_connect":{"APPS":[{"provider_id":"keycloak","name":"Keycloak","client_id":"$(PAPERLESS_OIDC_CLIENT_ID)","secret":"$(PAPERLESS_OIDC_CLIENT_SECRET)","settings":{"server_url":"https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/.well-known/openid-configuration"}}]}}
+                  {"openid_connect":{"APPS":[{"provider_id":"keycloak","name":"Keycloak","client_id":"$(PAPERLESS_OIDC_CLIENT_ID)","secret":"$(PAPERLESS_OIDC_CLIENT_SECRET)","settings":{"server_url":"https://auth.home.mirceanton.com/realms/Homelab/.well-known/openid-configuration"}}]}}
                 dependsOn:
                   - PAPERLESS_OIDC_CLIENT_ID
                   - PAPERLESS_OIDC_CLIENT_SECRET

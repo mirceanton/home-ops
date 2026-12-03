@@ -41,9 +41,9 @@ spec:
       client_id: ${AUTH_CLIENT_ID}
       client_secret: ${AUTH_CLIENT_SECRET}
       scopes: "openid profile email"
-      auth_url: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
-      token_url: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/token
-      api_url: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
+      auth_url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
+      token_url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+      api_url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
       allow_sign_up: "true"
       use_pkce: "true"
 

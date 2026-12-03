@@ -65,7 +65,7 @@ spec:
               HERMANO_PUBLIC_URL: https://hermano.home.mirceanton.com
 
               # OIDC / Keycloak SSO
-              OIDC_ISSUER_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+              OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               OIDC_CLIENT_ID:
                 valueFrom:
                   secretKeyRef:

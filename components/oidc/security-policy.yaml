@@ -7,7 +7,7 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: keycloak.nas.svc.h.mirceanton.com
+        hostname: auth.home.mirceanton.com
         port: 443
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/backendtlspolicy_v1.json
@@ -21,7 +21,7 @@ spec:
       kind: Backend
       name: "${APP}-keycloak"
   validation:
-    hostname: keycloak.nas.svc.h.mirceanton.com
+    hostname: auth.home.mirceanton.com
     wellKnownCACertificates: System
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
@@ -37,7 +37,7 @@ spec:
 
   oidc:
     provider:
-      issuer: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+      issuer: https://auth.home.mirceanton.com/realms/Homelab
       # Explicit endpoints so the envoy-gateway controller skips its own
       # OIDC discovery fetch (.well-known/openid-configuration) — that
       # fetch runs from the controller pod itself, not the data-plane
@@ -45,8 +45,8 @@ spec:
       # validate our cert chain (unrelated to the BackendTLSPolicy below,
       # which only covers the data-plane token-exchange call). Envoy
       # Gateway only honors these if both are set together.
-      authorizationEndpoint: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
-      tokenEndpoint: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+      authorizationEndpoint: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/auth
+      tokenEndpoint: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend

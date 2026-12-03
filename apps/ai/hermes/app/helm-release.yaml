@@ -50,7 +50,7 @@ spec:
               # offline_access: refresh tokens become Keycloak offline-session
               # tokens, surviving SSO idle expiry (no re-login after idle).
               HERMES_DASHBOARD_OIDC_SCOPES: "openid profile email offline_access"
-              HERMES_DASHBOARD_OIDC_ISSUER: "https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab"
+              HERMES_DASHBOARD_OIDC_ISSUER: "https://auth.home.mirceanton.com/realms/Homelab"
               HERMES_DASHBOARD_OIDC_CLIENT_ID:
                 valueFrom:
                   secretKeyRef:

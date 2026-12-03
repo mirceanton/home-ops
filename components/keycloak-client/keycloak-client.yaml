@@ -6,8 +6,8 @@ metadata:
   name: "${APP}"
 spec:
   clusterRealmRef:
-    #? homelab = the NAS Keycloak, homelab-utils = the utils Keycloak (apps move over one at a time)
-    name: ${KEYCLOAK_REALM:-homelab}
+    #? homelab-utils = the Homelab realm on the utils Keycloak; homelab = the old NAS Keycloak, until it is decommissioned
+    name: ${KEYCLOAK_REALM:-homelab-utils}
 
   clientId: ${KEYCLOAK_CLIENT_ID:-"${APP}"} #? defaults to metadata.name
 

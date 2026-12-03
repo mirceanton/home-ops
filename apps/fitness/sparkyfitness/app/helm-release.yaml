@@ -104,7 +104,7 @@ spec:
               SPARKY_FITNESS_OIDC_AUTH_ENABLED: "true"
               SPARKY_FITNESS_OIDC_PROVIDER_SLUG: keycloak
               SPARKY_FITNESS_OIDC_PROVIDER_NAME: Keycloak
-              SPARKY_FITNESS_OIDC_ISSUER_URL: https://keycloak.nas.svc.h.mirceanton.com/realms/Homelab
+              SPARKY_FITNESS_OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               SPARKY_FITNESS_OIDC_AUTO_REGISTER: "true"
               SPARKY_FITNESS_DISABLE_EMAIL_LOGIN: "true"
               SPARKY_FITNESS_OIDC_CLIENT_ID:
