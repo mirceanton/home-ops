@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+#? Hubble UI has no auth of its own, so its HTTPRoute sits behind the Envoy Gateway OIDC SecurityPolicy
+#? (components/oidc). It lives in its own Flux Kustomization, apart from cilium: cilium must reconcile on a fresh
+#? bootstrap, long before the keycloak operator (and its CRDs) exist.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app hubble
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: kube-system
+
+  path: ./apps/kube-system/cilium/hubble
+  components:
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: *app
+      KEYCLOAK_ACCESS_GROUP: kube-system
+      KEYCLOAK_CLIENT_DESCRIPTION: "Hubble UI (Envoy Gateway OIDC)"
+
+  dependsOn:
+    - name: cilium
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group
