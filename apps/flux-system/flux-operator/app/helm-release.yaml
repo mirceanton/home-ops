@@ -20,30 +20,15 @@ spec:
         memory: 1Gi
     web:
       networkPolicy: { create: false }
-      config:
-        baseURL: https://flux.home.mirceanton.com
-        authentication:
-          type: OAuth2
-          oauth2:
-            provider: OIDC
-            issuerURL: https://auth.home.mirceanton.com/realms/Homelab
-            # clientID / clientSecret come from flux-oidc-secret (valuesFrom below)
-            #? Only the cluster groups that headlamp already uses may log in (see
-            #? apps/flux-system/headlamp/app/cluster-role-binding.yaml).
-            validations:
-              - expression: "has(claims.groups) && claims.groups.exists(g, g in ['k8s-admins', 'k8s-viewers'])"
-                message: "user must be in the k8s-admins or k8s-viewers Keycloak group"
-            profile:
-              name: "claims.name"
-            #? The UI impersonates the user, so what they can see/do is plain Kubernetes RBAC on these groups:
-            #? k8s-admins -> cluster-admin, k8s-viewers -> view (which aggregates the Flux read roles).
-            impersonation:
-              username: "claims.email"
-              groups: "claims.groups"
-
-  #? Created by the KeycloakClient in ../oidc (flux-operator-oidc Flux Kustomization). Until it exists on a fresh
-  #? bootstrap, upgrades of this release wait; the operator installed by the bootstrap keeps running meanwhile.
+  #? The web UI login is NOT in `values` above on purpose: the bootstrap helmfile installs flux-operator from these
+  #? `values` (bootstrap/templates/values.yaml.gotmpl) and has no Keycloak yet, so it must come up with the default
+  #? (anonymous) UI. The login settings and the client credentials arrive through valuesFrom instead, from the
+  #? flux-operator-oidc Flux Kustomization (../oidc). Until those exist, upgrades of this release just wait and the
+  #? operator installed by the bootstrap keeps running.
   valuesFrom:
+    - kind: ConfigMap
+      name: flux-operator-web-config
+      valuesKey: values.yaml
     - kind: Secret
       name: flux-oidc-secret
       valuesKey: client-id

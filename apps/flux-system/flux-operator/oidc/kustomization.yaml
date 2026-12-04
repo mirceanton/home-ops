@@ -1,6 +1,7 @@
 ---
-#? Empty on purpose: the KeycloakClient comes from components/keycloak-client (see ../oidc.ks.yaml).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-resources: []
+#? The KeycloakClient itself comes from components/keycloak-client (see ../oidc.ks.yaml).
+resources:
+  - ./web-config.yaml
