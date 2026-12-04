@@ -1,0 +1,136 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: miru
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+    controllers:
+      miru:
+        replicas: 1
+        # SQLite requires a single writer, including during upgrades.
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/hononeko/miru
+              tag: 1.10.1
+            envFrom:
+              - secretRef:
+                  name: miru-keys
+              - secretRef:
+                  name: miru-jellyfin-secret
+            env:
+              TZ: Europe/Bucharest
+              MIRU_PORT: &port 8080
+              MIRU_TRUST_PROXY_HEADERS: "true"
+              DB_ENGINE: sqlite
+              SQLITE_PATH: /data/miru.db
+              JELLYFIN_URL: http://jellyfin.media.svc.cluster.local:8096
+              AUTH_MODE: oidc
+              AUTH_COOKIE_SECURE: "true"
+              OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
+              OIDC_REDIRECT_URI: https://miru.home.mirceanton.com/api/v1/auth/oidc/callback
+              OIDC_DISPLAY_NAME: Keycloak
+              OIDC_GROUPS_CLAIM: groups
+              OIDC_ADMIN_GROUPS: miru-admins
+              OIDC_USER_GROUPS: media
+              OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: miru-oidc-secret
+                    key: client-id
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: miru-oidc-secret
+                    key: client-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 2
+                  timeoutSeconds: 3
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+
+    service:
+      app:
+        controller: miru
+        ports:
+          http:
+            port: *port
+
+    route:
+      home:
+        hostnames: ["miru.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+
+    persistence:
+      data:
+        existingClaim: ${APP}
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        sizeLimit: 512Mi
+        globalMounts:
+          - path: /tmp
