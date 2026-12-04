@@ -51,6 +51,7 @@ spec:
               SQLITE_PATH: /data/miru.db
               JELLYFIN_URL: http://jellyfin.media.svc.cluster.local:8096
               AUTH_MODE: oidc
+              OIDC_ENABLED: "true"
               AUTH_COOKIE_SECURE: "true"
               OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               OIDC_REDIRECT_URI: https://miru.home.mirceanton.com/api/v1/auth/oidc/callback
