@@ -7,7 +7,7 @@ kind: Component
 #? reaches the app. Use together with components/keycloak-client and components/keycloak-access, listed after them.
 #?
 #? It creates a per-app copy of the browser flow with a role check at the end, binds it to the client as its browser
-#? flow override, and turns off the password grant (that grant skips the browser flow). One flow per app because
+#? flow override (`browserFlowAlias`), and turns off the password grant (that grant skips the browser flow). One flow per app because
 #? Keycloak's "Condition - user role" takes a single role.
 #?
 #? Existing app sessions are not revoked: a user removed from the group stays logged in until the app's own session
