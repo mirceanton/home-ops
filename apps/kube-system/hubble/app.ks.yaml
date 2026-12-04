@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+#? Login for the Hubble UI (deployed by the cilium Kustomization, route in apps/kube-system/cilium/app/http-route.yaml).
+#? Hubble UI has no authentication of its own, so the gateway does it: Keycloak login plus a check for the `access`
+#? client role. Kept out of the cilium Kustomization on purpose: Cilium has to come up before everything else, and
+#? the Keycloak and Envoy Gateway CRDs used here do not exist yet at that point on a fresh bootstrap.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app hubble
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: kube-system
+
+  path: ./apps/kube-system/hubble/app
+  components:
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: *app
+      KEYCLOAK_ACCESS_GROUP: network
+      KEYCLOAK_CLIENT_DESCRIPTION: Hubble UI
+
+  dependsOn:
+    - name: cilium
+    - name: keycloak-operator-config
+      namespace: security-system
