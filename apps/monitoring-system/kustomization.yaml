@@ -6,6 +6,7 @@ namespace: monitoring-system
 
 resources:
   - ./namespace.yaml
+  - ./access
 
   # Monitoring Stack
   - ./kube-prometheus-stack

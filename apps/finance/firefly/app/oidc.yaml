@@ -89,3 +89,18 @@ spec:
         claimToHeaders:
           - header: Remote-User
             claim: email
+
+  # Only users holding the firefly "access" client role (granted through the
+  # finance Keycloak group, see components/keycloak-access) get through.
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: firefly-access
+        action: Allow
+        principal:
+          jwt:
+            provider: keycloak
+            claims:
+              - name: resource_access.firefly.roles
+                valueType: StringArray
+                values: ["access"]
