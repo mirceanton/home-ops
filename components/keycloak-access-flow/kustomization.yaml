@@ -1,0 +1,18 @@
+---
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+#? Denies the Keycloak login itself to users without this app's `access` role. For apps that cannot refuse a user
+#? on a token claim (Immich, Karakeep, Miniflux, ...): the user gets a Keycloak "access denied" page and never
+#? reaches the app. Use together with components/keycloak-client and components/keycloak-access, listed after them.
+#?
+#? It creates a per-app copy of the browser flow with a role check at the end, binds it to the client as its browser
+#? flow override, and turns off the password grant (that grant skips the browser flow). One flow per app because
+#? Keycloak's "Condition - user role" takes a single role.
+#?
+#? Existing app sessions are not revoked: a user removed from the group stays logged in until the app's own session
+#? expires.
+resources:
+  - keycloak-authentication-flow.yaml
+patches:
+  - path: keycloak-client-patch.yaml

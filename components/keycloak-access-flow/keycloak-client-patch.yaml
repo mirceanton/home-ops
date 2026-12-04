@@ -1,0 +1,12 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: "${APP}"
+spec:
+  definition:
+    #? the operator resolves the alias to the flow's id
+    authenticationFlowBindingOverrides:
+      browser: "${APP}-browser"
+    #? the password grant runs the direct grant flow, not the browser flow, so it would skip the role check
+    directAccessGrantsEnabled: false
