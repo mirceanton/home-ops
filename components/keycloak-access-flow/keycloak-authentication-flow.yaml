@@ -1,0 +1,59 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakauthenticationflow_v1beta1.json
+#? Same steps as Keycloak's built-in `browser` flow (cookie, or username/password with optional OTP), wrapped in a
+#? REQUIRED sub-flow so that the role check below runs after BOTH paths, including an existing SSO session.
+#? Left out of the built-in flow: Kerberos (disabled there), the identity-provider redirector and the organization
+#? step (the Homelab realm has neither identity providers nor organizations).
+#? All aliases carry the app name because Keycloak flow aliases are unique per realm, sub-flows included.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakAuthenticationFlow
+metadata:
+  name: "${APP}-browser"
+spec:
+  clusterRealmRef:
+    name: ${KEYCLOAK_REALM:-homelab-utils}
+  alias: "${APP}-browser"
+  description: "Browser login for ${APP}, denied without its access role (components/keycloak-access-flow)"
+  providerId: basic-flow
+  executions:
+    - subFlow:
+        alias: "${APP}-browser-login"
+        providerId: basic-flow
+        executions:
+          - authenticator: auth-cookie
+            requirement: ALTERNATIVE
+          - subFlow:
+              alias: "${APP}-browser-forms"
+              providerId: basic-flow
+              executions:
+                - authenticator: auth-username-password-form
+                  requirement: REQUIRED
+                - subFlow:
+                    alias: "${APP}-browser-conditional-otp"
+                    providerId: basic-flow
+                    executions:
+                      - authenticator: conditional-user-configured
+                        requirement: REQUIRED
+                      - authenticator: auth-otp-form
+                        requirement: REQUIRED
+                  requirement: CONDITIONAL
+            requirement: ALTERNATIVE
+      requirement: REQUIRED
+
+    #? Runs only when the user does NOT have the client role `<clientId>.access` (negate). User roles include the
+    #? ones inherited from groups, so membership in the namespace group (components/keycloak-access) is enough.
+    #? If the role does not exist at all, Keycloak logs an error and the condition is false: the user is let in.
+    - subFlow:
+        alias: "${APP}-browser-access"
+        providerId: basic-flow
+        executions:
+          - authenticator: conditional-user-role
+            requirement: REQUIRED
+            authenticatorConfig:
+              condUserRole: "${KEYCLOAK_CLIENT_ID:-${APP}}.access"
+              negate: "true"
+          - authenticator: deny-access-authenticator
+            requirement: REQUIRED
+            authenticatorConfig:
+              denyErrorMessage: "You do not have access to ${APP}. Ask an admin to add you to its group."
+      requirement: CONDITIONAL
