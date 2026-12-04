@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/hermano
-              tag: v1.0.26
+              tag: v2.0.0
             env:
               HERMANO_HERMES_AGENT_URL: http://hermes-api.ai.svc.cluster.local:8642
               HERMANO_HERMES_AGENT_API_KEY:
@@ -66,6 +66,8 @@ spec:
 
               # OIDC / Keycloak SSO
               OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
+              #? Only members of this Keycloak group (apps/ai/access) may log in. Needs Hermano >= v2.0.0.
+              OIDC_REQUIRED_GROUP: ai
               OIDC_CLIENT_ID:
                 valueFrom:
                   secretKeyRef:
