@@ -57,3 +57,34 @@ spec:
       name: "${APP}-oidc-secret"
     redirectURL: "https://${APP}.home.mirceanton.com/oauth2/callback"
     logoutPath: "/oauth2/logout"
+    #? Forward the access token as an Authorization: Bearer header so the jwt stage below can verify it
+    #? (forwardIDToken is a known no-op, see apps/finance/firefly/app/oidc.yaml).
+    forwardAccessToken: true
+
+  #? Verify the access token against Keycloak's JWKS so the claims checked below can be trusted.
+  jwt:
+    providers:
+      - name: keycloak
+        issuer: https://auth.home.mirceanton.com/realms/Homelab
+        remoteJWKS:
+          uri: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/certs
+          backendRefs:
+            - group: gateway.envoyproxy.io
+              kind: Backend
+              name: "${APP}-keycloak"
+              port: 443
+
+  #? Only users holding this app's `access` client role (granted through the namespace group, see
+  #? components/keycloak-access) get through; every other logged-in user gets a 403.
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: "${APP}-access"
+        action: Allow
+        principal:
+          jwt:
+            provider: keycloak
+            claims:
+              - name: "resource_access.${APP}.roles"
+                valueType: StringArray
+                values: ["access"]

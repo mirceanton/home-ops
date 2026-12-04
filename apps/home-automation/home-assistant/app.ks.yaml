@@ -15,6 +15,7 @@ spec:
   components:
     - ../../../../components/volsync/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -23,6 +24,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: home-automation
       VOLSYNC_CAPACITY: 2Gi
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://homeassistant.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://homeassistant.home.mirceanton.com"]'
@@ -37,3 +39,4 @@ spec:
       namespace: storage-system
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group

@@ -17,6 +17,7 @@ spec:
     - ../../../../components/nfs-scaler/
     - ../../../../components/oidc/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -25,6 +26,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: downloads
       VOLSYNC_CAPACITY: 1Gi
       VOLSYNC_PUID: "1000"
       VOLSYNC_PGID: "1000"
@@ -39,5 +41,6 @@ spec:
       namespace: kube-system
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group
     - name: litellm-operator
       namespace: ai

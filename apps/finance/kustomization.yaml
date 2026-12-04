@@ -6,4 +6,5 @@ namespace: finance
 
 resources:
   - ./namespace.yaml
+  - ./access
   - ./firefly

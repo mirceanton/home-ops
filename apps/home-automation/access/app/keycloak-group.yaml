@@ -1,0 +1,13 @@
+---
+# Home automation (Home Assistant). Members get the `access` role of every app in this namespace that uses
+# components/keycloak-access. The operator only creates the group; add users to it in the Keycloak UI.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakgroup_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakGroup
+metadata:
+  name: home-automation
+spec:
+  clusterRealmRef:
+    name: homelab-utils
+  name: home-automation
+  definition: {}
