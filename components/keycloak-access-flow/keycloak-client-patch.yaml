@@ -5,8 +5,9 @@ metadata:
   name: "${APP}"
 spec:
   definition:
-    #? the operator resolves the alias to the flow's id
+    #? `browserFlowAlias` is the operator's alias key: it resolves it to the flow id and sends it as `browser`.
+    #? A plain `browser: <alias>` goes to Keycloak unresolved and the update fails with a 500.
     authenticationFlowBindingOverrides:
-      browser: "${APP}-browser"
+      browserFlowAlias: "${APP}-browser"
     #? the password grant runs the direct grant flow, not the browser flow, so it would skip the role check
     directAccessGrantsEnabled: false
