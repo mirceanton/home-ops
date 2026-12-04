@@ -38,7 +38,7 @@ spec:
           app:
             image:
               repository: fireflyiii/core
-              tag: version-6.7.14
+              tag: version-6.7.15
 
             envFrom:
               - secretRef: { name: firefly-keys }
