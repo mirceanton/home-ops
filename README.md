@@ -18,8 +18,8 @@ This repo holds everything running on my homelab Kubernetes cluster:
 
 - **OS & node config**: [Talos Linux](https://www.talos.dev/) machine
   configuration, patches, and system extensions (`talos/`).
-- **Cluster bootstrap**: the minimal, one-time `helmfile` bootstrap that
-  gets Flux running (`bootstrap/`).
+- **Cluster bootstrap**: the minimal, one-time bootstrap (`task bootstrap`) that
+  renders the Cilium and Flux HelmReleases from `apps/` with `flate` and applies them with `kubectl`.
 - **Platform components**: CNI, ingress, DNS, TLS, secrets, storage,
   databases, and observability (`apps/*-system/`).
 - **Application workloads**: everything from AI/LLM tooling to media,
@@ -34,7 +34,6 @@ This repo holds everything running on my homelab Kubernetes cluster:
 ```text
 home-ops/
 ├── talos/                # Talos machine config (talconfig.yaml + patches/)
-├── bootstrap/            # One-shot Helmfile and CRDs
 ├── apps/                 # Flux entry point and application workloads
 ├── components/           # Reusable Kustomize components
 ├── .taskfiles/            # Task definitions (cluster, lint, sops, volsync)
@@ -52,7 +51,7 @@ Each app follows the same pattern: an `app.ks.yaml` (Flux `Kustomization`, decla
 | **OS**                 | [Talos Linux](https://www.talos.dev/)                                                                                          | Immutable, API-managed, minimal Kubernetes OS                                    |
 | **Node config**        | [talhelper](https://github.com/budimanjojo/talhelper) / `talosctl`                                                             | Generates & applies Talos machine configs from `talconfig.yaml`                  |
 | **GitOps engine**      | [Flux](https://fluxcd.io/) (via [flux-operator](https://github.com/controlplaneio-fluxcd/flux-operator))                       | Continuously reconciles the cluster against this repo                            |
-| **Bootstrap**          | [Helmfile](https://helmfile.readthedocs.io/)                                                                                   | One-shot install of Cilium + Flux to break the chicken-and-egg bootstrap problem |
+| **Bootstrap**          | [flate](https://github.com/home-operations/flate) + `kubectl apply`                                                            | One-shot install of Cilium + Flux to break the chicken-and-egg bootstrap problem |
 | **Package manager**    | [Helm](https://helm.sh/) (via Flux `HelmRelease`)                                                                              | Templating & lifecycle for every platform/app chart                              |
 | **Manifest layering**  | [Kustomize](https://kustomize.io/)                                                                                             | Composes/patches manifests per app, reused via shared `components/`              |
 | **Secrets at rest**    | [SOPS](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age)                                            | Encrypts secrets committed to git; decrypted in-cluster by Flux                  |
@@ -164,13 +163,13 @@ The **Bootstrap** process (only needed once, or after a full rebuild) breaks two
 
 ```mermaid
 flowchart LR
-    Talos["Talos Linux\nboots bare node"] --> HF["helmfile sync\n(bootstrap/helmfile.yaml)"]
+    Talos["Talos Linux\nboots bare node"] --> HF["task bootstrap:apps\n(flate build hr | kubectl apply)"]
     HF --> Cilium["Cilium\n(CNI)"]
     Cilium --> FO["flux-operator"]
     FO --> FI["flux-instance\n(source/kustomize/helm-controller)"]
     FI -->|"takes over from here"| GitOps["Continuous GitOps loop\n(see diagram above)"]
 
-    CRDs["helmfile sync\n(bootstrap/crds/helmfile.yaml)"] -.->|"pre-installs CRDs for\nenvoy-gateway, keda,\ngrafana-operator, kube-prometheus-stack"| GitOps
+    CRDs["task bootstrap:crds\n(flate build hr | kubectl apply)"] -.->|"pre-installs CRDs for\nenvoy-gateway, keda,\ngrafana-operator, kube-prometheus-stack"| GitOps
 ```
 
 ## ⭐ Stargazers

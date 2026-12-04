@@ -20,7 +20,6 @@ sofka = "latest"
 
 # Helm + Plugins
 "aqua:helm" = "latest"
-helmfile = "latest"
 
 # Talos Stuff
 "aqua:talosctl" = "1.14.7"

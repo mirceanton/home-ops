@@ -13,10 +13,6 @@
     "managerFilePatterns": ["/\\.yaml(?:\\.j2)?$/"]
   },
 
-  "helmfile": {
-    "managerFilePatterns": ["/helmfile\\.yaml$/"]
-  },
-
   "customDatasources": {
     // Minecraft versions a PaperMC project (paper, folia, velocity, ...) has builds for, so a
     // PAPER server never gets bumped to a release Paper can't run yet. Skips -pre/-rc versions.

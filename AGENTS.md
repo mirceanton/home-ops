@@ -12,6 +12,8 @@
 
 ## Key Tasks
 
+- **Bootstrap**: `task bootstrap` (or `bootstrap:crds` / `bootstrap:apps`) renders the Cilium, flux-operator and
+  flux-instance HelmReleases from `apps/` with `flate` and pipes them into `kubectl apply`.
 - **Linting**: Use `task lint:check` to verify or `task lint` to auto-fix.
 - **SOPS**: Use `task sops:encrypt` or `task sops:decrypt` for managing secrets.
 
@@ -20,7 +22,6 @@
 This repository manages the home cluster.
 
 - `apps/`: FluxCD resources for that cluster (organized by domain, typically with `kustomization.yaml` and an `app/` sub-directory). This is the cluster's Flux sync path.
-- `bootstrap/`: Cluster bootstrapping (Helmfile).
 - `components/`: Reusable Kustomize components, used by applications.
 - `talos/`: Talos Linux cluster configuration (`home` only, for now).
 - `.scripts/`: Operational scripts (SOPS, VolSync).

@@ -2,6 +2,7 @@
 version: "3"
 
 includes:
+  bootstrap: .taskfiles/bootstrap.yaml
   cluster: .taskfiles/cluster.yaml
   lint: .taskfiles/lint.yaml
   sops: .taskfiles/sops.yaml

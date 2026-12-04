@@ -1,0 +1,15 @@
+---
+version: "3"
+
+tasks:
+  default:
+    desc: Bootstrap a fresh cluster (CRDs, then Cilium + Flux Operator + Flux Instance).
+    cmd: bash {{.ROOT_DIR}}/.scripts/bootstrap.sh all
+
+  crds:
+    desc: Pre-install CRDs (envoy-gateway, keda, grafana-operator, kube-prometheus-stack).
+    cmd: bash {{.ROOT_DIR}}/.scripts/bootstrap.sh crds
+
+  apps:
+    desc: Install Cilium, Flux Operator and Flux Instance from the HelmReleases in apps/.
+    cmd: bash {{.ROOT_DIR}}/.scripts/bootstrap.sh apps

@@ -44,7 +44,7 @@
       "minimumGroupSize": 2
     },
     {
-      "description": "Group envoy-gateway chart updates (OCIRepository + helmfile in sync)",
+      "description": "Group envoy-gateway chart updates (OCIRepository chart updates)",
       "groupName": "envoy-gateway",
       "matchPackageNames": ["/envoyproxy.gateway-helm/"]
     },
