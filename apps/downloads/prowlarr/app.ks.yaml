@@ -17,6 +17,7 @@ spec:
     - ../../../../components/oidc/
     - ../../../../components/keycloak-client/
     - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system

@@ -16,6 +16,8 @@ spec:
     - ../../../../components/volsync/
     - ../../../../components/cnpg/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -24,6 +26,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: fitness
       VOLSYNC_CAPACITY: 5Gi
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://fitness.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://fitness.home.mirceanton.com"]'
@@ -42,3 +45,4 @@ spec:
       namespace: storage-system
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group

@@ -14,6 +14,8 @@ spec:
     - ../../../../components/cnpg/
     - ../../../../components/volsync/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -21,6 +23,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: wipstudio
       VOLSYNC_CAPACITY: 20Gi
       VOLSYNC_PUID: "1001"
       VOLSYNC_PGID: "1001"

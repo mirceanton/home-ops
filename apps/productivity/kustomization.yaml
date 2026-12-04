@@ -6,6 +6,7 @@ namespace: productivity
 
 resources:
   - ./namespace.yaml
+  - ./access
   - ./anytype-headless
   - ./miniflux
   - ./vikunja
