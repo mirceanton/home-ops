@@ -12,5 +12,6 @@ resources:
   - ./immich
   - ./jellyfin
   - ./karakeep
+  - ./miru
   - ./navidrome
   - ./paperless

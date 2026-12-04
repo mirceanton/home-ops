@@ -1,0 +1,25 @@
+---
+# Add Miru administrators to this group in the Keycloak UI.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakgroup_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakGroup
+metadata:
+  name: miru-admins
+spec:
+  clusterRealmRef:
+    name: homelab-utils
+  name: miru-admins
+  definition: {}
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: miru-access-admins
+spec:
+  subject:
+    groupRef:
+      name: miru-admins
+  roleRef:
+    name: miru-access
