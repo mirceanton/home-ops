@@ -15,6 +15,8 @@ spec:
   components:
     - ../../../../components/cnpg/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -23,6 +25,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: productivity
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://rss.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://rss.home.mirceanton.com"]'
       KEYCLOAK_CLIENT_HOME_URL: "https://rss.home.mirceanton.com"
@@ -36,5 +39,6 @@ spec:
       namespace: database-system
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group
     - name: keycloak-homelab
       namespace: security-system

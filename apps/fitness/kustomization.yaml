@@ -6,4 +6,5 @@ namespace: fitness
 
 resources:
   - ./namespace.yaml
+  - ./access
   - ./sparkyfitness

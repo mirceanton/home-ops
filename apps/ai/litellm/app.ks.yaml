@@ -16,6 +16,8 @@ spec:
     - ../../../../components/cnpg/
     - ../../../../components/dragonfly/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -24,6 +26,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: ai
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://llm.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://llm.home.mirceanton.com"]'
       KEYCLOAK_CLIENT_HOME_URL: "https://llm.home.mirceanton.com"
@@ -47,3 +50,4 @@ spec:
       namespace: security-system
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group

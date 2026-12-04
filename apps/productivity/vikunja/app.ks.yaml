@@ -16,6 +16,8 @@ spec:
     - ../../../../components/cnpg/
     - ../../../../components/volsync/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -24,6 +26,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: productivity
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_PUID: "1000"
       VOLSYNC_PGID: "1000"
@@ -43,3 +46,4 @@ spec:
       namespace: database-system
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group

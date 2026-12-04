@@ -14,6 +14,8 @@ spec:
   path: ./apps/youtube/teleprompter/app
   components:
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
     - ../../../../components/volsync/
   sourceRef:
     kind: GitRepository
@@ -23,12 +25,14 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: youtube
       VOLSYNC_CAPACITY: 1Gi
 
   decryption: { provider: sops }
   dependsOn:
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync

@@ -18,6 +18,8 @@ spec:
     - ../../../../components/nfs-scaler/
     - ../../../../components/dragonfly/
     - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -26,6 +28,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 50Gi
       CNPG_DATA_STORAGE_SIZE: 8Gi
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://documents.home.mirceanton.com/*"]'
@@ -48,3 +51,4 @@ spec:
       namespace: database-system
     - name: keycloak-operator-config
       namespace: security-system
+    - name: keycloak-group
