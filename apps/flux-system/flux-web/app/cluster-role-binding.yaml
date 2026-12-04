@@ -1,0 +1,31 @@
+---
+# The Flux web UI acts as the logged-in user (username and groups from the ID token), so Kubernetes RBAC decides
+# what they can see and do. Same groups as Headlamp: k8s-admins may also reconcile, suspend, resume, restart
+# and delete pods; k8s-viewers are read-only. Everyone else is refused at login (web.config validations).
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/rbac.authorization.k8s.io/clusterrolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: flux-web-k8s-admins
+subjects:
+  - kind: Group
+    name: k8s-admins
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: flux-web-admin
+  apiGroup: rbac.authorization.k8s.io
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/rbac.authorization.k8s.io/clusterrolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: flux-web-k8s-viewers
+subjects:
+  - kind: Group
+    name: k8s-viewers
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: flux-web-user
+  apiGroup: rbac.authorization.k8s.io

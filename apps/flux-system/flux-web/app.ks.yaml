@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+#? Keycloak client and RBAC for the Flux Operator web UI (flux.home.mirceanton.com), which is configured in
+#? apps/flux-system/flux-operator. Kept out of the flux-operator Kustomization on purpose: that one has to work
+#? on a fresh bootstrap, before the Keycloak operator CRDs exist.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app flux-web
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: flux-system
+
+  path: ./apps/flux-system/flux-web/app
+  components:
+    - ../../../../components/keycloak-client/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      #? the client id is `flux`, its secret `flux-oidc-secret` (read by the flux-operator HelmRelease)
+      APP: flux
+      KEYCLOAK_CLIENT_DESCRIPTION: Flux Operator web UI
+      KEYCLOAK_CLIENT_HOME_URL: https://flux.home.mirceanton.com
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://flux.home.mirceanton.com/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://flux.home.mirceanton.com"]'
+
+  dependsOn:
+    - name: keycloak-operator-config
+      namespace: security-system

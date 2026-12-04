@@ -20,3 +20,31 @@ spec:
         memory: 1Gi
     web:
       networkPolicy: { create: false }
+      config:
+        baseURL: https://flux.home.mirceanton.com
+        authentication:
+          type: OAuth2
+          oauth2:
+            provider: OIDC
+            issuerURL: https://auth.home.mirceanton.com/realms/Homelab
+            # clientID and clientSecret come from valuesFrom below
+            impersonation:
+              username: claims.preferred_username
+              groups: claims.groups
+            # Only the k8s groups get in; what they can do is set by the RBAC in apps/flux-system/flux-web.
+            validations:
+              - expression: "claims.groups.exists(g, g in ['k8s-admins', 'k8s-viewers'])"
+                message: must be a member of k8s-admins or k8s-viewers
+
+  # Written by the Keycloak operator (apps/flux-system/flux-web). Until that secret exists this HelmRelease just
+  # retries and the running operator is left alone, so a fresh bootstrap (operator installed by the bootstrap
+  # helmfile, Keycloak not up yet) is not blocked by it.
+  valuesFrom:
+    - kind: Secret
+      name: flux-oidc-secret
+      valuesKey: client-id
+      targetPath: web.config.authentication.oauth2.clientID
+    - kind: Secret
+      name: flux-oidc-secret
+      valuesKey: client-secret
+      targetPath: web.config.authentication.oauth2.clientSecret

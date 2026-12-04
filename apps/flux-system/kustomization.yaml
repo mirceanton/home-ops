@@ -8,6 +8,7 @@ resources:
   - ./namespace.yaml
   - ./grafana-folder.yaml
   - ./flux-operator
+  - ./flux-web
   - ./flux-instance
   - ./flux-mcp
   - ./headlamp
