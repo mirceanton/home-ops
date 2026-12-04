@@ -20,3 +20,35 @@ spec:
         memory: 1Gi
     web:
       networkPolicy: { create: false }
+      config:
+        baseURL: https://flux.home.mirceanton.com
+        authentication:
+          type: OAuth2
+          oauth2:
+            provider: OIDC
+            issuerURL: https://auth.home.mirceanton.com/realms/Homelab
+            # clientID / clientSecret come from flux-oidc-secret (valuesFrom below)
+            #? Only the cluster groups that headlamp already uses may log in (see
+            #? apps/flux-system/headlamp/app/cluster-role-binding.yaml).
+            validations:
+              - expression: "has(claims.groups) && claims.groups.exists(g, g in ['k8s-admins', 'k8s-viewers'])"
+                message: "user must be in the k8s-admins or k8s-viewers Keycloak group"
+            profile:
+              name: "claims.name"
+            #? The UI impersonates the user, so what they can see/do is plain Kubernetes RBAC on these groups:
+            #? k8s-admins -> cluster-admin, k8s-viewers -> view (which aggregates the Flux read roles).
+            impersonation:
+              username: "claims.email"
+              groups: "claims.groups"
+
+  #? Created by the KeycloakClient in ../oidc (flux-operator-oidc Flux Kustomization). Until it exists on a fresh
+  #? bootstrap, upgrades of this release wait; the operator installed by the bootstrap keeps running meanwhile.
+  valuesFrom:
+    - kind: Secret
+      name: flux-oidc-secret
+      valuesKey: client-id
+      targetPath: web.config.authentication.oauth2.clientID
+    - kind: Secret
+      name: flux-oidc-secret
+      valuesKey: client-secret
+      targetPath: web.config.authentication.oauth2.clientSecret

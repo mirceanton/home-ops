@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+#? The Keycloak client for the Flux web UI lives in its own Flux Kustomization: flux-operator itself must reconcile on a
+#? fresh bootstrap, before the keycloak operator (and its CRDs) exist. The client's auto-created `flux-oidc-secret` is
+#? read by the flux-operator HelmRelease through valuesFrom.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app flux-operator-oidc
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: flux-system
+
+  path: ./apps/flux-system/flux-operator/oidc
+  components:
+    - ../../../../components/keycloak-client/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: flux
+      KEYCLOAK_CLIENT_DESCRIPTION: "Flux Operator web UI"
+
+  dependsOn:
+    - name: keycloak-operator-config
+      namespace: security-system
