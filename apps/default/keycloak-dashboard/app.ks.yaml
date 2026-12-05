@@ -26,7 +26,8 @@ spec:
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://home.mirceanton.com"]'
       KEYCLOAK_CLIENT_DIRECT_ACCESS_GRANTS: "false"
       KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
-      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["profile", "email", "roles"]'
+      # Keycloak's basic scope supplies the access-token sub claim required by the dashboard.
+      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["basic", "profile", "email", "roles"]'
   patches:
     - target:
         group: keycloak.hostzero.com
