@@ -23,6 +23,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/wipstudio"
       KEYCLOAK_CLIENT_NAME: "WIP Studio"
       KEYCLOAK_CLIENT_DESCRIPTION: "Share music tracks, compare versions, and review feedback with your band."
       KEYCLOAK_ACCESS_GROUP: wipstudio

@@ -41,9 +41,8 @@ spec:
           path: /spec/definition/fullScopeAllowed
           value: true
         - op: add
-          path: /spec/definition/attributes
-          value:
-            post.logout.redirect.uris: "https://home.mirceanton.com/"
+          path: /spec/definition/attributes/post.logout.redirect.uris
+          value: "https://home.mirceanton.com/"
   dependsOn:
     - name: keycloak-homelab
       namespace: security-system

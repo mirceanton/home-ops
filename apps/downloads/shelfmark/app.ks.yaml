@@ -27,6 +27,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/downloads"
       KEYCLOAK_CLIENT_NAME: "Shelfmark"
       KEYCLOAK_CLIENT_DESCRIPTION: "Find and download books for your library."
       KEYCLOAK_ACCESS_GROUP: downloads

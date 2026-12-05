@@ -27,6 +27,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/downloads"
       KEYCLOAK_CLIENT_NAME: "StreamArr"
       KEYCLOAK_CLIENT_DESCRIPTION: "Inspect, extract, and manage audio and subtitle tracks in media files."
       KEYCLOAK_ACCESS_GROUP: downloads

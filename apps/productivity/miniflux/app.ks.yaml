@@ -25,6 +25,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/productivity"
       KEYCLOAK_CLIENT_NAME: "Miniflux"
       KEYCLOAK_CLIENT_DESCRIPTION: "Read and organize RSS and Atom feeds."
       KEYCLOAK_ACCESS_GROUP: productivity

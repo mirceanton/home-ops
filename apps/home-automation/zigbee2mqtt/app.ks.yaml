@@ -26,6 +26,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/home-automation"
       KEYCLOAK_CLIENT_NAME: "Zigbee2MQTT"
       KEYCLOAK_CLIENT_DESCRIPTION: "Pair, configure, and monitor Zigbee devices."
       KEYCLOAK_ACCESS_GROUP: home-automation

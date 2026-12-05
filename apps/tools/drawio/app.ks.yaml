@@ -24,6 +24,8 @@ spec:
   postBuild:
     substitute:
       APP: drawio
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/tools"
       KEYCLOAK_CLIENT_NAME: "Draw.io"
       KEYCLOAK_CLIENT_DESCRIPTION: "Create diagrams, flowcharts, and network drawings."
       KEYCLOAK_ACCESS_GROUP: tools

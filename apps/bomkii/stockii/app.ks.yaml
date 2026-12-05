@@ -26,6 +26,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/bomkii"
       KEYCLOAK_CLIENT_NAME: "Stockii"
       KEYCLOAK_CLIENT_DESCRIPTION: "Track art supplies and convention stock."
       KEYCLOAK_ACCESS_GROUP: bomkii
@@ -47,7 +49,6 @@ spec:
         kind: KeycloakClient
       patch: |
         - op: add
-          path: /spec/definition/attributes
-          value:
-            # Eight hours, in seconds; applies only to Stockii.
-            access.token.lifespan: "28800"
+          path: /spec/definition/attributes/access.token.lifespan
+          # Eight hours, in seconds; applies only to Stockii.
+          value: "28800"
