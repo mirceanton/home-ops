@@ -23,7 +23,8 @@ spec:
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: true
     fullScopeAllowed: true
-    defaultClientScopes: ["roles"]
+    # Keycloak 26.8.2 requires the Admin API audience and scope on custom service-account tokens.
+    defaultClientScopes: ["roles", "kc-admin-api"]
     optionalClientScopes: []
 
 ---
