@@ -26,7 +26,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/ai"
       KEYCLOAK_CLIENT_NAME: "Hermes Dashboard"
       KEYCLOAK_CLIENT_DESCRIPTION: "Chat with Hermes agents and manage their tools and sessions."
       KEYCLOAK_ACCESS_GROUP: ai

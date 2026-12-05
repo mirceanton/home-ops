@@ -26,7 +26,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/youtube"
       KEYCLOAK_CLIENT_NAME: "Remote Teleprompter"
       KEYCLOAK_CLIENT_DESCRIPTION: "Edit scripts and control teleprompter playback across devices."
       KEYCLOAK_ACCESS_GROUP: youtube

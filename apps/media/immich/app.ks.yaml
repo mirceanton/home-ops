@@ -27,7 +27,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/media"
       KEYCLOAK_CLIENT_NAME: "Immich"
       KEYCLOAK_CLIENT_DESCRIPTION: "Back up, browse, and organize photos and videos."
       KEYCLOAK_ACCESS_GROUP: media

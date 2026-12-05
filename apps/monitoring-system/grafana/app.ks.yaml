@@ -24,7 +24,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/monitoring"
       KEYCLOAK_CLIENT_NAME: "Grafana"
       KEYCLOAK_CLIENT_DESCRIPTION: "Explore dashboards, metrics, and logs from your homelab."
       KEYCLOAK_ACCESS_GROUP: monitoring

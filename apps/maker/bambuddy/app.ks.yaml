@@ -26,7 +26,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/maker"
       KEYCLOAK_CLIENT_NAME: "Bambuddy"
       KEYCLOAK_CLIENT_DESCRIPTION: "Manage Bambu Lab printers and track print jobs."
       KEYCLOAK_ACCESS_GROUP: maker

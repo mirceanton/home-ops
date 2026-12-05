@@ -27,7 +27,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/bomkii"
       KEYCLOAK_CLIENT_NAME: "Stockii"
       KEYCLOAK_CLIENT_DESCRIPTION: "Track art supplies and convention stock."
       KEYCLOAK_ACCESS_GROUP: bomkii

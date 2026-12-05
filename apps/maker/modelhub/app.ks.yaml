@@ -25,7 +25,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/maker"
       KEYCLOAK_CLIENT_NAME: "ModelHub"
       KEYCLOAK_CLIENT_DESCRIPTION: "Organize 3D models, project files, and version history."
       VOLSYNC_CAPACITY: 5Gi

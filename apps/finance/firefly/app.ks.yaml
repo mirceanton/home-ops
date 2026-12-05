@@ -27,7 +27,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/finance"
       KEYCLOAK_CLIENT_NAME: "Firefly III"
       KEYCLOAK_CLIENT_DESCRIPTION: "Track accounts, transactions, budgets, and personal finances."
       KEYCLOAK_ACCESS_GROUP: finance

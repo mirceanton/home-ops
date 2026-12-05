@@ -28,7 +28,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/downloads"
       KEYCLOAK_CLIENT_NAME: "Lidarr"
       KEYCLOAK_CLIENT_DESCRIPTION: "Manage artists, albums, and music downloads."
       KEYCLOAK_ACCESS_GROUP: downloads

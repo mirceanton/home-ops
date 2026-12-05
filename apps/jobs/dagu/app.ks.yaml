@@ -26,7 +26,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/dagu"
       KEYCLOAK_CLIENT_NAME: "Dagu"
       KEYCLOAK_CLIENT_DESCRIPTION: "Schedule, run, and monitor automated workflows."
       KEYCLOAK_ACCESS_GROUP: dagu

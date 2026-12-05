@@ -27,7 +27,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/media"
       KEYCLOAK_CLIENT_NAME: "Navidrome"
       KEYCLOAK_CLIENT_DESCRIPTION: "Browse and stream your music library."
       KEYCLOAK_ACCESS_GROUP: media

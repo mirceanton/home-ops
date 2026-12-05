@@ -28,7 +28,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/downloads"
       KEYCLOAK_CLIENT_NAME: "Radarr"
       KEYCLOAK_CLIENT_DESCRIPTION: "Manage your movie library and automate downloads."
       KEYCLOAK_ACCESS_GROUP: downloads

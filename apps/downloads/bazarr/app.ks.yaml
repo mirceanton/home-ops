@@ -28,7 +28,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/downloads"
       KEYCLOAK_CLIENT_NAME: "Bazarr"
       KEYCLOAK_CLIENT_DESCRIPTION: "Find and manage subtitles for movies and TV shows."
       KEYCLOAK_ACCESS_GROUP: downloads

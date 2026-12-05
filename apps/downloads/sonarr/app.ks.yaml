@@ -28,7 +28,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/downloads"
       KEYCLOAK_CLIENT_NAME: "Sonarr"
       KEYCLOAK_CLIENT_DESCRIPTION: "Manage TV series and automate episode downloads."
       KEYCLOAK_ACCESS_GROUP: downloads

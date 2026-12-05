@@ -27,7 +27,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_PRIMARY_GROUP: "/media"
       KEYCLOAK_CLIENT_NAME: "Jellyfin"
       KEYCLOAK_CLIENT_DESCRIPTION: "Watch movies and shows from your media library."
       KEYCLOAK_ACCESS_GROUP: media
