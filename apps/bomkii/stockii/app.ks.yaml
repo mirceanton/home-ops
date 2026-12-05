@@ -14,6 +14,10 @@ spec:
   path: ./apps/bomkii/stockii/app
   components:
     - ../../../../components/volsync/
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -22,6 +26,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: bomkii
       VOLSYNC_CAPACITY: 5Gi
 
   dependsOn:
@@ -29,3 +34,18 @@ spec:
       namespace: security-system
     - name: volsync
       namespace: storage-system
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group
+
+  patches:
+    - target:
+        group: keycloak.hostzero.com
+        version: v1beta1
+        kind: KeycloakClient
+      patch: |
+        - op: add
+          path: /spec/definition/attributes
+          value:
+            # Eight hours, in seconds; applies only to Stockii.
+            access.token.lifespan: "28800"

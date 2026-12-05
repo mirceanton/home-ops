@@ -8,5 +8,4 @@ resources:
   - ./namespace.yaml
   - ./access
   - ./davinci
-  - ./figcraft
   - ./teleprompter

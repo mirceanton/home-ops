@@ -12,9 +12,12 @@ spec:
   targetNamespace: media
 
   path: ./apps/media/jellyfin/app
+  # Catalogue access roles only; authentication remains local to the app.
   components:
     - ../../../../components/volsync/
     - ../../../../components/nfs-scaler/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -23,6 +26,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 10Gi
       VOLSYNC_PUID: "568"
       VOLSYNC_PGID: "568"
@@ -35,3 +39,6 @@ spec:
       namespace: storage-system
     - name: keda
       namespace: kube-system
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group

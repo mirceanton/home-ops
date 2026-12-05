@@ -6,11 +6,15 @@ namespace: tools
 
 resources:
   - ./namespace.yaml
+  - ./access
   - ./carbon
   - ./convertx
   - ./deckcraft
   - ./drawio
+  - ./figcraft
   - ./gridcraft
   - ./omni-tools
   - ./openspeedtest
+  - ./searxng
+  - ./solidcraft
   - ./wordcraft

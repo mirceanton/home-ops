@@ -14,6 +14,10 @@ spec:
   path: ./apps/tools/convertx/app
   components:
     - ../../../../components/volsync/
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -22,6 +26,11 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: tools
+      KEYCLOAK_CLIENT_HOME_URL: "https://convert.home.mirceanton.com"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://convert.home.mirceanton.com/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://convert.home.mirceanton.com"]'
+      OIDC_REDIRECT_URL: "https://convert.home.mirceanton.com/oauth2/callback"
       VOLSYNC_CAPACITY: 5Gi
 
   decryption: { provider: sops }
@@ -32,3 +41,6 @@ spec:
       namespace: storage-system
     - name: volsync
       namespace: storage-system
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group
