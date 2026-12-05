@@ -1,0 +1,111 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
+# Separate service account: read the catalogue without giving interactive users administrative roles.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: keycloak-dashboard-catalogue
+spec:
+  clusterRealmRef:
+    name: homelab-utils
+  clientId: keycloak-dashboard-catalogue
+  clientSecretRef:
+    create: true
+    name: keycloak-dashboard-catalogue-secret
+    clientIdKey: client-id
+    clientSecretKey: client-secret
+  definition:
+    name: "Dashboard catalogue"
+    description: "Read-only catalogue for the Homelab dashboard"
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    fullScopeAllowed: true
+    defaultClientScopes: ["roles"]
+    optionalClientScopes: []
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: keycloak-dashboard-catalogue-view-clients
+spec:
+  subject:
+    serviceAccountRef:
+      name: keycloak-dashboard-catalogue
+  role:
+    name: view-clients
+    clientId: realm-management
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: keycloak-dashboard-catalogue-query-clients
+spec:
+  subject:
+    serviceAccountRef:
+      name: keycloak-dashboard-catalogue
+  role:
+    name: query-clients
+    clientId: realm-management
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: keycloak-dashboard-catalogue-view-users
+spec:
+  subject:
+    serviceAccountRef:
+      name: keycloak-dashboard-catalogue
+  role:
+    name: view-users
+    clientId: realm-management
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: keycloak-dashboard-catalogue-query-users
+spec:
+  subject:
+    serviceAccountRef:
+      name: keycloak-dashboard-catalogue
+  role:
+    name: query-users
+    clientId: realm-management
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: keycloak-dashboard-catalogue-query-groups
+spec:
+  subject:
+    serviceAccountRef:
+      name: keycloak-dashboard-catalogue
+  role:
+    name: query-groups
+    clientId: realm-management
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: keycloak-dashboard-catalogue-view-realm
+spec:
+  subject:
+    serviceAccountRef:
+      name: keycloak-dashboard-catalogue
+  role:
+    name: view-realm
+    clientId: realm-management

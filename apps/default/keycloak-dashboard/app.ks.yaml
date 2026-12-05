@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app keycloak-dashboard
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: default
+  path: ./apps/default/keycloak-dashboard/app
+  components:
+    - ../../../../components/keycloak-client/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+      KEYCLOAK_CLIENT_DESCRIPTION: "Your Homelab dashboard"
+      KEYCLOAK_CLIENT_HOME_URL: "https://home.mirceanton.com"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://home.mirceanton.com/auth/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://home.mirceanton.com"]'
+      KEYCLOAK_CLIENT_DIRECT_ACCESS_GRANTS: "false"
+      KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
+      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["profile", "email", "roles"]'
+  patches:
+    - target:
+        group: keycloak.hostzero.com
+        version: v1beta1
+        kind: KeycloakClient
+        # Match only the interactive component client, before Flux substitutes APP.
+        name: '\$\{APP\}'
+      patch: |
+        - op: add
+          path: /spec/definition/fullScopeAllowed
+          value: true
+        - op: add
+          path: /spec/definition/attributes
+          value:
+            post.logout.redirect.uris: "https://home.mirceanton.com/"
+  dependsOn:
+    - name: keycloak-homelab
+      namespace: security-system
