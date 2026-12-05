@@ -26,6 +26,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_CLIENT_NAME: "Stockii"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Track art supplies and convention stock."
       KEYCLOAK_ACCESS_GROUP: bomkii
       VOLSYNC_CAPACITY: 5Gi
 

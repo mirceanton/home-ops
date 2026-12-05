@@ -24,6 +24,8 @@ spec:
   postBuild:
     substitute:
       APP: openspeedtest
+      KEYCLOAK_CLIENT_NAME: "OpenSpeedTest"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Measure network upload and download speeds in your browser."
       KEYCLOAK_ACCESS_GROUP: tools
       KEYCLOAK_CLIENT_HOME_URL: "https://speedtest.home.mirceanton.com"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://speedtest.home.mirceanton.com/oauth2/callback"]'

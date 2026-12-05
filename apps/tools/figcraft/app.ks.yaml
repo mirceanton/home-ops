@@ -25,6 +25,8 @@ spec:
   postBuild:
     substitute:
       APP: figcraft
+      KEYCLOAK_CLIENT_NAME: "FigCraft"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Design interfaces, layouts, and interactive prototypes."
       KEYCLOAK_ACCESS_GROUP: tools
       KEYCLOAK_CLIENT_HOME_URL: "https://design.home.mirceanton.com"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://design.home.mirceanton.com/oauth2/callback"]'
