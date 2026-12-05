@@ -28,6 +28,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_CLIENT_NAME: "Paperless-ngx"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Archive, search, and organize scanned documents."
       KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 50Gi
       CNPG_DATA_STORAGE_SIZE: 8Gi

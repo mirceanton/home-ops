@@ -25,6 +25,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_CLIENT_NAME: "Hermano"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Review alerts and delegate investigations and fixes to Hermes."
       KEYCLOAK_ACCESS_GROUP: ai
       VOLSYNC_CAPACITY: 1Gi
       VOLSYNC_PUID: "1000"

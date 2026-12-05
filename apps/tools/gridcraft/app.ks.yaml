@@ -25,6 +25,8 @@ spec:
   postBuild:
     substitute:
       APP: gridcraft
+      KEYCLOAK_CLIENT_NAME: "GridCraft"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Create and edit spreadsheets."
       KEYCLOAK_ACCESS_GROUP: tools
       KEYCLOAK_CLIENT_HOME_URL: "https://office.home.mirceanton.com/excel/"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://office.home.mirceanton.com/excel/oauth2/callback"]'

@@ -26,6 +26,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_CLIENT_NAME: "ConvertX"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Convert files between document, image, audio, and video formats."
       KEYCLOAK_ACCESS_GROUP: tools
       KEYCLOAK_CLIENT_HOME_URL: "https://convert.home.mirceanton.com"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://convert.home.mirceanton.com/oauth2/callback"]'

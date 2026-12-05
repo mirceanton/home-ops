@@ -26,6 +26,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_CLIENT_NAME: "Vikunja"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Plan projects and organize tasks and lists."
       KEYCLOAK_ACCESS_GROUP: productivity
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_PUID: "1000"

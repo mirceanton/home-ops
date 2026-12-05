@@ -25,6 +25,8 @@ spec:
   postBuild:
     substitute:
       APP: deckcraft
+      KEYCLOAK_CLIENT_NAME: "DeckCraft"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Create and edit slide presentations."
       KEYCLOAK_ACCESS_GROUP: tools
       KEYCLOAK_CLIENT_HOME_URL: "https://office.home.mirceanton.com/powerpoint/"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://office.home.mirceanton.com/powerpoint/oauth2/callback"]'

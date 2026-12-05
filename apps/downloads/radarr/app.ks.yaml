@@ -27,6 +27,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_CLIENT_NAME: "Radarr"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Manage your movie library and automate downloads."
       KEYCLOAK_ACCESS_GROUP: downloads
       VOLSYNC_CAPACITY: 2Gi
       VOLSYNC_PUID: "568"

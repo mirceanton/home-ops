@@ -19,6 +19,7 @@ spec:
     clientSecretKey: client-secret
 
   definition:
+    name: ${KEYCLOAK_CLIENT_NAME:-"${APP}"}
     description: ${KEYCLOAK_CLIENT_DESCRIPTION:-"Operator Managed"}
     baseUrl: ${KEYCLOAK_CLIENT_HOME_URL:-"https://${APP}.home.mirceanton.com"}
     protocol: ${KEYCLOAK_CLIENT_PROTOCOL:-openid-connect}

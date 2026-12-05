@@ -25,6 +25,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_CLIENT_NAME: "Remote Teleprompter"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Edit scripts and control teleprompter playback across devices."
       KEYCLOAK_ACCESS_GROUP: youtube
       VOLSYNC_CAPACITY: 1Gi
 
