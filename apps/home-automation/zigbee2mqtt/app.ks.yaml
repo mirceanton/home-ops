@@ -14,6 +14,10 @@ spec:
   path: ./apps/home-automation/zigbee2mqtt/app
   components:
     - ../../../../components/volsync/
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -22,6 +26,11 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: home-automation
+      KEYCLOAK_CLIENT_HOME_URL: "https://z2m.home.mirceanton.com"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://z2m.home.mirceanton.com/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://z2m.home.mirceanton.com"]'
+      OIDC_REDIRECT_URL: "https://z2m.home.mirceanton.com/oauth2/callback"
       VOLSYNC_CAPACITY: 2Mi
 
   decryption: { provider: sops }
@@ -31,3 +40,6 @@ spec:
       namespace: security-system
     - name: volsync
       namespace: storage-system
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group

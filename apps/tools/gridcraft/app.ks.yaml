@@ -12,13 +12,28 @@ spec:
   targetNamespace: tools
 
   path: ./apps/tools/gridcraft/app
+  components:
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
 
   postBuild:
-    substitute: {}
+    substitute:
+      APP: gridcraft
+      KEYCLOAK_ACCESS_GROUP: tools
+      KEYCLOAK_CLIENT_HOME_URL: "https://office.home.mirceanton.com/excel/"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://office.home.mirceanton.com/excel/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://office.home.mirceanton.com"]'
+      OIDC_REDIRECT_URL: "https://office.home.mirceanton.com/excel/oauth2/callback"
+      OIDC_LOGOUT_PATH: "/excel/oauth2/logout"
 
   decryption: { provider: sops }
-  dependsOn: []
+  dependsOn:
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group

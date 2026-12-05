@@ -12,6 +12,11 @@ spec:
   targetNamespace: tools
 
   path: ./apps/tools/carbon/app
+  components:
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -20,6 +25,14 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_ACCESS_GROUP: tools
+      KEYCLOAK_CLIENT_HOME_URL: "https://carbon.home.mirceanton.com"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://carbon.home.mirceanton.com/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://carbon.home.mirceanton.com"]'
+      OIDC_REDIRECT_URL: "https://carbon.home.mirceanton.com/oauth2/callback"
 
   decryption: { provider: sops }
-  dependsOn: []
+  dependsOn:
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group

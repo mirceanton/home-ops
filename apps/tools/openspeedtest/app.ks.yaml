@@ -11,12 +11,27 @@ spec:
   targetNamespace: tools
 
   path: ./apps/tools/openspeedtest/app
+  components:
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
 
   postBuild:
-    substitute: {}
+    substitute:
+      APP: openspeedtest
+      KEYCLOAK_ACCESS_GROUP: tools
+      KEYCLOAK_CLIENT_HOME_URL: "https://speedtest.home.mirceanton.com"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://speedtest.home.mirceanton.com/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://speedtest.home.mirceanton.com"]'
+      OIDC_REDIRECT_URL: "https://speedtest.home.mirceanton.com/oauth2/callback"
 
   decryption: { provider: sops }
+  dependsOn:
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-group
