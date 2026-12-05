@@ -8,3 +8,5 @@ resources:
   - ./mcp-secret.yaml
   - ./helm-release.yaml
   - ./litellm-mcp-server.yaml
+  - ./keycloak-roles.yaml
+  - ./keycloak-role-mapper.yaml

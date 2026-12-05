@@ -68,11 +68,13 @@ spec:
 
               # OIDC / Keycloak SSO
               OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
-              OIDC_GROUPS_CLAIM: groups
+              # Read Keycloak client roles from the dedicated ID-token claim.
+              # The app names these settings *_GROUPS, but maps arbitrary claim values.
+              OIDC_GROUPS_CLAIM: modelhub_roles
               OIDC_DEFAULT_ROLE: "deny"
-              OIDC_ADMIN_GROUPS: modelhub-admins
-              OIDC_EDITOR_GROUPS: modelhub-editors
-              OIDC_READONLY_GROUPS: modelhub-readonly
+              OIDC_ADMIN_GROUPS: admin
+              OIDC_EDITOR_GROUPS: editor
+              OIDC_READONLY_GROUPS: readonly
               OIDC_CLIENT_ID:
                 valueFrom:
                   secretKeyRef:
