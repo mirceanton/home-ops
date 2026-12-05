@@ -1,0 +1,14 @@
+---
+# Assign this client role directly to Miru administrators in Keycloak.
+# Normal users inherit the separate access role through Media.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: miru-admins
+spec:
+  clientRef:
+    name: miru
+  name: miru-admins
+  definition:
+    description: "Miru administrator access"
