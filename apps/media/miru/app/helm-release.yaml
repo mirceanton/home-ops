@@ -56,9 +56,10 @@ spec:
               OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               OIDC_REDIRECT_URI: https://miru.home.mirceanton.com/api/v1/auth/oidc/callback
               OIDC_DISPLAY_NAME: Keycloak
-              OIDC_GROUPS_CLAIM: groups
+              # Miru accepts a flat claim; Keycloak supplies this client's roles.
+              OIDC_GROUPS_CLAIM: miru_roles
               OIDC_ADMIN_GROUPS: miru-admins
-              OIDC_USER_GROUPS: media
+              OIDC_USER_GROUPS: access
               OIDC_CLIENT_ID:
                 valueFrom:
                   secretKeyRef:

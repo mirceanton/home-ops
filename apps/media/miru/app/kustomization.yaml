@@ -7,4 +7,5 @@ resources:
   - ./helm-release.yaml
   - ./external-secret.yaml
   - ./keys.secret.sops.yaml
-  - ./keycloak-admin-group.yaml
+  - ./keycloak-admin-role.yaml
+  - ./keycloak-role-mapper.yaml
