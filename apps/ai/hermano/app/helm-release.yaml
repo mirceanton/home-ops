@@ -57,7 +57,7 @@ spec:
 
               # Reconcile locally active alerts with Alertmanager's read API
               # to recover from a missed resolved webhook delivery.
-              HERMANO_ALERTMANAGER_URL: http://alertmanager-operated.monitoring-system:9093
+              HERMANO_ALERTMANAGER_URL: http://vmalertmanager-home.monitoring-system:9093
               HERMANO_ALERTMANAGER_RECONCILE_INTERVAL_MS: "300000"
 
               # Externally-reachable origin, used to build dashboard links

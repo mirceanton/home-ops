@@ -10,6 +10,7 @@ resources:
 
   # Monitoring Stack
   - ./kube-prometheus-stack
+  - ./victoria-metrics
   - ./silence-operator
   - ./grafana
 

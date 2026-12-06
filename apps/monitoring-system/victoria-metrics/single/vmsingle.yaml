@@ -1,0 +1,23 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMSingle
+metadata:
+  name: home
+spec:
+  ingestOnlyMode: false
+  selectAllByDefault: true
+  retentionPeriod: 90d
+  extraArgs:
+    promscrape.maxScrapeSize: 64MB
+  storage:
+    accessModes: [ReadWriteOnce]
+    storageClassName: openebs-zfs-cache
+    resources:
+      requests:
+        storage: 120Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 1Gi
+    limits:
+      memory: 4Gi

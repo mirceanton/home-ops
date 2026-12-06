@@ -1,0 +1,23 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: home
+spec:
+  replicaCount: 1
+  selectAllByDefault: true
+  evaluationInterval: 30s
+  datasource:
+    url: http://vmsingle-home.monitoring-system.svc:8429
+  remoteWrite:
+    url: http://vmsingle-home.monitoring-system.svc:8429
+  remoteRead:
+    url: http://vmsingle-home.monitoring-system.svc:8429
+  notifier:
+    url: http://vmalertmanager-home.monitoring-system.svc:9093
+  resources:
+    requests:
+      cpu: 20m
+      memory: 128Mi
+    limits:
+      memory: 512Mi

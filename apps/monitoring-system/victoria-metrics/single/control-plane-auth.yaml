@@ -1,0 +1,26 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: victoria-metrics-control-plane
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: victoria-metrics-control-plane-token
+  annotations:
+    kubernetes.io/service-account.name: victoria-metrics-control-plane
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: victoria-metrics-control-plane
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:monitoring
+subjects:
+  - kind: ServiceAccount
+    name: victoria-metrics-control-plane
+    namespace: monitoring-system

@@ -14,4 +14,4 @@ spec:
     name: prometheus
     access: proxy
     isDefault: true
-    url: http://prometheus-operated:9090
+    url: http://vmsingle-home:8429

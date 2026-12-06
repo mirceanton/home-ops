@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
-  - ./alertmanager-config.yaml
 
   - ./grafana-dashboards.yaml
   - ./prometheus-rules

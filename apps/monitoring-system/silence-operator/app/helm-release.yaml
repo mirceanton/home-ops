@@ -12,7 +12,7 @@ spec:
 
   values:
     crds: { install: true }
-    alertmanagerAddress: http://alertmanager-operated.monitoring-system:9093
+    alertmanagerAddress: http://vmalertmanager-home.monitoring-system:9093
     networkPolicy: { enabled: false }
     podMonitor: { enabled: true }
 
