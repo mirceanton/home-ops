@@ -26,8 +26,9 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/miniflux.webp"
       KEYCLOAK_CLIENT_NAME: "Miniflux"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Read and organize RSS and Atom feeds."
+      KEYCLOAK_CLIENT_DESCRIPTION: "RSS Reader"
       KEYCLOAK_ACCESS_GROUP: productivity
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://rss.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://rss.home.mirceanton.com"]'

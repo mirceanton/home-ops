@@ -16,7 +16,7 @@ spec:
     clientSecretKey: client-secret
   definition:
     name: "Homelab Catalogue"
-    description: "Read-only service account for dashboard app metadata and group memberships."
+    description: "Dashboard Catalogue"
     protocol: openid-connect
     publicClient: false
     standardFlowEnabled: false

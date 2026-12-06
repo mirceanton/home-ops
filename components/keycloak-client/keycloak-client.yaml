@@ -23,6 +23,7 @@ spec:
     description: ${KEYCLOAK_CLIENT_DESCRIPTION:-"Operator Managed"}
     baseUrl: ${KEYCLOAK_CLIENT_HOME_URL:-"https://${APP}.home.mirceanton.com"}
     attributes:
+      dashboard.icon: ${KEYCLOAK_DASHBOARD_ICON:-""}
       dashboard.enabled: ${KEYCLOAK_DASHBOARD_ENABLED:-"false"}
     protocol: ${KEYCLOAK_CLIENT_PROTOCOL:-openid-connect}
     publicClient: ${KEYCLOAK_CLIENT_PUBLIC:-false}

@@ -5,3 +5,25 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./keycloak-catalogue.yaml
+
+configMapGenerator:
+  - name: keycloak-dashboard-icons
+    files:
+      - ./icons/boxes-stacked.svg
+      - ./icons/brain.svg
+      - ./icons/code.svg
+      - ./icons/cubes.svg
+      - ./icons/file-excel.svg
+      - ./icons/file-powerpoint.svg
+      - ./icons/file-word.svg
+      - ./icons/fontawesome-license.txt
+      - ./icons/miru.svg
+      - ./icons/miru-license.txt
+      - ./icons/modelhub.svg
+      - ./icons/music.svg
+      - ./icons/pen-ruler.svg
+      - ./icons/scroll.svg
+      - ./icons/sliders.svg
+      - ./icons/triangle-exclamation.svg
+generatorOptions:
+  disableNameSuffixHash: true

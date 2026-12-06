@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/keycloak-dashboard
-              tag: v0.1.1@sha256:69acb0bac514da15c5c4e034c24f8285f6627de95ef5d3be9589f41e810d6dfd
+              tag: v0.2.0@sha256:0d1ee0509e4b6afdfb00e7b9cea078bb4973a4fe2867d4f146e848006d875af4
             env:
               NODE_ENV: production
               PORT: &port 4000
@@ -31,6 +31,7 @@ spec:
               APP_TITLE: Homelab
               APP_SUBTITLE: dashboard
               # APP_ICON is omitted intentionally: use the application's default icon.
+              APP_MAX_CARDS_PER_COLUMN: "4"
               APP_ROLE_REGEX: ".+"
               OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               OIDC_CLIENT_ID:
@@ -101,6 +102,13 @@ spec:
         ports:
           http:
             port: *port
+    persistence:
+      icons:
+        type: configMap
+        name: keycloak-dashboard-icons
+        globalMounts:
+          - path: /app/web-dist/icons
+            readOnly: true
     route:
       home:
         hostnames: ["home.mirceanton.com"]

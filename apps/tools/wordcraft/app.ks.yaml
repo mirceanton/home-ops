@@ -26,8 +26,9 @@ spec:
     substitute:
       APP: wordcraft
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/file-word.svg"
       KEYCLOAK_CLIENT_NAME: "WordCraft"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Write and edit documents with formatting, styles, and tables."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Document Editor"
       KEYCLOAK_ACCESS_GROUP: tools
       KEYCLOAK_CLIENT_HOME_URL: "https://office.home.mirceanton.com/word/"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://office.home.mirceanton.com/word/oauth2/callback"]'

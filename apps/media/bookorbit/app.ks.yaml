@@ -28,8 +28,9 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/booklore.webp"
       KEYCLOAK_CLIENT_NAME: "BookOrbit"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Browse your book library and track your reading."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Book Library"
       KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_PUID: "568"

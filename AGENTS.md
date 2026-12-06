@@ -50,4 +50,4 @@ per namespace bundles the `access` role of every app in it; Mircea assigns users
 
 ## Dashboard catalogue
 
-App clients are hidden from the dashboard by default. Opt user-facing applications in with `KEYCLOAK_DASHBOARD_ENABLED: '"true"'` (the embedded quotes preserve the Keycloak string attribute through Flux substitution). The shared client component writes `dashboard.enabled`; these affect presentation only. Leave service clients and the dashboard itself hidden. When patching client attributes, patch individual keys so visibility metadata is retained.
+App clients are hidden from the dashboard by default. Opt user-facing applications in with `KEYCLOAK_DASHBOARD_ENABLED: '"true"'` (the embedded quotes preserve the Keycloak string attribute through Flux substitution). The shared client component writes `dashboard.enabled` and `dashboard.icon` (from `KEYCLOAK_DASHBOARD_ICON`); these affect presentation only. Leave service clients and the dashboard itself hidden. When patching client attributes, patch individual keys so visibility metadata is retained.

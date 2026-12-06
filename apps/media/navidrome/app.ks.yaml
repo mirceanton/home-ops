@@ -27,8 +27,9 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/navidrome.webp"
       KEYCLOAK_CLIENT_NAME: "Navidrome"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Browse and stream your music library."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Music Server"
       KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 1Gi
       VOLSYNC_PUID: "568"

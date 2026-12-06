@@ -28,8 +28,9 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/sliders.svg"
       KEYCLOAK_CLIENT_NAME: "StreamArr"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Inspect, extract, and manage audio and subtitle tracks in media files."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Media Track Manager"
       KEYCLOAK_ACCESS_GROUP: downloads
       VOLSYNC_CAPACITY: 1Gi
       VOLSYNC_PUID: "1000"

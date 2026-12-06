@@ -27,8 +27,10 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_CLIENT_HOME_URL: "https://movies.home.mirceanton.com"
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/jellyfin.webp"
       KEYCLOAK_CLIENT_NAME: "Jellyfin"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Watch movies and shows from your media library."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Media Server"
       KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 10Gi
       VOLSYNC_PUID: "568"

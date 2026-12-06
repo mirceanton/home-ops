@@ -27,8 +27,9 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/immich.webp"
       KEYCLOAK_CLIENT_NAME: "Immich"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Back up, browse, and organize photos and videos."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Photo Library"
       KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 100Gi
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://photos.home.mirceanton.com/*", "app.immich:///oauth-callback"]'

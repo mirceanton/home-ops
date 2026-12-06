@@ -26,8 +26,9 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://avatars.githubusercontent.com/u/131097250?s=200&v=4"
       KEYCLOAK_CLIENT_NAME: "Dagu"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Schedule, run, and monitor automated workflows."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Workflow Runner"
       KEYCLOAK_ACCESS_GROUP: dagu
 
   decryption: { provider: sops }

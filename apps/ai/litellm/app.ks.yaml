@@ -27,12 +27,13 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/brain.svg"
       KEYCLOAK_CLIENT_NAME: "LiteLLM"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Manage AI models, provider connections, API keys, and usage."
+      KEYCLOAK_CLIENT_DESCRIPTION: "LLM Gateway"
       KEYCLOAK_ACCESS_GROUP: ai
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://llm.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://llm.home.mirceanton.com"]'
-      KEYCLOAK_CLIENT_HOME_URL: "https://llm.home.mirceanton.com"
+      KEYCLOAK_CLIENT_HOME_URL: "https://llm.home.mirceanton.com/ui/"
       CNPG_DATA_STORAGE_SIZE: 10Gi
       CNPG_WAL_STORAGE_SIZE: 8Gi
 
