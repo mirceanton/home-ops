@@ -17,18 +17,7 @@ spec:
     controllers:
       atuin:
         replicas: 1
-        initContainers:
-          wait-for-postgres:
-            image:
-              repository: ghcr.io/wait4x/wait4x
-              tag: 3.7.3
-            args: ["postgresql", "$(DB_URL)"]
-            env:
-              DB_URL:
-                valueFrom:
-                  secretKeyRef:
-                    name: atuin-postgres-app
-                    key: uri
+        strategy: Recreate
         containers:
           app:
             image:
@@ -39,11 +28,7 @@ spec:
               ATUIN_HOST: "0.0.0.0"
               ATUIN_PORT: &port 80
               ATUIN_OPEN_REGISTRATION: "true"
-              ATUIN_DB_URI:
-                valueFrom:
-                  secretKeyRef:
-                    name: atuin-postgres-app
-                    key: uri
+              ATUIN_DB_URI: sqlite:///config/atuin.db
               TZ: Europe/Bucharest
             probes:
               liveness: &probes
@@ -94,6 +79,6 @@ spec:
 
     persistence:
       config:
-        type: emptyDir
+        existingClaim: atuin-sqlite
         globalMounts:
           - path: /config
