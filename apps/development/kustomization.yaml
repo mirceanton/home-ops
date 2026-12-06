@@ -7,5 +7,6 @@ namespace: development
 resources:
   - ./namespace.yaml
   - ./atuin
+  - ./atuin-web
   - ./forgejo
   - ./keycloak-group.yaml
