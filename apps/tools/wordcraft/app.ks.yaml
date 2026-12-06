@@ -26,7 +26,7 @@ spec:
     substitute:
       APP: wordcraft
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/file-word.svg"
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/storytold/wordcraft/c658b7a3bab2cc7eca452772ea9c31be9322897b/assets/app-icon/hicolor/128x128/apps/ai.storyteller.wordcraft.png"
       KEYCLOAK_CLIENT_NAME: "WordCraft"
       KEYCLOAK_CLIENT_DESCRIPTION: "Document Editor"
       KEYCLOAK_ACCESS_GROUP: tools

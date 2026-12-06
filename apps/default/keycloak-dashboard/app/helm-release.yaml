@@ -102,13 +102,6 @@ spec:
         ports:
           http:
             port: *port
-    persistence:
-      icons:
-        type: configMap
-        name: keycloak-dashboard-icons
-        globalMounts:
-          - path: /app/web-dist/icons
-            readOnly: true
     route:
       home:
         hostnames: ["home.mirceanton.com"]

@@ -26,7 +26,7 @@ spec:
     substitute:
       APP: gridcraft
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/file-excel.svg"
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/storytold/gridcraft/44e40fd606f821a810d902dae104b74cb99406e0/assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png"
       KEYCLOAK_CLIENT_NAME: "GridCraft"
       KEYCLOAK_CLIENT_DESCRIPTION: "Spreadsheet Editor"
       KEYCLOAK_ACCESS_GROUP: tools

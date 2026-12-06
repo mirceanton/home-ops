@@ -28,7 +28,7 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/sliders.svg"
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/video.webp"
       KEYCLOAK_CLIENT_NAME: "StreamArr"
       KEYCLOAK_CLIENT_DESCRIPTION: "Media Track Manager"
       KEYCLOAK_ACCESS_GROUP: downloads

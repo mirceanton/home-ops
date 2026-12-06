@@ -26,7 +26,7 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/triangle-exclamation.svg"
+      KEYCLOAK_DASHBOARD_ICON: "https://hermano.home.mirceanton.com/favicon.svg"
       KEYCLOAK_CLIENT_NAME: "Hermano"
       KEYCLOAK_CLIENT_DESCRIPTION: "Alert Triage"
       KEYCLOAK_ACCESS_GROUP: ai

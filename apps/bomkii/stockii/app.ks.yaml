@@ -27,7 +27,6 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/boxes-stacked.svg"
       KEYCLOAK_CLIENT_NAME: "Stockii"
       KEYCLOAK_CLIENT_DESCRIPTION: "Inventory Manager"
       KEYCLOAK_ACCESS_GROUP: bomkii

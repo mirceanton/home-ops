@@ -24,7 +24,7 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/music.svg"
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/mirceanton/wipstudio/f0cb1ed5582b2839a63112895b4d1d436ea11560/app/icon0.svg"
       KEYCLOAK_CLIENT_NAME: "WIP Studio"
       KEYCLOAK_CLIENT_DESCRIPTION: "Music Workspace"
       KEYCLOAK_ACCESS_GROUP: wipstudio

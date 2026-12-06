@@ -27,7 +27,7 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/icons/brain.svg"
+      KEYCLOAK_DASHBOARD_ICON: "https://llm.home.mirceanton.com/ui/favicon.ico"
       KEYCLOAK_CLIENT_NAME: "LiteLLM"
       KEYCLOAK_CLIENT_DESCRIPTION: "LLM Gateway"
       KEYCLOAK_ACCESS_GROUP: ai
