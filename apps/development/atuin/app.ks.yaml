@@ -13,6 +13,7 @@ spec:
   path: ./apps/development/atuin/app
   components:
     - ../../../../components/cnpg/
+    - ../../../../components/volsync/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -21,9 +22,17 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      VOLSYNC_PVC: atuin-sqlite
+      VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_PUID: "568"
+      VOLSYNC_PGID: "568"
 
   decryption: { provider: sops }
   dependsOn:
+    - name: volsync
+      namespace: storage-system
+    - name: openebs
+      namespace: storage-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: cloudnative-pg-operator
