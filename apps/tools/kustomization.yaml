@@ -13,5 +13,4 @@ resources:
   - ./figcraft
   - ./omni-tools
   - ./openspeedtest
-  - ./searxng
   - ./solidcraft
