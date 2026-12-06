@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app atuin-web
+spec:
+  interval: 10m
+  timeout: 15m
+  prune: true
+  wait: true
+  targetNamespace: development
+  path: ./apps/development/atuin-web/app
+  components:
+    - ../../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+      KEYCLOAK_ACCESS_GROUP: development
+      KEYCLOAK_CLIENT_NAME: Atuin Web
+      KEYCLOAK_CLIENT_DESCRIPTION: Atuin shell history
+      KEYCLOAK_CLIENT_HOME_URL: https://atuin.home.mirceanton.com
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://atuin.home.mirceanton.com/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://atuin.home.mirceanton.com"]'
+      OIDC_REDIRECT_URL: https://atuin.home.mirceanton.com/oauth2/callback
+  dependsOn:
+    - { name: atuin, namespace: development }
+    - { name: keycloak-operator-config, namespace: security-system }
+    - { name: keycloak-homelab, namespace: security-system }

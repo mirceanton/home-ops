@@ -76,6 +76,22 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network-system
+        rules:
+          - matches:
+              - path: { type: PathPrefix, value: /api }
+              - path: { type: PathPrefix, value: /account }
+              - path: { type: PathPrefix, value: /user }
+              - path: { type: Exact, value: /register }
+              - path: { type: Exact, value: /healthz }
+              # The web UI also posts to /login, using an HTML form. Atuin
+              # clients use JSON and must continue to reach the sync server.
+              - path: { type: Exact, value: /login }
+                method: POST
+                headers:
+                  - { name: Content-Type, value: application/json }
+            backendRefs:
+              - identifier: app
+                port: http
 
     persistence:
       config:
