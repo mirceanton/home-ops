@@ -3,15 +3,15 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app carbon
+  name: figcraft
 spec:
   interval: 10m
   prune: true
   wait: true
   timeout: 15m
-  targetNamespace: tools
+  targetNamespace: development
 
-  path: ./apps/tools/carbon/app
+  path: ./apps/development/figcraft/app
   components:
     - ../../../../components/oidc/
     - ../../../../components/keycloak-client/
@@ -24,16 +24,16 @@ spec:
 
   postBuild:
     substitute:
-      APP: *app
+      APP: figcraft
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://carbon.now.sh/favicon.ico"
-      KEYCLOAK_CLIENT_NAME: "Carbon"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Code Screenshots"
-      KEYCLOAK_ACCESS_GROUP: tools
-      KEYCLOAK_CLIENT_HOME_URL: "https://carbon.home.mirceanton.com"
-      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://carbon.home.mirceanton.com/oauth2/callback"]'
-      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://carbon.home.mirceanton.com"]'
-      OIDC_REDIRECT_URL: "https://carbon.home.mirceanton.com/oauth2/callback"
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/storytold/figcraft/4fd67262d1f7a35a6962ec3d170011b20b1f7ed3/assets/app-icon/figcraft-128.png"
+      KEYCLOAK_CLIENT_NAME: "FigCraft"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Interface Designer"
+      KEYCLOAK_ACCESS_GROUP: development
+      KEYCLOAK_CLIENT_HOME_URL: "https://design.home.mirceanton.com"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://design.home.mirceanton.com/oauth2/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://design.home.mirceanton.com"]'
+      OIDC_REDIRECT_URL: "https://design.home.mirceanton.com/oauth2/callback"
 
   decryption: { provider: sops }
   dependsOn:
