@@ -20,6 +20,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      # The launcher must not link to itself.
+      KEYCLOAK_DASHBOARD_ENABLED: '"false"'
       KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/favicon.svg"
       KEYCLOAK_CLIENT_NAME: "Homelab"
       KEYCLOAK_CLIENT_DESCRIPTION: "App Dashboard"
