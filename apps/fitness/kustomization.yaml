@@ -6,5 +6,5 @@ namespace: fitness
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./sparkyfitness

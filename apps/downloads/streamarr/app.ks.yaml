@@ -46,6 +46,7 @@ spec:
       namespace: kube-system
     - name: keycloak-operator-config
       namespace: security-system
-    - name: keycloak-group
+    - name: keycloak-homelab
+      namespace: security-system
     - name: litellm-operator
       namespace: ai

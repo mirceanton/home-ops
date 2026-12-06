@@ -11,7 +11,7 @@ client_id: !secret oidc_client_id
 client_secret: !secret oidc_client_secret
 discovery_url: https://auth.home.mirceanton.com/realms/Homelab/.well-known/openid-configuration
 
-# Only members of the "home-automation" Keycloak group (see apps/home-automation/access) may log in; anyone
+# Only members of the "home-automation" Keycloak group (see apps/home-automation/keycloak-group.yaml) may log in; anyone
 # else is rejected. The role is only applied when the Home Assistant user is first created.
 roles:
   user: home-automation

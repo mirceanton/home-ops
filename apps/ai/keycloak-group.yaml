@@ -4,6 +4,9 @@
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakGroup
 metadata:
+  annotations:
+    # Preserve the group and its memberships when Flux ownership moves from the old Kustomization.
+    kustomize.toolkit.fluxcd.io/prune: disabled
   name: ai
 spec:
   clusterRealmRef:

@@ -5,7 +5,7 @@ namespace: ai
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./grafana-folder.yaml
 
   - ./hermano

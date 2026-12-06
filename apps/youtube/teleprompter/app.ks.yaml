@@ -36,7 +36,8 @@ spec:
   dependsOn:
     - name: keycloak-operator-config
       namespace: security-system
-    - name: keycloak-group
+    - name: keycloak-homelab
+      namespace: security-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync

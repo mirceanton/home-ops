@@ -42,9 +42,10 @@ Every Keycloak-backed app can be restricted to chosen users. Each app has a clie
 per namespace bundles the `access` role of every app in it; Mircea assigns users to groups in the Keycloak UI.
 
 - Add `components/keycloak-access/` and `KEYCLOAK_ACCESS_GROUP: <group>` to the app's `app.ks.yaml`, and make it depend
-  on the namespace's `keycloak-group` Flux Kustomization.
-- The group lives in `apps/<namespace>/access` as its **own Flux Kustomization**. Never put Keycloak CRs in the
-  namespace-level kustomization: the CRDs do not exist on a fresh bootstrap, so the whole sync (and the namespace) fails.
+  on `keycloak-homelab` in `security-system`.
+- The group lives in `apps/<namespace>/keycloak-group.yaml` and is included in the namespace-level kustomization.
+  Install the Keycloak operator CRDs from `bootstrap/crds/helmfile.yaml` before Flux reconciles a fresh cluster.
+  The prune-disabled annotation preserves group resources and memberships when Flux ownership changes.
 - Enforcement: apps behind `components/oidc` are checked at the gateway (`resource_access.<app>.roles` in the access
   token). Native-OIDC apps check the `groups` claim where the app can deny login (Grafana, Home Assistant).
 

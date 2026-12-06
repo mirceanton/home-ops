@@ -6,7 +6,7 @@ namespace: downloads
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./grafana-folder.yaml
 
   - ./bazarr

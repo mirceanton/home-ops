@@ -6,7 +6,7 @@ namespace: home-automation
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./grafana-folder.yaml
   - ./home-assistant
   - ./mosquitto
