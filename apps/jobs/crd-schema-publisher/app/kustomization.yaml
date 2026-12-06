@@ -3,10 +3,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
+  - ./external-secret.yaml
   - ./oci-repository.yaml
   - ./helm-release.yaml
-  - ./oidc.yaml
-  - ./keycloak-group.yaml
-  - ./litellm-mcp-server.yaml
-
-  - ./dags
