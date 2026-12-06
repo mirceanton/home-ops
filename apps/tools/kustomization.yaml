@@ -7,10 +7,8 @@ namespace: tools
 resources:
   - ./namespace.yaml
   - ./keycloak-group.yaml
-  - ./carbon
   - ./convertx
   - ./drawio
-  - ./figcraft
   - ./omni-tools
   - ./openspeedtest
   - ./searxng
