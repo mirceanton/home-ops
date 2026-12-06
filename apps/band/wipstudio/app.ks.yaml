@@ -27,7 +27,7 @@ spec:
       KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/mirceanton/wipstudio/f0cb1ed5582b2839a63112895b4d1d436ea11560/app/icon0.svg"
       KEYCLOAK_CLIENT_NAME: "WIP Studio"
       KEYCLOAK_CLIENT_DESCRIPTION: "Music Workspace"
-      KEYCLOAK_ACCESS_GROUP: wipstudio
+      KEYCLOAK_ACCESS_GROUP: band
       VOLSYNC_CAPACITY: 20Gi
       VOLSYNC_PUID: "1001"
       VOLSYNC_PGID: "1001"
