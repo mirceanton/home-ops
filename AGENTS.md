@@ -48,6 +48,8 @@ per namespace bundles the `access` role of every app in it; Mircea assigns users
   The prune-disabled annotation preserves group resources and memberships when Flux ownership changes.
 - Enforcement: apps behind `components/oidc` are checked at the gateway (`resource_access.<app>.roles` in the access
   token). Native-OIDC apps check the `groups` claim where the app can deny login (Grafana, Home Assistant).
+- Access is the client role; the group only grants it. Full flow, resource names and checklists:
+  `.agents/skills/keycloak-access.md`.
 
 ## Dashboard catalogue
 
