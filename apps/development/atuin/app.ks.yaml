@@ -12,7 +12,6 @@ spec:
 
   path: ./apps/development/atuin/app
   components:
-    - ../../../../components/cnpg/
     - ../../../../components/volsync/
   sourceRef:
     kind: GitRepository
@@ -35,9 +34,5 @@ spec:
       namespace: storage-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
-    - name: cloudnative-pg-operator
-      namespace: database-system
-    - name: cloudnative-pg-plugins
-      namespace: database-system
     - name: external-secrets-operator
       namespace: security-system
