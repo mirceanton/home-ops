@@ -35,7 +35,7 @@ spec:
             command: ["/talosctl"]
             args:
               - --talosconfig=/var/run/secrets/talos.dev/config
-              - --nodes=10.0.0.15
+              - --nodes=10.0.10.10
               - etcd
               - status
 
@@ -56,7 +56,7 @@ spec:
             <<: *talosctl
             args:
               - --talosconfig=/var/run/secrets/talos.dev/config
-              - --nodes=10.0.0.15
+              - --nodes=10.0.10.10
               - etcd
               - defrag
 
