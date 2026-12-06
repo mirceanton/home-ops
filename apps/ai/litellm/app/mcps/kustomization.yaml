@@ -11,3 +11,9 @@ resources:
   - ./youtube-public-mcp.yaml
   - ./channel-analytics-mcp.yaml
   - ./mikrotik-mcp.yaml
+  - ./channel-analytics-mcp-release.yaml
+  - ./github-mcp-release.yaml
+  - ./kubesearch-mcp-release.yaml
+  - ./mikrotik-mcp-release.yaml
+  - ./truenas-mcp-release.yaml
+  - ./youtube-public-mcp-release.yaml

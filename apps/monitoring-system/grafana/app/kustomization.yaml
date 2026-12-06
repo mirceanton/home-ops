@@ -9,3 +9,4 @@ resources:
   - ./external-secret.yaml
   - ./data-sources.yaml
   - ./service-monitor.yaml
+  - ./grafana-mcp-release.yaml

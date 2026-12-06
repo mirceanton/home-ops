@@ -9,66 +9,8 @@ spec:
   proxyNamespace: ai
 
   alias: mikrotik
+  url: http://mikrotik-mcp-server.ai.svc.cluster.local:8000/mcp
   transport: http
-
-  workload:
-    image: ghcr.io/jeff-nasseri/mikrotik-mcp:0.24.0
-    port: 8000
-    path: /mcp
-
-    env:
-      - name: MIKROTIK_MCP__TRANSPORT
-        value: streamable-http
-      - name: MIKROTIK_MCP__HOST
-        value: 0.0.0.0
-      - name: MIKROTIK_MCP__PORT
-        value: "8000"
-      # Defense in depth: only clients inside the cluster pod network may call the endpoint.
-      - name: MIKROTIK_MCP__ALLOWED_IPS
-        value: 10.244.0.0/24
-      # Expose only the tools that do not modify RouterOS or its file store.
-      - name: MIKROTIK_READ_ONLY
-        value: "true"
-      # Redact recognised credentials and private key material from tool output.
-      - name: MIKROTIK_SENSITIVE_HIDING
-        value: "true"
-      # The inventory is mounted as a Secret file so no credential ever lands in the pod spec.
-      - name: MIKROTIK_INVENTORY_FILE
-        value: /config/inventory.yml
-
-    resources:
-      requests:
-        cpu: 10m
-        memory: 128Mi
-      limits:
-        memory: 256Mi
-
-    securityContext:
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      runAsNonRoot: true
-      capabilities: { drop: ["ALL"] }
-
-    podSecurityContext:
-      runAsNonRoot: true
-      runAsUser: 1000
-      runAsGroup: 1000
-      fsGroup: 1000
-      fsGroupChangePolicy: OnRootMismatch
-      seccompProfile:
-        type: RuntimeDefault
-
-    volumes:
-      - name: config
-        secret: { secretName: mikrotik-mcp-secret }
-      - name: tmp
-        emptyDir: {}
-    volumeMounts:
-      - name: config
-        mountPath: /config
-        readOnly: true
-      - name: tmp
-        mountPath: /tmp
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json

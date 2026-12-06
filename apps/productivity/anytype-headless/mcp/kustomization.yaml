@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./litellm-mcp-server.yaml
+  - ./anytype-mcp-release.yaml
