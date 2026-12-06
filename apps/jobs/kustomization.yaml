@@ -6,6 +6,5 @@ namespace: jobs
 
 resources:
   - ./namespace.yaml
-  - ./workloads
   - ./crd-schema-publisher
   - ./etcd-defrag
