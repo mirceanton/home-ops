@@ -9,160 +9,20 @@ spec:
   chartRef:
     kind: OCIRepository
     name: kube-prometheus-stack
-
   values:
+    # Keep the chart's Kubernetes ServiceMonitors and default rules. The
+    # VictoriaMetrics operator converts these resources into VM equivalents.
     crds: { enabled: true }
     cleanPrometheusOperatorObjectNames: true
-
     defaultRules:
+      rules:
+        prometheus: false
+        prometheusOperator: false
       disabled:
         NodeMemoryHighUtilization: true
-
-    # ==========================================================================
-    # Alertmanager
-    # ==========================================================================
-    alertmanager:
-      enabled: true
-
-      route:
-        main:
-          enabled: true
-          hostnames: ["alertmanager.home.mirceanton.com"]
-          parentRefs:
-            - name: envoy-internal
-              namespace: network-system
-
-      alertmanagerSpec:
-        alertmanagerConfiguration: { name: alertmanager }
-        # =======================================
-        # App Settings
-        # =======================================
-        externalUrl: "https://alertmanager.home.mirceanton.com"
-        logFormat: json
-        logLevel: info
-
-        # =======================================
-        # Resources
-        # =======================================
-        replicas: 1
-        resources:
-          requests:
-            cpu: 20m
-            memory: 64Mi
-          limits:
-            memory: 128Mi
-        storage:
-          volumeClaimTemplate:
-            spec:
-              storageClassName: openebs-zfs-cache
-              resources:
-                requests:
-                  storage: 1Gi
-
-    # ==========================================================================
-    # Prometheus Operator
-    # ==========================================================================
-    prometheusOperator:
-      enabled: true
-      # =======================================
-      # App Settings
-      # =======================================
-      logFormat: json
-      logLevel: info
-
-      # =======================================
-      # Resources
-      # =======================================
-      resources:
-        requests:
-          cpu: 20m
-          memory: 64Mi
-        limits:
-          memory: 128Mi
-
-      prometheusConfigReloader:
-        resources:
-          requests:
-            cpu: 5m
-            memory: 32M
-          limits:
-            memory: 32M
-
-    # ==========================================================================
-    # Prometheus
-    # ==========================================================================
-    prometheus:
-      enabled: true
-      route:
-        main:
-          enabled: true
-          hostnames: ["prometheus.home.mirceanton.com"]
-          parentRefs:
-            - name: envoy-internal
-              namespace: network-system
-
-      prometheusSpec:
-        # =======================================
-        # App Settings
-        # =======================================
-        externalUrl: "https://prometheus.home.mirceanton.com"
-        enableAdminAPI: true
-        retention: 90d
-        retentionSize: 100GB
-        logLevel: info
-        logFormat: json
-
-        # =======================================
-        #? Replace default Prometheus image with prompp and
-        #? override 'unsupported Prometheus version' error
-        # =======================================
-        version: v2.55.1
-        image:
-          registry: mirror.gcr.io
-          repository: prompp/prompp
-          tag: 3.8.14
-
-        # =======================================
-        # Security
-        # =======================================
-        securityContext:
-          runAsNonRoot: true
-          runAsUser: 64535
-          runAsGroup: 64535
-          fsGroup: 64535
-
-        # =======================================
-        #? Disable prometheus resource to be created with selectors based on
-        #? values in the helm deployment if a nil or {} value is provided
-        # =======================================
-        podMonitorSelectorNilUsesHelmValues: false
-        probeSelectorNilUsesHelmValues: false
-        ruleSelectorNilUsesHelmValues: false
-        scrapeConfigSelectorNilUsesHelmValues: false
-        serviceMonitorSelectorNilUsesHelmValues: false
-
-        # =======================================
-        # Resources
-        # =======================================
-        replicas: 1
-        shards: 1
-        resources:
-          requests:
-            cpu: 50m
-            memory: 1Gi
-          limits:
-            memory: 4Gi
-        storageSpec:
-          volumeClaimTemplate:
-            spec:
-              storageClassName: openebs-zfs-cache
-              resources:
-                requests:
-                  storage: 120Gi
-
-    # ==========================================================================
-    # Grafana
-    # ==========================================================================
+    prometheusOperator: { enabled: false }
+    prometheus: { enabled: false }
+    alertmanager: { enabled: false }
     grafana:
       enabled: false
       forceDeployDashboards: false
@@ -171,19 +31,30 @@ spec:
         folder: monitoring-system
         matchLabels:
           grafana.internal/instance: grafana
-
-    # ==========================================================================
-    # Exporters
-    # ==========================================================================
     nodeExporter: { enabled: false }
     kubeStateMetrics: { enabled: false }
-    kubeControllerManager: { enabled: true }
+    kubeControllerManager:
+      enabled: true
+      serviceMonitor:
+        authorization: &controlPlaneAuth
+          credentials: { name: victoria-metrics-control-plane-token, key: token }
     kubeScheduler: { enabled: false }
     kubeProxy: { enabled: false }
     kubeEtcd:
       enabled: true
       endpoints: [10.0.10.10]
-      serviceMonitor: { scheme: http }
-    coreDns: { enabled: true }
-    kubelet: { enabled: true }
-    kubeApiServer: { enabled: true }
+      serviceMonitor:
+        scheme: http
+        authorization: *controlPlaneAuth
+    coreDns:
+      enabled: true
+      serviceMonitor:
+        authorization: *controlPlaneAuth
+    kubelet:
+      enabled: true
+      serviceMonitor:
+        authorization: *controlPlaneAuth
+    kubeApiServer:
+      enabled: true
+      serviceMonitor:
+        authorization: *controlPlaneAuth

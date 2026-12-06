@@ -20,5 +20,6 @@ spec:
     substitute: {}
 
   dependsOn:
+    - name: victoria-metrics-single
     - name: openebs
       namespace: storage-system
