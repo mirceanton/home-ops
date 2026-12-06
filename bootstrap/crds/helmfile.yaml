@@ -32,7 +32,7 @@ releases:
   - name: keycloak-operator
     namespace: security-system
     chart: oci://ghcr.io/hostzero-gmbh/charts/keycloak-operator
-    version: 0.14.0
+    version: 0.15.0
 
   - name: kube-prometheus-stack
     namespace: monitoring-system
