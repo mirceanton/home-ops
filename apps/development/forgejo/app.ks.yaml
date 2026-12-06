@@ -1,0 +1,42 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app forgejo
+spec:
+  interval: 10m
+  timeout: 15m
+  prune: true
+  wait: true
+  targetNamespace: development
+  path: ./apps/development/forgejo/app
+  components:
+    - ../../../../components/volsync/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+      VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_PUID: "1000"
+      VOLSYNC_PGID: "1000"
+      KEYCLOAK_ACCESS_GROUP: development
+      KEYCLOAK_CLIENT_NAME: Forgejo
+      KEYCLOAK_CLIENT_DESCRIPTION: Git hosting
+      KEYCLOAK_CLIENT_HOME_URL: https://git.home.mirceanton.com
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://git.home.mirceanton.com/user/oauth2/Keycloak/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://git.home.mirceanton.com"]'
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/forgejo.webp
+  decryption: { provider: sops }
+  dependsOn:
+    - { name: external-secrets-operator-cluster-secret-store, namespace: security-system }
+    - { name: volsync, namespace: storage-system }
+    - { name: openebs, namespace: storage-system }
+    - { name: keycloak-operator-config, namespace: security-system }
+    - { name: keycloak-homelab, namespace: security-system }
