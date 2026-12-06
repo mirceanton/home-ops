@@ -21,6 +21,13 @@ spec:
     enabled: true
     attributes:
       frontendUrl: https://auth.home.mirceanton.com
+    #? Sessions last a workday: 8 h idle, 12 h absolute. Keycloak's 30 min idle default forced a
+    #? fresh login after every break. Remember-me extends both to 30 days for trusted browsers.
+    ssoSessionIdleTimeout: 28800
+    ssoSessionMaxLifespan: 43200
+    rememberMe: true
+    ssoSessionIdleTimeoutRememberMe: 2592000
+    ssoSessionMaxLifespanRememberMe: 2592000
     #? Passwords come from 1Password; users cannot reset or change them here.
     resetPasswordAllowed: false
     bruteForceProtected: true
