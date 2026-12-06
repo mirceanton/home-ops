@@ -39,7 +39,8 @@ spec:
       namespace: storage-system
     - name: keycloak-operator-config
       namespace: security-system
-    - name: keycloak-group
+    - name: keycloak-homelab
+      namespace: security-system
 
   patches:
     - target:

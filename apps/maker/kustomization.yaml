@@ -6,7 +6,7 @@ namespace: maker
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./grafana-folder.yaml
 
   - ./bambuddy

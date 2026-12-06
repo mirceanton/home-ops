@@ -39,4 +39,5 @@ spec:
   dependsOn:
     - name: keycloak-operator-config
       namespace: security-system
-    - name: keycloak-group
+    - name: keycloak-homelab
+      namespace: security-system

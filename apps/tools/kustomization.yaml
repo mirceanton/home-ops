@@ -6,7 +6,7 @@ namespace: tools
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./carbon
   - ./convertx
   - ./deckcraft

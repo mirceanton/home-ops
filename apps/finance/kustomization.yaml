@@ -6,5 +6,5 @@ namespace: finance
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./firefly

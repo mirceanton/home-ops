@@ -6,5 +6,5 @@ namespace: bomkii
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./stockii

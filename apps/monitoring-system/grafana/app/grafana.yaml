@@ -46,7 +46,7 @@ spec:
       api_url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/userinfo
       allow_sign_up: "true"
       use_pkce: "true"
-      # Only members of the "monitoring" Keycloak group (see apps/monitoring-system/access) may log in:
+      # Only members of the "monitoring" Keycloak group (see apps/monitoring-system/keycloak-group.yaml) may log in:
       # strict mode rejects users for whom the expression yields no role. The groups claim is used because the
       # client-roles claim is only in the access token, not in the ID token/userinfo that Grafana reads.
       role_attribute_path: "contains(groups[*], 'monitoring') && 'Viewer' || ''"

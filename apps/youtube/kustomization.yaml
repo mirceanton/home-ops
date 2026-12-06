@@ -6,6 +6,6 @@ namespace: youtube
 
 resources:
   - ./namespace.yaml
-  - ./access
+  - ./keycloak-group.yaml
   - ./davinci
   - ./teleprompter

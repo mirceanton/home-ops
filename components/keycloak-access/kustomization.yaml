@@ -4,7 +4,7 @@ kind: Component
 
 #? Per-app access control in the Homelab realm. Creates the client role `access` on this app's KeycloakClient and
 #? grants it to one Keycloak group. The group is a KeycloakGroup in the same namespace (the operator's refs are
-#? namespace-local); see apps/<namespace>/access. Required substitution: KEYCLOAK_ACCESS_GROUP (the KeycloakGroup
+#? namespace-local); see apps/<namespace>/keycloak-group.yaml. Required substitution: KEYCLOAK_ACCESS_GROUP (the KeycloakGroup
 #? resource name). Use together with components/keycloak-client.
 resources:
   - keycloak-role.yaml
