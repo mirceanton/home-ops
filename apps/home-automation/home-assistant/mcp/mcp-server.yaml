@@ -9,49 +9,5 @@ spec:
   proxyNamespace: ai
 
   alias: home_assistant
+  url: http://home-assistant-mcp-server.home-automation.svc.cluster.local:8086/mcp
   transport: http
-
-  workload:
-    image: ghcr.io/homeassistant-ai/ha-mcp:9.4.0@sha256:c06b7797a4d2901de84b70a4fca73d8ae585346e2c90b825749108a13a730291
-    args: [ha-mcp-web]
-    port: 8086
-    env:
-      - name: TZ
-        value: Europe/Bucharest
-      - name: MCP_PORT
-        value: "8086"
-      - name: MCP_SECRET_PATH
-        value: /mcp
-      - name: HOMEASSISTANT_URL
-        value: http://home-assistant.home-automation.svc.cluster.local:8123
-      - name: HOMEASSISTANT_TOKEN
-        valueFrom:
-          secretKeyRef:
-            name: home-assistant-mcp-secret
-            key: HOMEASSISTANT_TOKEN
-
-    resources:
-      requests:
-        cpu: 50m
-        memory: 160Mi
-      limits:
-        memory: 512Mi
-
-    securityContext:
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      capabilities:
-        drop: [ALL]
-    podSecurityContext:
-      runAsNonRoot: true
-      runAsUser: 1000
-      runAsGroup: 1000
-      seccompProfile:
-        type: RuntimeDefault
-
-    volumes:
-      - name: tmp
-        emptyDir: {}
-    volumeMounts:
-      - name: tmp
-        mountPath: /tmp
