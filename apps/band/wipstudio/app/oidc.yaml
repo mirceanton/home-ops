@@ -73,17 +73,20 @@ spec:
               name: wipstudio-keycloak
               port: 443
 
-  # Stage 3: only members of the "wipstudio" Keycloak group get through (see
-  # keycloak-group.yaml). Everyone else who can log in gets a 403.
+  # Stage 3: only users holding the "access" client role of the wipstudio
+  # client get through. The role is granted through the "band" Keycloak group
+  # (see ../../keycloak-group.yaml and components/keycloak-access): membership
+  # is how a user gets the role, but the role is what is required. Everyone
+  # else who can log in gets a 403.
   authorization:
     defaultAction: Deny
     rules:
-      - name: wipstudio-group
+      - name: wipstudio-access
         action: Allow
         principal:
           jwt:
             provider: keycloak
             claims:
-              - name: groups
+              - name: resource_access.wipstudio.roles
                 valueType: StringArray
-                values: ["wipstudio"]
+                values: ["access"]
