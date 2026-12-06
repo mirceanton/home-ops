@@ -10,6 +10,7 @@ metadata:
 spec:
   interval: 10m
   prune: true
+  deletionPolicy: Orphan
   wait: true
   timeout: 15m
   targetNamespace: monitoring-system
