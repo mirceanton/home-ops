@@ -29,6 +29,11 @@ releases:
     chart: oci://ghcr.io/grafana/helm-charts/grafana-operator
     version: 5.26.0
 
+  - name: keycloak-operator
+    namespace: security-system
+    chart: oci://ghcr.io/hostzero-gmbh/charts/keycloak-operator
+    version: 0.14.0
+
   - name: kube-prometheus-stack
     namespace: monitoring-system
     chart: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
