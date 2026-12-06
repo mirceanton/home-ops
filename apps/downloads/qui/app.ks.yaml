@@ -26,8 +26,10 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/qui.webp"
       KEYCLOAK_CLIENT_NAME: "Qui"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Manage qBittorrent clients and torrent downloads."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Torrent Manager"
       KEYCLOAK_ACCESS_GROUP: downloads
       VOLSYNC_CAPACITY: 16Mi
       VOLSYNC_PUID: "568"

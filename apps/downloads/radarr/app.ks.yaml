@@ -27,8 +27,10 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/radarr.webp"
       KEYCLOAK_CLIENT_NAME: "Radarr"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Manage your movie library and automate downloads."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Movies Downloader"
       KEYCLOAK_ACCESS_GROUP: downloads
       VOLSYNC_CAPACITY: 2Gi
       VOLSYNC_PUID: "568"

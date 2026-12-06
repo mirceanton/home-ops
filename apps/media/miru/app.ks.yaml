@@ -24,8 +24,10 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/hononeko/miru/1.10.1/web/static/favicon.svg"
       KEYCLOAK_CLIENT_NAME: "Miru"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Monitor Jellyfin playback, streaming activity, and library statistics."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Jellyfin Monitor"
       KEYCLOAK_ACCESS_GROUP: media
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://miru.home.mirceanton.com/api/v1/auth/oidc/callback"]'
       KEYCLOAK_CLIENT_DIRECT_ACCESS_GRANTS: "false"

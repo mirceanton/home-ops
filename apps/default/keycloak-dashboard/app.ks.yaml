@@ -20,8 +20,9 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ICON: "https://home.mirceanton.com/favicon.svg"
       KEYCLOAK_CLIENT_NAME: "Homelab"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Open the homelab applications available to your account."
+      KEYCLOAK_CLIENT_DESCRIPTION: "App Dashboard"
       KEYCLOAK_CLIENT_HOME_URL: "https://home.mirceanton.com"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://home.mirceanton.com/auth/callback"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://home.mirceanton.com"]'
@@ -41,9 +42,8 @@ spec:
           path: /spec/definition/fullScopeAllowed
           value: true
         - op: add
-          path: /spec/definition/attributes
-          value:
-            post.logout.redirect.uris: "https://home.mirceanton.com/"
+          path: /spec/definition/attributes/post.logout.redirect.uris
+          value: "https://home.mirceanton.com/"
   dependsOn:
     - name: keycloak-homelab
       namespace: security-system

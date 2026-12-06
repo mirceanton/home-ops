@@ -31,6 +31,7 @@ spec:
               APP_TITLE: Homelab
               APP_SUBTITLE: dashboard
               # APP_ICON is omitted intentionally: use the application's default icon.
+              APP_MAX_CARDS_PER_COLUMN: "4"
               APP_ROLE_REGEX: ".+"
               OIDC_ISSUER_URL: https://auth.home.mirceanton.com/realms/Homelab
               OIDC_CLIENT_ID:

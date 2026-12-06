@@ -26,8 +26,10 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/sparky-fitness.webp"
       KEYCLOAK_CLIENT_NAME: "Sparky Fitness"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Track nutrition, workouts, and health data."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Fitness Tracker"
       KEYCLOAK_ACCESS_GROUP: fitness
       VOLSYNC_CAPACITY: 5Gi
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://fitness.home.mirceanton.com/*"]'

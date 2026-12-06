@@ -47,3 +47,7 @@ per namespace bundles the `access` role of every app in it; Mircea assigns users
   namespace-level kustomization: the CRDs do not exist on a fresh bootstrap, so the whole sync (and the namespace) fails.
 - Enforcement: apps behind `components/oidc` are checked at the gateway (`resource_access.<app>.roles` in the access
   token). Native-OIDC apps check the `groups` claim where the app can deny login (Grafana, Home Assistant).
+
+## Dashboard catalogue
+
+App clients are hidden from the dashboard by default. Opt user-facing applications in with `KEYCLOAK_DASHBOARD_ENABLED: '"true"'` (the embedded quotes preserve the Keycloak string attribute through Flux substitution). The shared client component writes `dashboard.enabled` and `dashboard.icon` (from `KEYCLOAK_DASHBOARD_ICON`); these affect presentation only. Leave service clients and the dashboard itself hidden. When patching client attributes, patch individual keys so visibility metadata is retained.

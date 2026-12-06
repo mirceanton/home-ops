@@ -23,8 +23,10 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/grafana.webp"
       KEYCLOAK_CLIENT_NAME: "Grafana"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Explore dashboards, metrics, and logs from your homelab."
+      KEYCLOAK_CLIENT_DESCRIPTION: "Monitoring Dashboard"
       KEYCLOAK_ACCESS_GROUP: monitoring
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://grafana.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://grafana.home.mirceanton.com"]'

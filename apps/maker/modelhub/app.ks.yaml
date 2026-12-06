@@ -24,8 +24,10 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://modelhub.home.mirceanton.com/favicon.svg"
       KEYCLOAK_CLIENT_NAME: "ModelHub"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Organize 3D models, project files, and version history."
+      KEYCLOAK_CLIENT_DESCRIPTION: "3D Model Library"
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_PUID: "568"
       VOLSYNC_PGID: "568"
