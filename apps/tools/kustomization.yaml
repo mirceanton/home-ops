@@ -15,6 +15,5 @@ resources:
   - ./gridcraft
   - ./omni-tools
   - ./openspeedtest
-  - ./searxng
   - ./solidcraft
   - ./wordcraft
