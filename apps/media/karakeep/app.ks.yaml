@@ -38,7 +38,9 @@ spec:
   dependsOn:
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
-    - name: litellm
+    - name: agentgateway-app
+      namespace: ai
+    - name: agentgateway-models
       namespace: ai
     - name: volsync
       namespace: storage-system

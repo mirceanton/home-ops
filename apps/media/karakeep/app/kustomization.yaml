@@ -6,7 +6,7 @@ resources:
   - ./helm-release.yaml
   - ./oci-repository.yaml
   - ./external-secret.yaml
-  - ./litellm-key.yaml
+  - ./agentgateway.yaml
   - ./grafana-dashboard.yaml
 
 configMapGenerator:
