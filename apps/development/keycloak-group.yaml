@@ -6,7 +6,6 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
-  clusterRealmRef:
-    name: homelab-utils
+  clusterRealmRef: { name: homelab-utils }
   name: development
   definition: {}
