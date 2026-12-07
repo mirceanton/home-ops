@@ -20,7 +20,5 @@ spec:
   dependsOn:
     - name: agentgateway-app
       namespace: ai
-    - name: litellm-operator
-      namespace: ai
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system

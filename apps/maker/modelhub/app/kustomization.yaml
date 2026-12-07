@@ -4,10 +4,8 @@ kind: Kustomization
 
 resources:
   - ./oci-repository.yaml
+  - ./helm-release.yaml
   - ./session-secret.yaml
   - ./mcp-secret.yaml
-  - ./helm-release.yaml
-  - ./litellm-mcp-server.yaml
-  - ./keycloak-roles.yaml
-  - ./keycloak-role-mapper.yaml
+  - ./keycloak.yaml
   - ./agentgateway.yaml

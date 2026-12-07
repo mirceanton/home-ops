@@ -1,52 +1,49 @@
 ---
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: navidrome-mcp-server
-spec:
-  interval: 15m
-  url: oci://ghcr.io/bjw-s-labs/helm/app-template
-  ref:
-    tag: 5.3.0
-  layerSelector:
-    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-    operation: copy
----
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: navidrome-mcp-server
+  name: mikrotik-mcp-server
 spec:
   interval: 30m
   chartRef:
     kind: OCIRepository
-    name: navidrome-mcp-server
+    name: mikrotik-mcp-server
+
   values:
-    fullnameOverride: navidrome-mcp-server
+    fullnameOverride: mikrotik-mcp-server
     global:
       createDefaultServiceAccount: false
+
     controllers:
-      navidrome-mcp-server:
+      mikrotik-mcp-server:
+        annotations: { reloader.stakater.com/auto: "true" }
         containers:
           app:
             image:
-              repository: ghcr.io/blakeem/navidrome-mcp
-              tag: 3.1.0
+              repository: ghcr.io/jeff-nasseri/mikrotik-mcp
+              tag: 0.24.0
+            env:
+              MIKROTIK_MCP__TRANSPORT: streamable-http
+              MIKROTIK_MCP__HOST: 0.0.0.0
+              MIKROTIK_MCP__PORT: "8000"
+              MIKROTIK_MCP__ALLOWED_IPS: 10.244.0.0/24
+              MIKROTIK_READ_ONLY: "true"
+              MIKROTIK_SENSITIVE_HIDING: "true"
+              MIKROTIK_INVENTORY_FILE: "/config/inventory.yml"
             resources:
               requests:
                 cpu: 10m
-                memory: 96Mi
+                memory: 128Mi
               limits:
-                memory: 512Mi
+                memory: 256Mi
+
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               runAsNonRoot: true
               capabilities:
-                drop:
-                  - ALL
-        annotations:
-          reloader.stakater.com/auto: "true"
+                drop: [ALL]
+
     defaultPodOptions:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -58,16 +55,18 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
+
     service:
       app:
-        controller: navidrome-mcp-server
+        controller: mikrotik-mcp-server
         ports:
           http:
-            port: 3000
+            port: 8000
+
     persistence:
       config:
         type: secret
-        name: navidrome-mcp-secret
+        name: mikrotik-mcp-secret
         globalMounts:
           - path: "/config"
             readOnly: true

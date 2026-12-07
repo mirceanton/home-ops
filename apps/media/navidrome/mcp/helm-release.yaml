@@ -1,67 +1,65 @@
 ---
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: firefly-mcp-server
-spec:
-  interval: 15m
-  url: oci://ghcr.io/bjw-s-labs/helm/app-template
-  ref:
-    tag: 5.3.0
-  layerSelector:
-    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-    operation: copy
----
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: firefly-mcp-server
+  name: navidrome-mcp-server
 spec:
   interval: 30m
   chartRef:
     kind: OCIRepository
-    name: firefly-mcp-server
+    name: navidrome-mcp-server
   values:
-    fullnameOverride: firefly-mcp-server
+    fullnameOverride: navidrome-mcp-server
     global:
       createDefaultServiceAccount: false
+
     controllers:
-      firefly-mcp-server:
+      navidrome-mcp-server:
+        annotations: { reloader.stakater.com/auto: "true" }
         containers:
           app:
             image:
-              repository: ghcr.io/daften/fireflyiii-mcp
-              tag: 1.0.1
-            env:
-              FIREFLY_URL: http://firefly:8080
+              repository: ghcr.io/blakeem/navidrome-mcp
+              tag: 3.1.0
             resources:
               requests:
                 cpu: 10m
-                memory: 128Mi
+                memory: 96Mi
               limits:
-                memory: 256Mi
+                memory: 512Mi
+
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
+              runAsNonRoot: true
               capabilities:
-                drop:
-                  - ALL
+                drop: [ALL]
+
     defaultPodOptions:
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 65532
-        runAsGroup: 65532
-        fsGroup: 65532
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
     service:
       app:
-        controller: firefly-mcp-server
+        controller: navidrome-mcp-server
         ports:
           http:
             port: 3000
     persistence:
+      config:
+        type: secret
+        name: navidrome-mcp-secret
+        globalMounts:
+          - path: "/config"
+            readOnly: true
       tmp:
         type: emptyDir
         globalMounts:

@@ -5,8 +5,7 @@ kind: KeycloakRole
 metadata:
   name: modelhub-readonly
 spec:
-  clientRef:
-    name: modelhub
+  clientRef: { name: modelhub }
   name: readonly
   definition:
     description: "ModelHub readonly access"
@@ -18,8 +17,7 @@ kind: KeycloakRole
 metadata:
   name: modelhub-editor
 spec:
-  clientRef:
-    name: modelhub
+  clientRef: { name: modelhub }
   name: editor
   definition:
     description: "ModelHub editor access"
@@ -31,22 +29,43 @@ kind: KeycloakRole
 metadata:
   name: modelhub-admin
 spec:
-  clientRef:
-    name: modelhub
+  clientRef: { name: modelhub }
   name: admin
   definition:
     description: "ModelHub admin access"
 
 ---
-# Maker members inherit readonly. Assign editor/admin directly in Keycloak as needed.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata:
   name: modelhub-readonly-maker
 spec:
+  roleRef: { name: modelhub-readonly }
   subject:
     groupRef:
       name: maker
-  roleRef:
-    name: modelhub-readonly
+
+---
+# ModelHub reads a flat claim from the ID token. Keep standard resource_access roles
+# for other clients (including the dashboard) and also expose this app's roles here.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakprotocolmapper_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakProtocolMapper
+metadata:
+  name: modelhub-roles
+spec:
+  name: modelhub-roles
+  clientRef:
+    name: modelhub
+  definition:
+    protocol: openid-connect
+    protocolMapper: oidc-usermodel-client-role-mapper
+    config:
+      usermodel.clientRoleMapping.clientId: modelhub
+      claim.name: modelhub_roles
+      jsonType.label: String
+      multivalued: "true"
+      id.token.claim: "true"
+      access.token.claim: "true"
+      userinfo.token.claim: "true"

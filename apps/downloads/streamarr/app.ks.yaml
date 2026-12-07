@@ -50,5 +50,3 @@ spec:
       namespace: security-system
     - name: keycloak-homelab
       namespace: security-system
-    - name: litellm-operator
-      namespace: ai
