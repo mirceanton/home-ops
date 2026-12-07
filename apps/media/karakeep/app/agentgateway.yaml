@@ -22,10 +22,7 @@ spec:
     attributes:
       #? 24 h access tokens; the token ExternalSecret refreshes every 12 h and
       #? reloader restarts karakeep to pick up the new key.
-      #? client.session.max.lifespan lifts Keycloak's 12 h SSO-session cap on
-      #? client-credentials tokens, per-client (realm policy unchanged).
       access.token.lifespan: "86400"
-      client.session.max.lifespan: "86400"
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
@@ -89,7 +86,8 @@ spec:
   method: POST
   headers:
     Content-Type: application/x-www-form-urlencoded
-  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}'
+  #? offline_access bypasses the realm's 12 h SSO-session cap on token lifespan.
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid%20offline_access'
   result:
     jsonPath: "$"
   secrets:
