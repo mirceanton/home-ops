@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./operator.ks.yaml
   - ./single.ks.yaml
+  - ./alertmanager.ks.yaml
