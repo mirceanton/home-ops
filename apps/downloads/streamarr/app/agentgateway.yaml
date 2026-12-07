@@ -15,6 +15,7 @@ spec:
           port: 8080
           path: /mcp
           protocol: StreamableHTTP
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
@@ -26,6 +27,7 @@ spec:
     - group: agentgateway.dev
       kind: AgentgatewayBackend
       name: streamarr-mcp
+
   backend:
     mcp:
       authorization:
@@ -57,6 +59,7 @@ spec:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: streamarr-mcp
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -68,6 +71,7 @@ spec:
   name: mcp.streamarr
   definition:
     description: All tools of the streamarr MCP server
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -75,8 +79,8 @@ kind: KeycloakRoleMapping
 metadata:
   name: agentgateway-mcp-streamarr-ai
 spec:
+  roleRef: { name: agentgateway-mcp-streamarr }
   subject:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
-      path: /ai
-  roleRef: { name: agentgateway-mcp-streamarr }
+      path: /downloads

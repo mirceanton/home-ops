@@ -15,6 +15,7 @@ spec:
           port: 8000
           path: /mcp
           protocol: StreamableHTTP
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
@@ -35,6 +36,7 @@ spec:
             - >-
               ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
               ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
@@ -57,6 +59,7 @@ spec:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: youtube-public-mcp
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -68,6 +71,7 @@ spec:
   name: mcp.youtube-public
   definition:
     description: All tools of the youtube-public MCP server
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -75,8 +79,8 @@ kind: KeycloakRoleMapping
 metadata:
   name: agentgateway-mcp-youtube-public-ai
 spec:
+  roleRef: { name: agentgateway-mcp-youtube-public }
   subject:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
-      path: /ai
-  roleRef: { name: agentgateway-mcp-youtube-public }
+      path: /youtube
