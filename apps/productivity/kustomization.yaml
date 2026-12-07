@@ -7,6 +7,5 @@ namespace: productivity
 resources:
   - ./namespace.yaml
   - ./keycloak-group.yaml
-  - ./anytype-headless
   - ./miniflux
   - ./vikunja
