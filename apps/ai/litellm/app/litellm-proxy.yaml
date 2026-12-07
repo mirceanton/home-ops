@@ -58,8 +58,6 @@ spec:
       value: "True"
     - name: PROXY_BASE_URL
       value: https://llm.home.mirceanton.com
-    - name: CHATGPT_TOKEN_DIR
-      value: /app/chatgpt_tokens
 
     # Keycloak OIDC
     - name: GENERIC_CLIENT_ID
@@ -90,14 +88,9 @@ spec:
     - secretRef: { name: litellm-oidc-secret }
     - secretRef: { name: litellm-postgres-app }
 
-  volumes:
-    - name: chatgpt-tokens
-      persistentVolumeClaim:
-        claimName: litellm-chatgpt-tokens
+  volumes: []
 
-  volumeMounts:
-    - name: chatgpt-tokens
-      mountPath: /app/chatgpt_tokens
+  volumeMounts: []
 
   resources:
     requests:
@@ -110,12 +103,6 @@ spec:
     allowPrivilegeEscalation: false
     capabilities:
       drop: [ALL]
-
-  # The image runs as uid 65532; fsGroup makes the ChatGPT token PVC writable
-  # so LiteLLM can persist refreshed OAuth tokens.
-  podSecurityContext:
-    fsGroup: 65532
-    fsGroupChangePolicy: OnRootMismatch
 
   livenessProbe:
     httpGet:
