@@ -8,7 +8,6 @@ resources:
   - ./keycloak-group.yaml
   - ./grafana-folder.yaml
 
-  - ./hermano
   - ./hermes
   - ./litellm
   - ./agentgateway

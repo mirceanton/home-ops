@@ -9,9 +9,9 @@ spec:
   prune: true
   wait: true
   timeout: 15m
-  targetNamespace: ai
+  targetNamespace: monitoring-system
 
-  path: ./apps/ai/hermano/app
+  path: ./apps/monitoring-system/hermano/app
   components:
     - ../../../../components/volsync/
     - ../../../../components/keycloak-client/
