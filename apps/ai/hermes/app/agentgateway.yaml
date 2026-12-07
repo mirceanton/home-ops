@@ -1,0 +1,205 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: hermes-agentgateway
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: hermes-agentgateway
+  clientSecretRef:
+    create: false
+    name: hermes-agentgateway-oidc-secret
+  definition:
+    name: Hermes AgentGateway
+    description: Machine identity for Hermes LLM and MCP access via AgentGateway
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      #? 24 h access tokens; the token ExternalSecret refreshes every 12 h and
+      #? reloader restarts hermes to pick up the new key.
+      access.token.lifespan: "86400"
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-qwen4-max
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.qwen4-max
+    clientId: agentgateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-qwen3-8-max
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.qwen3.8-max
+    clientId: agentgateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-qwen3-8-flash
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.qwen3.8-flash
+    clientId: agentgateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-deepseek-v4-pro
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.deepseek-v4-pro
+    clientId: agentgateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-deepseek-v4-1-flash
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.deepseek-v4.1-flash
+    clientId: agentgateway
+
+---
+# MCP access: realm roles checked by the gateway's per-backend CEL policies.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-github
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.github
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-exa
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.exa
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-tavily
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.tavily
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: hermes-agentgateway-oidc
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &oidc hermes-agentgateway-oidc-secret
+spec:
+  refreshInterval: "0"
+  target:
+    name: *oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels:
+          #? required for the Webhook generator to read this secret
+          external-secrets.io/type: webhook
+      data:
+        client-id: hermes-agentgateway
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: hermes-agentgateway-oidc
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/webhook_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: hermes-agentgateway-token
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers:
+    Content-Type: application/x-www-form-urlencoded
+  #? offline_access bypasses the realm's 12 h SSO-session cap on token lifespan.
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid%20offline_access'
+  result:
+    jsonPath: "$"
+  secrets:
+    - name: oidc
+      secretRef: { name: hermes-agentgateway-oidc-secret }
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &key hermes-agentgateway-key
+spec:
+  refreshInterval: 12h
+  target:
+    name: *key
+    creationPolicy: Owner
+    template:
+      data:
+        key: "{{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: hermes-agentgateway-token
