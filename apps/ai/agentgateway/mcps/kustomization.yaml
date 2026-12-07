@@ -4,4 +4,3 @@ kind: Kustomization
 resources:
   - ./exa.yaml
   - ./tavily.yaml
-  - ./mcp-metadata.httproute.yaml

@@ -15,3 +15,24 @@ spec:
       kind: Gateway
       name: envoy-internal
       namespace: network-system
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mcp-metadata
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: mcp
+
+  # RFC 9728 discovery document, synthesized by the data plane from the jwt
+  # policy's mcp.resourceMetadata; no backend is ever contacted.
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /.well-known/oauth-protected-resource
