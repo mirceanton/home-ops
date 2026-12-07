@@ -16,6 +16,7 @@ spec:
             type: PathPrefix
             value: /.well-known/oauth-protected-resource
       backendRefs:
+        # Placeholder: metadata is served by the data plane; any ai-local MCP backend resolves.
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: exa-mcp
