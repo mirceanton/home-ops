@@ -26,5 +26,3 @@ spec:
       namespace: ai
     - name: flux-instance
       namespace: flux-system
-    - name: litellm-operator
-      namespace: ai
