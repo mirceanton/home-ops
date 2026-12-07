@@ -2,6 +2,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./qwencloud-token.external-secret.yaml
+
   - ./deepseek-v4-pro.yaml
   - ./deepseek-v4.1-flash.yaml
   - ./glm-5.2.yaml
