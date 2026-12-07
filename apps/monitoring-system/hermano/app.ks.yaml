@@ -29,7 +29,7 @@ spec:
       KEYCLOAK_DASHBOARD_ICON: "https://hermano.home.mirceanton.com/favicon.svg"
       KEYCLOAK_CLIENT_NAME: "Hermano"
       KEYCLOAK_CLIENT_DESCRIPTION: "Alert Triage"
-      KEYCLOAK_ACCESS_GROUP: ai
+      KEYCLOAK_ACCESS_GROUP: monitoring
       VOLSYNC_CAPACITY: 1Gi
       VOLSYNC_PUID: "1000"
       VOLSYNC_PGID: "1000"
