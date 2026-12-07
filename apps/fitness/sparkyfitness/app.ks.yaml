@@ -43,7 +43,7 @@ spec:
       namespace: database-system
     - name: external-secrets-operator
       namespace: security-system
-    - name: litellm
+    - name: agentgateway-app
       namespace: ai
     - name: volsync
       namespace: storage-system

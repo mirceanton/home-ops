@@ -1,0 +1,172 @@
+---
+# The auth-injecting reverse proxy. SparkyFitness sends a static inbound Bearer
+# key; the proxy verifies it, swaps it for the rotating AgentGateway JWT (read
+# fresh from the mounted file on every request) and forwards to the gateway.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sparkyfitness-ai-proxy-script
+data:
+  proxy.py: |
+    #!/usr/bin/env python3
+    import os
+    import http.client
+    import http.server
+    import socketserver
+
+    UPSTREAM_HOST = os.environ.get("UPSTREAM_HOST", "agentgateway.ai.svc.cluster.local")
+    UPSTREAM_PORT = int(os.environ.get("UPSTREAM_PORT", "4000"))
+    TOKEN_FILE = os.environ.get("TOKEN_FILE", "/etc/agentgateway/key")
+    INBOUND_KEY = os.environ.get("INBOUND_KEY", "")
+    LISTEN_PORT = int(os.environ.get("LISTEN_PORT", "4000"))
+
+    HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
+           "te", "trailers", "transfer-encoding", "upgrade", "host", "content-length"}
+
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):
+            pass
+
+        def _simple(self, code, msg):
+            body = msg.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+            self.close_connection = True
+
+        def _forward(self):
+            if self.path == "/health":
+                self._simple(200, "ok")
+                return
+            auth = self.headers.get("Authorization", "")
+            if not INBOUND_KEY or auth != "Bearer " + INBOUND_KEY:
+                self._simple(401, "unauthorized")
+                return
+            try:
+                with open(TOKEN_FILE) as f:
+                    token = f.read().strip()
+            except OSError:
+                self._simple(503, "token unavailable")
+                return
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if length else None
+
+            headers = {k: v for k, v in self.headers.items()
+                       if k.lower() not in HOP and k.lower() != "authorization"}
+            headers["Authorization"] = "Bearer " + token
+            headers["Host"] = UPSTREAM_HOST
+            if body is not None:
+                headers["Content-Length"] = str(len(body))
+
+            conn = http.client.HTTPConnection(UPSTREAM_HOST, UPSTREAM_PORT, timeout=600)
+            try:
+                conn.request(self.command, self.path, body=body, headers=headers)
+                resp = conn.getresponse()
+                self.send_response(resp.status)
+                for k, v in resp.getheaders():
+                    if k.lower() not in HOP:
+                        self.send_header(k, v)
+                # Frame by connection-close so both buffered and streamed (SSE)
+                # responses relay correctly without re-chunking.
+                self.send_header("Connection", "close")
+                self.end_headers()
+                while True:
+                    chunk = resp.read(16384)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            except Exception:
+                try:
+                    self._simple(502, "upstream error")
+                except Exception:
+                    pass
+            finally:
+                conn.close()
+                self.close_connection = True
+
+        do_GET = _forward
+        do_POST = _forward
+        do_PUT = _forward
+        do_DELETE = _forward
+        do_PATCH = _forward
+        do_HEAD = _forward
+        do_OPTIONS = _forward
+
+
+    class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+
+    if __name__ == "__main__":
+        print("ai-proxy :%d -> %s:%d" % (LISTEN_PORT, UPSTREAM_HOST, UPSTREAM_PORT), flush=True)
+        Server(("0.0.0.0", LISTEN_PORT), Handler).serve_forever()
+
+---
+# Static inbound key shared with SparkyFitness (pasted as its AI api_key). The
+# proxy checks it before injecting the real JWT, so only SparkyFitness can use it.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: sparkyfitness-ai-proxy-inbound
+spec:
+  length: 48
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &inbound sparkyfitness-ai-proxy-inbound
+spec:
+  refreshInterval: "0"
+  target:
+    name: *inbound
+    creationPolicy: Owner
+    template:
+      data:
+        key: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: sparkyfitness-ai-proxy-inbound
+
+---
+# SparkyFitness has no env for AI keys (DB-backed, set in the UI), so push the
+# inbound key to 1Password to copy-paste once. The proxy handles rotation after.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/pushsecret_v1alpha1.json
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: sparkyfitness-ai-proxy-inbound
+spec:
+  refreshInterval: 1h
+  deletionPolicy: Delete
+  updatePolicy: Replace
+  secretStoreRefs:
+    - name: onepassword
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: sparkyfitness-ai-proxy-inbound
+  data:
+    - match:
+        secretKey: key
+        remoteRef:
+          remoteKey: SparkyFitness AgentGateway Proxy Key
+          property: password

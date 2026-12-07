@@ -6,4 +6,5 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./external-secret.yaml
-  - ./litellm-key.yaml
+  - ./agentgateway.yaml
+  - ./ai-proxy.yaml

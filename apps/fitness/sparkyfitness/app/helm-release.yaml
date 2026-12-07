@@ -129,6 +129,45 @@ spec:
               limits:
                 memory: 1Gi
 
+      # Auth-injecting proxy to AgentGateway. SparkyFitness stores a static
+      # inbound key (pasted once in the UI); the proxy swaps it for the rotating
+      # AgentGateway JWT. Point the AI provider at
+      # http://sparkyfitness-ai-proxy.fitness.svc.cluster.local:4000/v1
+      ai-proxy:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: docker.io/library/python
+              tag: 3.13-alpine
+            args: ["python3", "/scripts/proxy.py"]
+            env:
+              INBOUND_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: sparkyfitness-ai-proxy-inbound
+                    key: key
+
+            probes:
+              liveness: { enabled: true }
+              readiness: { enabled: true }
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+              runAsNonRoot: true
+              runAsUser: 10000
+              runAsGroup: 10000
+
       frontend:
         annotations:
           reloader.stakater.com/auto: "true"
@@ -192,6 +231,9 @@ spec:
       server:
         controller: server
         ports: { http: { port: 3010 } }
+      ai-proxy:
+        controller: ai-proxy
+        ports: { http: { port: 4000 } }
       frontend:
         controller: frontend
         ports: { http: { port: 80 } }
@@ -220,3 +262,21 @@ spec:
                 path: /app/SparkyFitnessServer/backup
               - subPath: uploads
                 path: /app/SparkyFitnessServer/uploads
+
+      ai-proxy-script:
+        type: configMap
+        name: sparkyfitness-ai-proxy-script
+        advancedMounts:
+          ai-proxy:
+            app:
+              - path: /scripts
+                readOnly: true
+
+      ai-proxy-token:
+        type: secret
+        name: sparkyfitness-agentgateway-key
+        advancedMounts:
+          ai-proxy:
+            app:
+              - path: /etc/agentgateway
+                readOnly: true
