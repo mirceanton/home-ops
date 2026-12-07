@@ -33,8 +33,6 @@ spec:
       KEYCLOAK_CLIENT_HOME_URL: "https://grafana.home.mirceanton.com"
 
   dependsOn:
-    - name: agentgateway-app
-      namespace: ai
     #? wait for the secret store to be ready
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system

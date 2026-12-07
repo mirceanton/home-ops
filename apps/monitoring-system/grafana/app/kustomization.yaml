@@ -4,10 +4,6 @@ kind: Kustomization
 
 resources:
   - ./grafana.yaml
-  - ./mcp-server.yaml
-
   - ./external-secret.yaml
   - ./data-sources.yaml
   - ./service-monitor.yaml
-  - ./grafana-mcp-release.yaml
-  - ./agentgateway.yaml
