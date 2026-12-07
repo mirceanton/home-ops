@@ -20,9 +20,11 @@ spec:
     serviceAccountsEnabled: true
     defaultClientScopes: ["roles", "agentgateway-audience"]
     attributes:
-      #? 30-day tokens for desktop use; ESO re-mints every 15 days and the
-      #? current JWT is pushed to 1Password for copy-paste into OpenCode.
+      #? 30-day tokens; ESO re-mints every 15 days and pushes to 1Password.
+      #? client.session.max.lifespan lifts Keycloak's 12 h SSO-session cap on
+      #? client-credentials tokens, per-client (realm policy unchanged).
       access.token.lifespan: "2592000"
+      client.session.max.lifespan: "2592000"
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
