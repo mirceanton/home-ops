@@ -19,8 +19,8 @@ spec:
     standardFlowEnabled: false
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: false
-    #? offline_access as a default scope makes refresh tokens offline tokens,
-    #? so the CLI helper survives SSO idle/max expiry without re-login.
-    defaultClientScopes: ["roles", "agentgateway-audience", "offline_access"]
+    #? basic/profile carry sub/preferred_username; offline_access makes refresh
+    #? tokens offline tokens, surviving SSO idle/max expiry without re-login.
+    defaultClientScopes: ["basic", "profile", "roles", "agentgateway-audience", "offline_access"]
     attributes:
       oauth2.device.authorization.grant.enabled: "true"
