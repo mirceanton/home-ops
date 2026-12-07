@@ -32,7 +32,7 @@ spec:
               - secretRef: { name: karakeep-secret }
             env:
               # LLM auto-tagging/summarization, routed through the AgentGateway LLM listener.
-              # No vision model is deployed, so OCR_USE_LLM stays off (Tesseract handles OCR).
+              # qwen3.8-flash is multimodal, so it also covers image tagging and LLM OCR.
               OPENAI_BASE_URL: http://agentgateway.ai.svc.cluster.local:4000/v1
               OPENAI_API_KEY:
                 valueFrom:
@@ -40,7 +40,9 @@ spec:
                     name: karakeep-agentgateway-key
                     key: key
               INFERENCE_TEXT_MODEL: qwen3.8-flash
-              EMBEDDING_TEXT_MODEL: qwen3-embedding-0.6b
+              INFERENCE_IMAGE_MODEL: qwen3.8-flash
+              OCR_USE_LLM: "true"
+              # EMBEDDING_TEXT_MODEL: qwen3-embedding-0.6b #TODO: enable when AgentGateway supports embedding models
               INFERENCE_ENABLE_AUTO_SUMMARIZATION: true
               BROWSER_WEB_URL: http://karakeep-chrome:9222
               CRAWLER_DOWNLOAD_BANNER_IMAGE: true
