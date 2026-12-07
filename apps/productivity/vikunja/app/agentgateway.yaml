@@ -1,0 +1,90 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: vikunja-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: vikunja
+        static:
+          host: vikunja.productivity.svc.cluster.local
+          port: 3456
+          path: /api/v2/mcp
+          protocol: StreamableHTTP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: vikunja-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: vikunja-mcp
+  backend:
+    auth:
+      secretRef:
+        name: vikunja-mcp-secret
+        key: VIKUNJA_API_TOKEN
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vikunja-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/vikunja
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: vikunja-mcp
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-vikunja
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.vikunja
+  definition:
+    description: All tools of the vikunja MCP server
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-vikunja-ai
+spec:
+  roleRef: { name: agentgateway-mcp-vikunja }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /productivity

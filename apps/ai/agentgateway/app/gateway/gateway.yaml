@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewayparameters_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: agentgateway-params
+spec:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 512Mi
+
+  #? AgentGateway is exposed behind Envoy Gateway so we use ClusterIP for the service
+  #? and then expose the gateway endpoints via HTTPRoute resources.
+  service:
+    spec:
+      type: ClusterIP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/gateway_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: agentgateway
+spec:
+  gatewayClassName: agentgateway
+
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: agentgateway-params
+
+  listeners:
+    - name: llm
+      port: 4000
+      protocol: HTTP
+      allowedRoutes:
+        namespaces: { from: Same }
+        kinds:
+          - group: agentgateway.dev
+            kind: AgentgatewayModel
+
+    - name: mcp
+      port: 3000
+      protocol: HTTP
+      allowedRoutes:
+        namespaces: { from: All }
+
+    - name: a2a
+      port: 3001
+      protocol: HTTP
+      allowedRoutes:
+        namespaces: { from: All }

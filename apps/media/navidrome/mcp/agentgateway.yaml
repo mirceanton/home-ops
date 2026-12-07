@@ -1,0 +1,119 @@
+---
+#? Alias Service matching the name the MCP server's allowedHosts already expects
+#? (settings.json allows navidrome-mcp.media...:3000, but the HelmRelease names
+#? the Service navidrome-mcp-server). Host-validating upstreams reject any other
+#? Host header, so AgentGateway's navidrome target points here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: navidrome-mcp
+spec:
+  selector:
+    app.kubernetes.io/name: navidrome-mcp-server
+  ports:
+    - name: http
+      port: 3000
+      protocol: TCP
+      targetPort: 3000
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: navidrome-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: navidrome
+        static:
+          host: navidrome-mcp.media.svc.cluster.local
+          port: 3000
+          path: /mcp
+          protocol: StreamableHTTP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: navidrome-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: navidrome-mcp
+  backend:
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: navidrome-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/navidrome
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: navidrome-mcp
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: navidrome-mcp-host-rewrite
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: navidrome-mcp
+  traffic:
+    hostRewrite:
+      mode: Auto
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-navidrome
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.navidrome
+  definition:
+    description: All tools of the navidrome MCP server
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-navidrome-ai
+spec:
+  roleRef: { name: agentgateway-mcp-navidrome }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /media

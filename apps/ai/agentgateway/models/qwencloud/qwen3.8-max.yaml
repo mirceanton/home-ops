@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaymodel_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: qwen3.8-max
+spec:
+  provider: Custom
+  custom:
+    providerOverride: qwencloud
+    formats: [{ type: Completions }]
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: llm
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-model-qwen3-8-max
+spec:
+  clientRef: { name: agentgateway }
+  name: model.qwen3.8-max
+  definition:
+    description: Use LLM model qwen3.8-max via AgentGateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-model-qwen3-8-max-ai
+spec:
+  roleRef: { name: agentgateway-model-qwen3-8-max }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai

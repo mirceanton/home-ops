@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: agentgateway
+
+  dependsOn:
+    - name: agentgateway-crds
+
+  values:
+    fullnameOverride: agentgateway-operator
+    istio: { enabled: false }
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi

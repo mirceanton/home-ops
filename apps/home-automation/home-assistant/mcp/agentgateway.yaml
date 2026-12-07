@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: home-assistant-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: home-assistant
+        static:
+          host: home-assistant-mcp-server.home-automation.svc.cluster.local
+          port: 8086
+          path: /mcp
+          protocol: StreamableHTTP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: home-assistant-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: home-assistant-mcp
+  backend:
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: home-assistant-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/home-assistant
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: home-assistant-mcp
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-home-assistant
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.home-assistant
+  definition:
+    description: All tools of the home-assistant MCP server
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-home-assistant-ai
+spec:
+  roleRef: { name: agentgateway-mcp-home-assistant }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /home-automation

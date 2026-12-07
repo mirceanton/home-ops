@@ -1,0 +1,90 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: modelhub-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: modelhub
+        static:
+          host: modelhub.maker.svc.cluster.local
+          port: 4000
+          path: /api/mcp
+          protocol: StreamableHTTP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: modelhub-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: modelhub-mcp
+  backend:
+    auth:
+      secretRef:
+        name: modelhub-mcp-secret
+        key: MODELHUB_API_TOKEN
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions: #FIXME - should get access to mcp if the user has access to the tool, i.e. has modelhub client roles
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: modelhub-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/modelhub
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: modelhub-mcp
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-modelhub
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.modelhub
+  definition:
+    description: All tools of the modelhub MCP server
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-modelhub-ai
+spec:
+  roleRef: { name: agentgateway-mcp-modelhub }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /maker

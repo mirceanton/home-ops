@@ -25,9 +25,9 @@ spec:
     provider: sops
 
   dependsOn:
+    - name: agentgateway-app
+      namespace: ai
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: navidrome
       namespace: media
-    - name: litellm-operator
-      namespace: ai

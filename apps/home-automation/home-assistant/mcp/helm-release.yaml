@@ -1,0 +1,71 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: home-assistant-mcp-server
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: home-assistant-mcp-server
+
+  values:
+    fullnameOverride: home-assistant-mcp-server
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      home-assistant-mcp-server:
+        annotations: { reloader.stakater.com/auto: "true" }
+        containers:
+          app:
+            image:
+              repository: ghcr.io/homeassistant-ai/ha-mcp
+              tag: 9.4.0@sha256:c06b7797a4d2901de84b70a4fca73d8ae585346e2c90b825749108a13a730291
+            args: ["ha-mcp-web"]
+            env:
+              TZ: Europe/Bucharest
+              MCP_PORT: "8086"
+              MCP_SECRET_PATH: "/mcp"
+              HOMEASSISTANT_URL: http://home-assistant.home-automation.svc.cluster.local:8123
+              HOMEASSISTANT_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: home-assistant-mcp-secret
+                    key: HOMEASSISTANT_TOKEN
+
+            resources:
+              requests:
+                cpu: 50m
+                memory: 160Mi
+              limits:
+                memory: 512Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+    service:
+      app:
+        controller: home-assistant-mcp-server
+        ports:
+          http:
+            port: 8086
+
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: "/tmp"

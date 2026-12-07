@@ -22,9 +22,9 @@ spec:
       APP: *app
 
   dependsOn:
+    - name: agentgateway-app
+      namespace: ai
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: home-assistant
       namespace: home-automation
-    - name: litellm-operator
-      namespace: ai

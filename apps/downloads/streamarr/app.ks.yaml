@@ -38,6 +38,8 @@ spec:
 
   decryption: { provider: sops }
   dependsOn:
+    - name: agentgateway-app
+      namespace: ai
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync
@@ -48,5 +50,3 @@ spec:
       namespace: security-system
     - name: keycloak-homelab
       namespace: security-system
-    - name: litellm-operator
-      namespace: ai

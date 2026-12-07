@@ -1,0 +1,65 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: grafana-mcp-server
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: grafana-mcp-server
+  values:
+    fullnameOverride: grafana-mcp-server
+    global:
+      createDefaultServiceAccount: false
+    controllers:
+      grafana-mcp-server:
+        containers:
+          app:
+            image:
+              repository: grafana/mcp-grafana
+              tag: 2.5.0
+            args:
+              - "--allowed-hosts=grafana-mcp-server.monitoring-system.svc.cluster.local:8000,localhost:8000,127.0.0.1:8000,grafana-mcp.monitoring-system.svc.cluster.local:8000,grafana-mcp.monitoring-system:8000,grafana-mcp:8000"
+            env:
+              GRAFANA_URL: http://grafana-service:3000
+              GRAFANA_ORG_ID: "1"
+              GRAFANA_SERVICE_ACCOUNT_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: grafana-mcp-token
+                    key: token
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+        annotations:
+          reloader.stakater.com/auto: "true"
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+    service:
+      app:
+        controller: grafana-mcp-server
+        ports:
+          http:
+            port: 8000
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: "/tmp"

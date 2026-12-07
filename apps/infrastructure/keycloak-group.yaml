@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakgroup_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakGroup
+metadata:
+  name: infrastructure
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: infrastructure
+  definition: {}

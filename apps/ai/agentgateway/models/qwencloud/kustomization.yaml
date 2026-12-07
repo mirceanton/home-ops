@@ -1,0 +1,18 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./deepseek-v4-pro.yaml
+  - ./deepseek-v4.1-flash.yaml
+  - ./glm-5.2.yaml
+  - ./glm-5.3.yaml
+
+  - ./qwen3.7-plus.yaml
+  - ./qwen3.8-flash.yaml
+  - ./qwen3.8-max.yaml
+  - ./qwen4-max.yaml
+
+patches:
+  - path: ./patches/provider.yaml
+    target:
+      kind: AgentgatewayModel

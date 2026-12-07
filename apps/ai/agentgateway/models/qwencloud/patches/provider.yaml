@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaymodel_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: provider
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+
+  policies:
+    auth:
+      secretRef:
+        name: qwencloud-token
+        key: QWENCLOUD_API_KEY
+
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - request.path == "/v1/models"
+          - ("model." + llmRequest.model) in jwt.resource_access["agentgateway"].roles

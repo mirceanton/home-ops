@@ -5,4 +5,4 @@ kind: Kustomization
 resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
-  - ./litellm-mcp-server.yaml
+  - ./agentgateway.yaml
