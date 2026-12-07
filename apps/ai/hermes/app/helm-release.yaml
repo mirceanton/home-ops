@@ -34,14 +34,6 @@ spec:
               PATH: "/opt/data/.local/share/mise/shims:/opt/mise:/opt/hermes/bin:/opt/hermes/.venv/bin:/opt/data/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
               S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
 
-              # LiteLLM (dropped once the config.yaml cutover is verified)
-              LITELLM_BASE_URL: "http://litellm.ai.svc.cluster.local:4000/v1"
-              LITELLM_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: hermes-litellm-key
-                    key: key
-
               # AgentGateway
               AGENTGATEWAY_BASE_URL: "http://agentgateway.ai.svc.cluster.local:4000/v1"
               AGENTGATEWAY_API_KEY:
