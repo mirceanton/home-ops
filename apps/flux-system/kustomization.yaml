@@ -5,6 +5,7 @@ namespace: flux-system
 
 resources:
   - ./namespace.yaml
+  - ./keycloak-group.yaml
   - ./grafana-folder.yaml
 
   - ./flux-operator
