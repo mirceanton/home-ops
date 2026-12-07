@@ -6,3 +6,5 @@ resources:
   - ./external-secret.yaml
   - ./mcp-server.yaml
   - ./navidrome-mcp-release.yaml
+  - ./service-alias.yaml
+  - ./agentgateway.yaml

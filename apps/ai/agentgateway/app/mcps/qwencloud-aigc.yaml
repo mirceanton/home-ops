@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+#? Passthrough backend for the QwenCloud image/audio models (DashScope native API).
+#? The CRD custom.formats enum has no ImageGeneration/Speech, so these cannot be
+#? AgentgatewayModels; a static backend + TLS/auth policies forwards requests
+#? unmodified (client speaks the upstream format). Same token-plan MaaS host as
+#? the chat models, same qwencloud-token key.
+#?   images: /api/v1/services/aigc/multimodal-generation/generation (verified live)
+#?   tts:    /compatible-mode/v1/audio/speech (LiteLLM parity; upstream 404 today)
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: qwencloud-aigc
+spec:
+  static:
+    host: token-plan.ap-southeast-1.maas.aliyuncs.com
+    port: 443
+  policies:
+    auth:
+      secretRef:
+        name: qwencloud-token
+        key: QWENCLOUD_API_KEY
+    tls: {}

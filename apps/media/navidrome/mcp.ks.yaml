@@ -25,6 +25,8 @@ spec:
     provider: sops
 
   dependsOn:
+    - name: agentgateway-app
+      namespace: agentgateway-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: navidrome

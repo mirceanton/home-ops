@@ -1,0 +1,68 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+#? AgentGateway wiring for the flux MCP server, co-located with its deployment
+#? (same Flux Kustomization). Exposed at /mcp/flux on the shared gateway's mcp
+#? listener (Gateway agentgateway in ai); tool names keep the flux_ prefix
+#? (prefixMode Always). RBAC: client roles mcp.flux (all tools) or
+#? tool.flux.<tool> (single tool) on Keycloak client agentgateway; roles live in
+#? agentgateway-app/keycloak/mcp/flux.yaml (clientRef is namespace-local).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: flux-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: flux
+        static:
+          host: flux-mcp.flux-system.svc.cluster.local
+          port: 9090
+          path: /mcp
+          protocol: StreamableHTTP
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+#? Tool-level RBAC for this server only. Denied tools are hidden from tools/list
+#? AND rejected on direct tools/call. Unguarded on purpose: missing claims make
+#? the expression error -> fail closed.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: flux-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: flux-mcp
+  backend:
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.resource_access["agentgateway"].roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.resource_access["agentgateway"].roles
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: flux-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/flux
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: flux-mcp

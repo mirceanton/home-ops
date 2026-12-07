@@ -10,3 +10,4 @@ resources:
   - ./data-sources.yaml
   - ./service-monitor.yaml
   - ./grafana-mcp-release.yaml
+  - ./agentgateway.yaml

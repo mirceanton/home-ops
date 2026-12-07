@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaymodel_v1alpha1.json
+#? Client-facing model name = metadata.name = upstream model name (no rewrite).
+#? Shared provider config (baseURL, API key, generic model RBAC) is merged in
+#? from ../provider.yaml by the qwencloud kustomization.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: glm-5.3
+spec:
+  provider: Custom
+  custom:
+    providerOverride: qwencloud
+    formats:
+      - type: Completions
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: llm

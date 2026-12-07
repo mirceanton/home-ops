@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-model-deepseek-v4-pro
+spec:
+  clientRef: { name: agentgateway }
+  name: model.deepseek-v4-pro
+  definition:
+    description: Use LLM model deepseek-v4-pro via AgentGateway

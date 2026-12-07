@@ -1,0 +1,73 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+#? AgentGateway wiring for the modelhub MCP server, co-located with its deployment
+#? (same Flux Kustomization). Exposed at /mcp/modelhub on the shared gateway's mcp
+#? listener (Gateway agentgateway in ai); tool names keep the modelhub_ prefix
+#? (prefixMode Always). RBAC: client roles mcp.modelhub (all tools) or
+#? tool.modelhub.<tool> (single tool) on Keycloak client agentgateway; roles live in
+#? agentgateway-app/keycloak/mcp/modelhub.yaml (clientRef is namespace-local).
+#? MCP is native to the modelhub app (same port as UI), path /api/mcp.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: modelhub-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: modelhub
+        static:
+          host: modelhub.maker.svc.cluster.local
+          port: 4000
+          path: /api/mcp
+          protocol: StreamableHTTP
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+#? Tool-level RBAC for this server only. Denied tools are hidden from tools/list
+#? AND rejected on direct tools/call. Unguarded on purpose: missing claims make
+#? the expression error -> fail closed.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: modelhub-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: modelhub-mcp
+  backend:
+    auth:
+      secretRef:
+        name: modelhub-mcp-secret
+        key: MODELHUB_API_TOKEN
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.resource_access["agentgateway"].roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.resource_access["agentgateway"].roles
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: modelhub-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/modelhub
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: modelhub-mcp

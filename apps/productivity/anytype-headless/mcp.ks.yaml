@@ -22,6 +22,8 @@ spec:
       APP: *app
 
   dependsOn:
+    - name: agentgateway-app
+      namespace: agentgateway-system
     - name: anytype-headless
       namespace: productivity
     - name: litellm-operator

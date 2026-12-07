@@ -38,6 +38,8 @@ spec:
       CNPG_WAL_STORAGE_SIZE: 8Gi
 
   dependsOn:
+    - name: agentgateway-app
+      namespace: agentgateway-system
     - name: litellm-operator
       namespace: ai
     - name: grafana-operator

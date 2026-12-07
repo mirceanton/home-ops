@@ -11,3 +11,4 @@ resources:
   - ./hermano
   - ./hermes
   - ./litellm
+  - ./agentgateway

@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+#? Passthrough model: no AgentgatewayModel (CRD formats enum lacks
+#? ImageGeneration/Speech). Served by the llm-images/llm-tts routes in
+#? agentgateway-app; RBAC via the aigc-authz body-model CEL.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-model-wan2-7-image-pro
+spec:
+  clientRef: { name: agentgateway }
+  name: model.wan2.7-image-pro
+  definition:
+    description: Use LLM model wan2.7-image-pro via AgentGateway

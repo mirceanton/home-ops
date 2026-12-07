@@ -6,3 +6,4 @@ resources:
   - ./external-secret.yaml
   - ./litellm-mcp-server.yaml
   - ./anytype-mcp-release.yaml
+  - ./agentgateway.yaml

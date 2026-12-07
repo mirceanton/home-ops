@@ -22,6 +22,8 @@ spec:
       APP: *app
 
   dependsOn:
+    - name: agentgateway-app
+      namespace: agentgateway-system
     - name: firefly
       namespace: finance
     - name: litellm-operator

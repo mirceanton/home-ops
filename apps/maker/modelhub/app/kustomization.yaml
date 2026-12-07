@@ -10,3 +10,4 @@ resources:
   - ./litellm-mcp-server.yaml
   - ./keycloak-roles.yaml
   - ./keycloak-role-mapper.yaml
+  - ./agentgateway.yaml

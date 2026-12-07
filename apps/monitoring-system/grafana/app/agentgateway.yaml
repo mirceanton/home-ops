@@ -1,0 +1,87 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+#? AgentGateway wiring for the grafana MCP server, co-located with its deployment
+#? (same Flux Kustomization). Exposed at /mcp/grafana on the shared gateway's mcp
+#? listener (Gateway agentgateway in ai); tool names keep the grafana_ prefix
+#? (prefixMode Always). RBAC: client roles mcp.grafana (all tools) or
+#? tool.grafana.<tool> (single tool) on Keycloak client agentgateway; roles live in
+#? agentgateway-app/keycloak/mcp/grafana.yaml (clientRef is namespace-local).
+#? SSE transport (grafana/mcp-grafana --transport sse), path /sse.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: grafana-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: grafana
+        static:
+          host: grafana-mcp-server.monitoring-system.svc.cluster.local
+          port: 8000
+          path: /sse
+          protocol: SSE
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+#? Tool-level RBAC for this server only. Denied tools are hidden from tools/list
+#? AND rejected on direct tools/call. Unguarded on purpose: missing claims make
+#? the expression error -> fail closed.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: grafana-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: grafana-mcp
+
+  backend:
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.resource_access["agentgateway"].roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.resource_access["agentgateway"].roles
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: grafana-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/grafana
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: grafana-mcp
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+#? Upstream validates the Host header; Auto sets it from the destination per call
+#? (the data plane otherwise forwards the client's original Host).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: grafana-mcp-host-rewrite
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: grafana-mcp
+  traffic:
+    hostRewrite:
+      mode: Auto

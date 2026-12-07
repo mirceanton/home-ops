@@ -7,3 +7,4 @@ resources:
   - ./oci-repository.yaml
   - ./prometheus-rule.yaml
   - ./litellm-mcp-server.yaml
+  - ./agentgateway.yaml

@@ -1,0 +1,97 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+#? AgentGateway wiring for the exa MCP server, co-located with its deployment
+#? (same Flux Kustomization). Exposed at /mcp/exa on the shared gateway's mcp
+#? listener (Gateway agentgateway in ai); tool names keep the exa_ prefix
+#? (prefixMode Always). RBAC: client roles mcp.exa (all tools) or
+#? tool.exa.<tool> (single tool) on Keycloak client agentgateway; roles live in
+#? agentgateway-app/keycloak/mcp/exa.yaml (clientRef is namespace-local).
+#? External SaaS: TLS via inline static policy; exa's WAF blocks script User-Agents
+#? (Python-urllib etc.), so the policy normalizes UA to agentgateway/1.8.1.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: exa-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: exa
+        static:
+          host: mcp.exa.ai
+          port: 443
+          path: /mcp
+          protocol: StreamableHTTP
+          policies:
+            tls: {}
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+#? Tool-level RBAC for this server only. Denied tools are hidden from tools/list
+#? AND rejected on direct tools/call. Unguarded on purpose: missing claims make
+#? the expression error -> fail closed.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: exa-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: exa-mcp
+  backend:
+    auth:
+      secretRef:
+        name: exa-mcp-secret
+        key: api_key
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.resource_access["agentgateway"].roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.resource_access["agentgateway"].roles
+    transformation:
+      request:
+        set:
+          - name: user-agent
+            value: '"agentgateway/1.8.1"'
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: exa-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/exa
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: exa-mcp
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+#? Upstream validates the Host header; Auto sets it from the destination per call
+#? (the data plane otherwise forwards the client's original Host).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: exa-mcp-host-rewrite
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: exa-mcp
+  traffic:
+    hostRewrite:
+      mode: Auto

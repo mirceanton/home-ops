@@ -1,0 +1,74 @@
+---
+#? AgentGateway's Keycloak identity (moved here from the removed ai-poc app).
+#? Confidential client; access is NOT a single role but the fine-grained
+#? model.*/mcp.*/tool.* client roles checked by CEL at the gateway. The audience
+#? scope makes Keycloak put `agentgateway` in the token `aud` claim, which
+#? jwtAuthentication/mcpAuthentication require.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: agentgateway
+spec:
+  clusterRealmRef:
+    name: homelab-utils
+  clientId: agentgateway
+  clientSecretRef:
+    create: true
+    name: agentgateway-oidc-secret
+    clientIdKey: client-id
+    clientSecretKey: client-secret
+  definition:
+    name: AgentGateway
+    description: LLM / MCP / A2A gateway
+    baseUrl: https://llm-gw.home.mirceanton.com
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: true
+    serviceAccountsEnabled: true
+    redirectUris:
+      - https://llm-gw.home.mirceanton.com/*
+      - https://mcp-gw.home.mirceanton.com/*
+      - https://a2a-gw.home.mirceanton.com/*
+    webOrigins:
+      - https://llm-gw.home.mirceanton.com
+      - https://mcp-gw.home.mirceanton.com
+      - https://a2a-gw.home.mirceanton.com
+    defaultClientScopes:
+      - profile
+      - email
+      - roles
+      - web-origins
+      - acr
+      - groups
+      - agentgateway-audience
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclientscope_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClientScope
+metadata:
+  name: agentgateway-audience
+spec:
+  name: agentgateway-audience
+  clusterRealmRef:
+    name: homelab-utils
+  definition:
+    protocol: openid-connect
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakprotocolmapper_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakProtocolMapper
+metadata:
+  name: agentgateway-audience
+spec:
+  name: agentgateway-audience
+  clientScopeRef:
+    name: agentgateway-audience
+  definition:
+    protocol: openid-connect
+    protocolMapper: oidc-audience-mapper
+    config:
+      included.client.audience: agentgateway
+      access.token.claim: "true"
+      id.token.claim: "false"

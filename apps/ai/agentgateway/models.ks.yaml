@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway-models
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  #? One folder per provider; one sub-folder per model (model.yaml + role.yaml +
+  #? rolemapping.yaml). Roles need the KeycloakClient `agentgateway` CR, which
+  #? agentgateway-app owns in ai (clientRef is namespace-local).
+  targetNamespace: ai
+
+  path: ./apps/ai/agentgateway/models
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  dependsOn:
+    - name: agentgateway-app
+    - name: keycloak-operator-config
+      namespace: security-system

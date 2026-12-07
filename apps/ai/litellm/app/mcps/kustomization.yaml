@@ -17,3 +17,9 @@ resources:
   - ./mikrotik-mcp-release.yaml
   - ./truenas-mcp-release.yaml
   - ./youtube-public-mcp-release.yaml
+  - ./kubesearch-agentgateway.yaml
+  - ./mikrotik-agentgateway.yaml
+  - ./github-agentgateway.yaml
+  - ./truenas-agentgateway.yaml
+  - ./youtube-public-agentgateway.yaml
+  - ./channel-analytics-agentgateway.yaml
