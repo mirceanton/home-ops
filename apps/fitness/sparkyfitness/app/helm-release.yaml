@@ -140,7 +140,7 @@ spec:
           app:
             image:
               repository: docker.io/library/python
-              tag: 3.13-alpine
+              tag: 3.15-alpine
             args: ["python3", "/scripts/proxy.py"]
             env:
               INBOUND_KEY:
