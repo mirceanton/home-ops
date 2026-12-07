@@ -9,7 +9,7 @@ spec:
   prune: true
   wait: true
   timeout: 15m
-  targetNamespace: agentgateway-system
+  targetNamespace: ai
 
   path: ./apps/ai/agentgateway/operator
   sourceRef:

@@ -34,7 +34,7 @@ spec:
 
   dependsOn:
     - name: agentgateway-app
-      namespace: agentgateway-system
+      namespace: ai
     #? wait for the secret store to be ready
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system

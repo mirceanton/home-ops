@@ -39,7 +39,7 @@ spec:
 
   dependsOn:
     - name: agentgateway-app
-      namespace: agentgateway-system
+      namespace: ai
     - name: litellm-operator
       namespace: ai
     - name: grafana-operator

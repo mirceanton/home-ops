@@ -23,7 +23,7 @@ spec:
 
   dependsOn:
     - name: agentgateway-app
-      namespace: agentgateway-system
+      namespace: ai
     - name: anytype-headless
       namespace: productivity
     - name: litellm-operator

@@ -10,7 +10,7 @@ is fine-grained (per-model, per-server, per-tool), not a single gateway role.
 
 ```
 agentgateway/
-├── operator/            # agentgateway-operator KS: operator + CRDs (agentgateway-system)
+├── operator/            # agentgateway-operator KS: operator + CRDs (ai)
 ├── app/                 # agentgateway-app KS (ai): the gateway itself
 │   ├── gateway.yaml     #   Gateway: llm :4000, mcp :3000, a2a :3001 (reserved for kagent)
 │   ├── parameters.yaml  #   proxy Deployment template (tiny requests; node pn64 is memory-bound)
