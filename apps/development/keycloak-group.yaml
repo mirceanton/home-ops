@@ -3,8 +3,6 @@ apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakGroup
 metadata:
   name: development
-  annotations:
-    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   clusterRealmRef: { name: homelab-utils }
   name: development

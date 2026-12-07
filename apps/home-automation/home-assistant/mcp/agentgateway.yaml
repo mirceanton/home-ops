@@ -83,4 +83,4 @@ spec:
   subject:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
-      path: /ai
+      path: /home-automation

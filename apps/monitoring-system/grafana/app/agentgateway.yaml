@@ -37,6 +37,7 @@ spec:
             - >-
               ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
               ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
@@ -59,6 +60,7 @@ spec:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: grafana-mcp
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
@@ -73,6 +75,7 @@ spec:
   traffic:
     hostRewrite:
       mode: Auto
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -84,6 +87,7 @@ spec:
   name: mcp.grafana
   definition:
     description: All tools of the grafana MCP server
+
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -91,8 +95,8 @@ kind: KeycloakRoleMapping
 metadata:
   name: agentgateway-mcp-grafana-ai
 spec:
+  roleRef: { name: agentgateway-mcp-grafana }
   subject:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
-      path: /ai
-  roleRef: { name: agentgateway-mcp-grafana }
+      path: /monitoring
