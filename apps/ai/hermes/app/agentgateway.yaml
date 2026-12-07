@@ -90,6 +90,19 @@ spec:
     clientId: agentgateway
 
 ---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-glm-5-3
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.glm-5.3
+    clientId: agentgateway
+
+---
 # MCP access: realm roles checked by the gateway's per-backend CEL policies.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -125,6 +138,163 @@ spec:
     serviceAccountRef: { name: hermes-agentgateway }
   role:
     name: mcp.tavily
+
+---
+# Profile MCPs (gitops-engineer, homelab, youtube-assistant).
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-flux
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.flux
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-grafana
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.grafana
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-kubesearch
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.kubesearch
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-vikunja
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.vikunja
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-truenas
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.truenas
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-mikrotik
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.mikrotik
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-streamarr
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.streamarr
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-home-assistant
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.home-assistant
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-firefly
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.firefly
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-navidrome
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.navidrome
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-modelhub
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.modelhub
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-youtube-public
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.youtube-public
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-mcp-youtube-analytics
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: mcp.youtube-analytics
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json

@@ -177,6 +177,18 @@ spec:
         globalMounts:
           - path: /run
 
+      # Mounted as a file so each profile's fail-closed secret scope can pull the
+      # rotating JWT via a `secrets.command` helper (multiplexed gateways don't
+      # read the container env). Reloader rolls the pod on every 12 h rotation.
+      agentgateway-key:
+        type: secret
+        name: hermes-agentgateway-key
+        advancedMounts:
+          hermes:
+            app:
+              - path: /etc/hermes-secrets/agentgateway
+                readOnly: true
+
       media-music:
         type: nfs
         server: nas.stor.h.mirceanton.com
