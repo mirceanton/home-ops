@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mcp-gw
+spec:
+  hostnames: ["mcp-gw.home.mirceanton.com"]
+  rules:
+    - backendRefs:
+        - name: agentgateway
+          port: 3000
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-internal
+      namespace: network-system

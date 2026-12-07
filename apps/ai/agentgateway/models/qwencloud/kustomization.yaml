@@ -2,32 +2,17 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./deepseek-v4-pro/model.yaml
-  - ./deepseek-v4-pro/role.yaml
-  - ./deepseek-v4-pro/rolemapping.yaml
-  - ./deepseek-v4.1-flash/model.yaml
-  - ./deepseek-v4.1-flash/role.yaml
-  - ./deepseek-v4.1-flash/rolemapping.yaml
-  - ./glm-5.2/model.yaml
-  - ./glm-5.2/role.yaml
-  - ./glm-5.2/rolemapping.yaml
-  - ./glm-5.3/model.yaml
-  - ./glm-5.3/role.yaml
-  - ./glm-5.3/rolemapping.yaml
-  - ./qwen3.7-plus/model.yaml
-  - ./qwen3.7-plus/role.yaml
-  - ./qwen3.7-plus/rolemapping.yaml
-  - ./qwen3.8-flash/model.yaml
-  - ./qwen3.8-flash/role.yaml
-  - ./qwen3.8-flash/rolemapping.yaml
-  - ./qwen3.8-max/model.yaml
-  - ./qwen3.8-max/role.yaml
-  - ./qwen3.8-max/rolemapping.yaml
-  - ./qwen4-max-preview/model.yaml
-  - ./qwen4-max-preview/role.yaml
-  - ./qwen4-max-preview/rolemapping.yaml
+  - ./deepseek-v4-pro.yaml
+  - ./deepseek-v4.1-flash.yaml
+  - ./glm-5.2.yaml
+  - ./glm-5.3.yaml
+
+  - ./qwen3.7-plus.yaml
+  - ./qwen3.8-flash.yaml
+  - ./qwen3.8-max.yaml
+  - ./qwen4-max.yaml
 
 patches:
-  - path: provider.yaml
+  - path: ./patches/provider.yaml
     target:
       kind: AgentgatewayModel

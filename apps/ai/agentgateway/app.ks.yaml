@@ -31,7 +31,5 @@ spec:
 
   dependsOn:
     - name: agentgateway-operator
-    - name: external-secrets-operator-cluster-secret-store
-      namespace: security-system
     - name: keycloak-operator-config
       namespace: security-system

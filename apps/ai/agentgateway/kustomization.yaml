@@ -7,3 +7,4 @@ resources:
   - ./operator.ks.yaml
   - ./app.ks.yaml
   - ./models.ks.yaml
+  - ./mcps.ks.yaml

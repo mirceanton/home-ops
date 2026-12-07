@@ -5,6 +5,6 @@ namespace: ai
 
 resources:
   - ./oci-repository-crds.yaml
-  - ./oci-repository.yaml
   - ./helm-release-crds.yaml
+  - ./oci-repository.yaml
   - ./helm-release.yaml

@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclientscope_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClientScope
+metadata:
+  name: agentgateway-audience
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agentgateway-audience
+  definition:
+    protocol: openid-connect
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakprotocolmapper_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakProtocolMapper
+metadata:
+  name: agentgateway-audience
+spec:
+  name: agentgateway-audience
+  clientScopeRef: { name: agentgateway-audience }
+  definition:
+    protocol: openid-connect
+    protocolMapper: oidc-audience-mapper
+    config:
+      included.client.audience: agentgateway
+      access.token.claim: "true"
+      id.token.claim: "false"
