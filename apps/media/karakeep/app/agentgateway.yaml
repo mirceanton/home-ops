@@ -87,6 +87,8 @@ spec:
   headers:
     Content-Type: application/x-www-form-urlencoded
   body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}'
+  result:
+    jsonPath: "$"
   secrets:
     - name: oidc
       secretRef: { name: karakeep-agentgateway-oidc-secret }
