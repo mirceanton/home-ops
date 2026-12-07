@@ -1,0 +1,26 @@
+---
+# Interactive user identity for local AI CLIs (OpenCode, Claude Code). Unlike
+# the per-app machine clients, tokens minted through this client carry the
+# logged-in user's identity and group roles, so gateway audit/RBAC see the
+# person, not a service account.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: agentgateway-cli
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: agentgateway-cli
+  definition:
+    name: AgentGateway CLI
+    description: Device-flow user login for local AI clients (OpenCode, Claude Code)
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    #? offline_access as a default scope makes refresh tokens offline tokens,
+    #? so the CLI helper survives SSO idle/max expiry without re-login.
+    defaultClientScopes: ["roles", "agentgateway-audience", "offline_access"]
+    attributes:
+      oauth2.device.authorization.grant.enabled: "true"
