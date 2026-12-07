@@ -1,12 +1,12 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 namespace: youtube
 
 resources:
   - ./namespace.yaml
   - ./keycloak-group.yaml
+
   - ./davinci
   - ./teleprompter
   - ./youtube-public-mcp
