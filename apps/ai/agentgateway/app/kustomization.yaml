@@ -4,7 +4,7 @@ kind: Kustomization
 resources:
   - ./gateway.yaml
   - ./parameters.yaml
-  - ./identities
+  - ./audience.yaml
   - ./mcps
   - ./policies
   - ./httproutes.yaml
