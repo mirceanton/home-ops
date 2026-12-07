@@ -11,3 +11,5 @@ resources:
   - ./figcraft
   - ./forgejo
   - ./keycloak-group.yaml
+  - ./kubesearch-mcp
+  - ./github-mcp

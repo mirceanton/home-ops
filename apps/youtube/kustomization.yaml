@@ -9,3 +9,5 @@ resources:
   - ./keycloak-group.yaml
   - ./davinci
   - ./teleprompter
+  - ./youtube-public-mcp
+  - ./channel-analytics-mcp

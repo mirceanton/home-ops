@@ -35,19 +35,21 @@ Kustomization contains its own `AgentgatewayBackend` + `AgentgatewayPolicy`
 (tool RBAC, upstream bearer auth) + `HTTPRoute` (`/mcp/<server>` on the shared
 gateway's `mcp` listener), e.g.:
 
-| Server                                                                   | KS location                                | Wiring file                  |
-| ------------------------------------------------------------------------ | ------------------------------------------ | ---------------------------- |
-| kubesearch, mikrotik, github, truenas, youtube-public, youtube-analytics | `apps/ai/litellm/app/mcps/`                | `<server>-agentgateway.yaml` |
-| exa, tavily (external SaaS)                                              | `agentgateway/app/mcps/`                   | `<server>.yaml`              |
-| streamarr                                                                | `apps/downloads/streamarr/app/`            | `agentgateway.yaml`          |
-| firefly                                                                  | `apps/finance/firefly/mcp/`                | `agentgateway.yaml`          |
-| flux                                                                     | `apps/flux-system/flux-mcp/app/`           | `agentgateway.yaml`          |
-| home-assistant                                                           | `apps/home-automation/home-assistant/mcp/` | `agentgateway.yaml`          |
-| modelhub                                                                 | `apps/maker/modelhub/app/`                 | `agentgateway.yaml`          |
-| navidrome                                                                | `apps/media/navidrome/mcp/`                | `agentgateway.yaml`          |
-| grafana                                                                  | `apps/monitoring-system/grafana/app/`      | `agentgateway.yaml`          |
-| anytype                                                                  | `apps/productivity/anytype-headless/mcp/`  | `agentgateway.yaml`          |
-| vikunja                                                                  | `apps/productivity/vikunja/app/`           | `agentgateway.yaml`          |
+| Server                            | KS location                                | Wiring file         |
+| --------------------------------- | ------------------------------------------ | ------------------- |
+| kubesearch, github                | `apps/development/<server>-mcp/app/`       | `agentgateway.yaml` |
+| youtube-public, youtube-analytics | `apps/youtube/<server>-mcp/app/`           | `agentgateway.yaml` |
+| truenas, mikrotik                 | `apps/infrastructure/<server>-mcp/app/`    | `agentgateway.yaml` |
+| exa, tavily (external SaaS)       | `agentgateway/app/mcps/`                   | `<server>.yaml`     |
+| streamarr                         | `apps/downloads/streamarr/app/`            | `agentgateway.yaml` |
+| firefly                           | `apps/finance/firefly/mcp/`                | `agentgateway.yaml` |
+| flux                              | `apps/flux-system/flux-mcp/app/`           | `agentgateway.yaml` |
+| home-assistant                    | `apps/home-automation/home-assistant/mcp/` | `agentgateway.yaml` |
+| modelhub                          | `apps/maker/modelhub/app/`                 | `agentgateway.yaml` |
+| navidrome                         | `apps/media/navidrome/mcp/`                | `agentgateway.yaml` |
+| grafana                           | `apps/monitoring-system/grafana/app/`      | `agentgateway.yaml` |
+| anytype                           | `apps/productivity/anytype-headless/mcp/`  | `agentgateway.yaml` |
+| vikunja                           | `apps/productivity/vikunja/app/`           | `agentgateway.yaml` |
 
 Each server KS `dependsOn: agentgateway-app` (CRDs + Gateway must exist first).
 The gateway's `mcp` listener allows routes `from: All` namespaces.

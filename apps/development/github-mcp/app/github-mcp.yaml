@@ -9,7 +9,7 @@ spec:
   proxyNamespace: ai
 
   alias: github
-  url: http://github-mcp-server.ai.svc.cluster.local:8082/mcp
+  url: http://github-mcp-server.development.svc.cluster.local:8082/mcp
   transport: http
 
   authType: bearer_token

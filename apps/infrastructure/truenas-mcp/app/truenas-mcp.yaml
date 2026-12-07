@@ -9,7 +9,7 @@ spec:
   proxyNamespace: ai
 
   alias: truenas
-  url: http://truenas-mcp-server.ai.svc.cluster.local:8080/mcp
+  url: http://truenas-mcp-server.infrastructure.svc.cluster.local:8080/mcp
   transport: http
 
   authType: bearer_token

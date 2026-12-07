@@ -9,7 +9,7 @@ spec:
   proxyNamespace: ai
 
   alias: youtube_analytics
-  url: http://channel-analytics-mcp-server.ai.svc.cluster.local:8000/mcp
+  url: http://channel-analytics-mcp-server.youtube.svc.cluster.local:8000/mcp
   transport: http
 
   authType: bearer_token

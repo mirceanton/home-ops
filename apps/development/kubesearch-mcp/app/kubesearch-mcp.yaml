@@ -9,5 +9,5 @@ spec:
   proxyNamespace: ai
 
   alias: kubesearch
-  url: http://kubesearch-mcp-server.ai.svc.cluster.local:3000/mcp
+  url: http://kubesearch-mcp-server.development.svc.cluster.local:3000/mcp
   transport: http

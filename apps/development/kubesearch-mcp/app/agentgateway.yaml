@@ -1,24 +1,24 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
-#? AgentGateway wiring for the youtube-analytics MCP server, co-located with its deployment
-#? (same Flux Kustomization). Exposed at /mcp/youtube-analytics on the shared gateway's mcp
-#? listener (Gateway agentgateway in ai); tool names keep the youtube-analytics_ prefix
-#? (prefixMode Always). RBAC: client roles mcp.youtube-analytics (all tools) or
-#? tool.youtube-analytics.<tool> (single tool) on Keycloak client agentgateway; roles live in
-#? agentgateway-app/keycloak/mcp/youtube-analytics.yaml (clientRef is namespace-local).
+#? AgentGateway wiring for the kubesearch MCP server, co-located with its deployment
+#? (same Flux Kustomization). Exposed at /mcp/kubesearch on the shared gateway's mcp
+#? listener (Gateway agentgateway in ai); tool names keep the kubesearch_ prefix
+#? (prefixMode Always). RBAC: client roles mcp.kubesearch (all tools) or
+#? tool.kubesearch.<tool> (single tool) on Keycloak client agentgateway; roles live in
+#? agentgateway-app/keycloak/mcp/kubesearch.yaml (clientRef is namespace-local).
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
-  name: youtube-analytics-mcp
+  name: kubesearch-mcp
 spec:
   mcp:
     prefixMode: Always
     failureMode: FailOpen
     targets:
-      - name: youtube-analytics
+      - name: kubesearch
         static:
-          host: channel-analytics-mcp-server.ai.svc.cluster.local
-          port: 8000
+          host: kubesearch-mcp-server.development.svc.cluster.local
+          port: 3000
           path: /mcp
           protocol: StreamableHTTP
 ---
@@ -29,17 +29,13 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
-  name: youtube-analytics-mcp
+  name: kubesearch-mcp
 spec:
   targetRefs:
     - group: agentgateway.dev
       kind: AgentgatewayBackend
-      name: youtube-analytics-mcp
+      name: kubesearch-mcp
   backend:
-    auth:
-      secretRef:
-        name: channel-analytics-mcp-secret
-        key: MCP_API_KEY
     mcp:
       authorization:
         action: Allow
@@ -53,7 +49,7 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: youtube-analytics-mcp
+  name: kubesearch-mcp
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -65,8 +61,8 @@ spec:
     - matches:
         - path:
             type: Exact
-            value: /mcp/youtube-analytics
+            value: /mcp/kubesearch
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
-          name: youtube-analytics-mcp
+          name: kubesearch-mcp

@@ -17,7 +17,7 @@ spec:
     targets:
       - name: truenas
         static:
-          host: truenas-mcp-server.ai.svc.cluster.local
+          host: truenas-mcp-server.infrastructure.svc.cluster.local
           port: 8080
           path: /mcp
           protocol: StreamableHTTP

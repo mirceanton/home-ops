@@ -3,7 +3,8 @@
 #? MCP OAuth protected-resource metadata (RFC 9728) for the per-server endpoints
 #? (/mcp/<server>): served by the data plane from jwt.mcp.resourceMetadata, both
 #? root and path-inserted (/.well-known/oauth-protected-resource/mcp/<server>)
-#? variants. The backendRef only needs to resolve — any MCP backend in ai works.
+#? variants. The backendRef only needs to resolve — any MCP backend in ai works
+#? (exa; the per-server backends live in their own namespaces).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -22,7 +23,7 @@ spec:
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
-          name: kubesearch-mcp
+          name: exa-mcp
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
