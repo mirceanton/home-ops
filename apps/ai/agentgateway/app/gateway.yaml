@@ -1,10 +1,5 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/gateway_v1.json
-#? The agentgateway controller provisions one proxy Deployment/Service from this Gateway.
-#? Three listeners: LLM (4000), MCP (3000), A2A (3001, reserved for kagent agents).
-#? Models attach to the llm listener directly (no HTTPRoute needed). MCP servers
-#? attach via per-server HTTPRoutes from their OWN namespaces (allowedRoutes All),
-#? each pointing at its own AgentgatewayBackend; paths are /mcp/<server>.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -25,8 +20,6 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
-        #? AgentgatewayModel enables the built-in LLM paths (/v1/chat/completions,
-        #? /v1/models); HTTPRoute kept for the image/TTS passthrough routes.
         kinds:
           - group: agentgateway.dev
             kind: AgentgatewayModel
@@ -36,13 +29,11 @@ spec:
       port: 3000
       protocol: HTTP
       allowedRoutes:
-        #? Per-server MCP routes live in the server's own namespace/KS.
         namespaces:
           from: All
     - name: a2a
       port: 3001
       protocol: HTTP
       allowedRoutes:
-        #? Reserved for kagent agents (cross-namespace routes).
         namespaces:
           from: All

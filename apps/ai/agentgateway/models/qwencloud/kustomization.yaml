@@ -26,17 +26,7 @@ resources:
   - ./qwen4-max-preview/model.yaml
   - ./qwen4-max-preview/role.yaml
   - ./qwen4-max-preview/rolemapping.yaml
-  - ./qwen-image-3.0-pro/role.yaml
-  - ./qwen-image-3.0-pro/rolemapping.yaml
-  - ./wan2.7-image/role.yaml
-  - ./wan2.7-image/rolemapping.yaml
-  - ./wan2.7-image-pro/role.yaml
-  - ./wan2.7-image-pro/rolemapping.yaml
-  - ./qwen-audio-3.0-tts-plus/role.yaml
-  - ./qwen-audio-3.0-tts-plus/rolemapping.yaml
 
-#? Shared provider config merged into every AgentgatewayModel above (the Model
-#? CRD has no provider reference; provider.yaml is a strategic-merge patch).
 patches:
   - path: provider.yaml
     target:

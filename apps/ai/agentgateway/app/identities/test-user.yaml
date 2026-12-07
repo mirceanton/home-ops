@@ -1,8 +1,4 @@
 ---
-#? Human test identity (moved from the removed ai-poc "poc-user"): a realm user
-#? in group /ai, used by the parity test suite to prove the user path
-#? (group -> client roles -> resource_access claim -> CEL allow). Real users get
-#? the same grants by being added to /ai in the Keycloak UI.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakuser_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakUser

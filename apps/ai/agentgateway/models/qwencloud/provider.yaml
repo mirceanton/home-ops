@@ -1,19 +1,5 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaymodel_v1alpha1.json
-#? Shared QwenCloud (Aliyun MaaS) provider config, merged into every
-#? AgentgatewayModel in this folder by kustomize (see kustomization.yaml patches).
-#? The Model CRD has no provider reference, so this strategic-merge patch carries
-#? what all chat models share:
-#?   - baseURL: token-plan MaaS OpenAI-compatible endpoint (no /v1/responses upstream,
-#?     hence provider Custom + formats [Completions] in each model.yaml)
-#?   - policies.auth: upstream API key (qwencloud-token in ai)
-#?   - policies.authorization: generic model RBAC — the expression is model-agnostic
-#?     (it checks the requested model name), so one copy serves every model.
-#? Grant path: client role model.<requested model> on Keycloak client agentgateway.
-#? llmRequest.model (parsed client body) is the CEL variable available at model
-#? level; llm.requestModel is NOT populated here (verified live). Unguarded on
-#? purpose: missing claims make the expression error -> fail closed.
-#? /v1/models carries no body: allow any authenticated identity to list.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:

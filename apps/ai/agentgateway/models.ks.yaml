@@ -9,9 +9,6 @@ spec:
   prune: true
   wait: true
   timeout: 15m
-  #? One folder per provider; one sub-folder per model (model.yaml + role.yaml +
-  #? rolemapping.yaml). Roles need the KeycloakClient `agentgateway` CR, which
-  #? agentgateway-app owns in ai (clientRef is namespace-local).
   targetNamespace: ai
 
   path: ./apps/ai/agentgateway/models

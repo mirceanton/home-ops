@@ -5,14 +5,6 @@ kind: AgentgatewayParameters
 metadata:
   name: agentgateway-params
 spec:
-  env:
-    #? 32 random bytes as 64 hex chars; encrypts MCP session IDs (shared across replicas).
-    - name: SESSION_KEY
-      valueFrom:
-        secretKeyRef:
-          name: agentgateway-session
-          key: key
-
   resources:
     requests:
       cpu: 10m

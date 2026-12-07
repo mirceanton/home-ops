@@ -1,11 +1,5 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
-#? AgentGateway wiring for the flux MCP server, co-located with its deployment
-#? (same Flux Kustomization). Exposed at /mcp/flux on the shared gateway's mcp
-#? listener (Gateway agentgateway in ai); tool names keep the flux_ prefix
-#? (prefixMode Always). RBAC: client roles mcp.flux (all tools) or
-#? tool.flux.<tool> (single tool) on Keycloak client agentgateway; roles live in
-#? agentgateway-app/keycloak/mcp/flux.yaml (clientRef is namespace-local).
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
@@ -23,9 +17,6 @@ spec:
           protocol: StreamableHTTP
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
-#? Tool-level RBAC for this server only. Denied tools are hidden from tools/list
-#? AND rejected on direct tools/call. Unguarded on purpose: missing claims make
-#? the expression error -> fail closed.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -42,8 +33,8 @@ spec:
         policy:
           matchExpressions:
             - >-
-              ("mcp." + mcp.tool.target) in jwt.resource_access["agentgateway"].roles ||
-              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.resource_access["agentgateway"].roles
+              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
@@ -66,3 +57,26 @@ spec:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: flux-mcp
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-flux
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.flux
+  definition:
+    description: All tools of the flux MCP server
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-flux-ai
+spec:
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai
+  roleRef: { name: agentgateway-mcp-flux }

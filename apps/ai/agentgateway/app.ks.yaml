@@ -9,10 +9,6 @@ spec:
   prune: true
   wait: true
   timeout: 15m
-  #? Lives in `ai` alongside LiteLLM so it can reuse qwencloud-token, github-mcp-secret,
-  #? truenas-mcp-secret, exa-mcp-secret and tavily-mcp-secret without duplication.
-  #? Also owns the Keycloak identities (client agentgateway, audience scope,
-  #? agentgateway-svc service identity, test-user) and the mcp.*/tool.* roles.
   targetNamespace: ai
 
   path: ./apps/ai/agentgateway/app

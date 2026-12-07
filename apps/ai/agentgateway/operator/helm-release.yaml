@@ -14,9 +14,6 @@ spec:
     - name: agentgateway-crds
 
   values:
-    #? The controller provisions the proxy Deployment/Service named after the
-    #? Gateway (agentgateway) in ai; the chart's own control-plane resources
-    #? must not collide with it now that the operator lives in ai too.
     fullnameOverride: agentgateway-operator
     istio: { enabled: false }
     resources:

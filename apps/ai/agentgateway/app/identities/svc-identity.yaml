@@ -1,10 +1,4 @@
 ---
-#? Restricted service identity (moved from the removed ai-poc "karakeep-poc"
-#? client): confidential, service-account only (no browser flow, no password
-#? grant). Its service account is granted model.qwen3.8-flash + ONE kubesearch
-#? tool, so the identity can use the flash model and sees/calls only
-#? kubesearch_status - nothing else. Used by the parity test suite as the
-#? machine-identity path; real service consumers get their own client + mappings.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakClient
@@ -49,4 +43,5 @@ metadata:
 spec:
   subject:
     serviceAccountRef: { name: agentgateway-svc }
-  roleRef: { name: agentgateway-tool-kubesearch-status }
+  role:
+    name: tool.kubesearch.kubesearch_status

@@ -1,9 +1,5 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
-#? Keycloak JWT validation for all three listeners. Strict: no token -> 401.
-#? aud=agentgateway comes from the agentgateway-audience client scope
-#? (app/identities/keycloak.yaml). jwtAuthentication.mcp serves the MCP OAuth
-#? metadata discovery endpoints and advertises Keycloak as the identity provider.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -26,7 +22,6 @@ spec:
         provider: Keycloak
         resourceMetadata:
           resource: https://mcp-gw.home.mirceanton.com
-          #? Without this, authorization_servers is derived from the request Host.
           authorizationServers:
             - https://auth.home.mirceanton.com/realms/Homelab
           scopesSupported: [openid, profile, email, roles, groups]
