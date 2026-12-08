@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app suchi
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: media
+
+  path: ./apps/media/suchi/app
+  components:
+    - ../../../../components/volsync/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: *app
+      SUCHI_HOSTNAME: suchi.home.mirceanton.com
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/johnnybravo-xyz/suchi/bc7a2e5d0b31c1ea14638f0c76016db2d18f9646/core/ui/assets/brand/favicon.svg"
+      KEYCLOAK_CLIENT_NAME: "Suchi"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Document Manager"
+      KEYCLOAK_ACCESS_GROUP: media
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://suchi.home.mirceanton.com/oidc/callback"]'
+      KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
+      VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_PUID: "1000"
+      VOLSYNC_PGID: "1000"
+
+  decryption: { provider: sops }
+  dependsOn:
+    - name: external-secrets-operator-cluster-secret-store
+      namespace: security-system
+    - name: agentgateway-app
+      namespace: ai-system
+    - name: agentgateway-models
+      namespace: ai-system
+    - name: volsync
+      namespace: storage-system
+    - name: openebs
+      namespace: storage-system
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-homelab
+      namespace: security-system

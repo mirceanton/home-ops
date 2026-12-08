@@ -1,0 +1,124 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app suchi
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: *app
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      suchi:
+        strategy: Recreate
+        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/johnnybravo-xyz/suchi
+              tag: v0.6.0-full@sha256:1908b389f56a057d1f64a1ede0aa3a0a81f7ebb224a15b1c24d598a5b0fefadd
+
+            env:
+              PUBLIC_URL: "https://${SUCHI_HOSTNAME}"
+              OIDC_ISSUER_URL: "https://auth.home.mirceanton.com/realms/Homelab"
+              ADMIN_EMAIL: "mircea@mirceanton.com"
+              OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: ${APP}-oidc-secret
+                    key: client-id
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: ${APP}-oidc-secret
+                    key: client-secret
+              LLM_ENDPOINT_URL: http://agentgateway.ai-system.svc.cluster.local:4000/v1
+              LLM_MODEL: qwen4-35b-a3b-compact
+              LLM_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: suchi-agentgateway-key
+                    key: key
+
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8000
+                  periodSeconds: 30
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+                  periodSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  failureThreshold: 30
+                  periodSeconds: 5
+
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: *port
+
+    route:
+      home:
+        hostnames: ["${SUCHI_HOSTNAME}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+
+    persistence:
+      data:
+        existingClaim: ${APP}
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
