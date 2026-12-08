@@ -23,6 +23,6 @@ spec:
 
   dependsOn:
     - name: agentgateway-app
-      namespace: ai
+      namespace: ai-system
     - name: firefly
       namespace: finance

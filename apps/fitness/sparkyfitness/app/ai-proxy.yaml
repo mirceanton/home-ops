@@ -14,7 +14,7 @@ data:
     import http.server
     import socketserver
 
-    UPSTREAM_HOST = os.environ.get("UPSTREAM_HOST", "agentgateway.ai.svc.cluster.local")
+    UPSTREAM_HOST = os.environ.get("UPSTREAM_HOST", "agentgateway.ai-system.svc.cluster.local")
     UPSTREAM_PORT = int(os.environ.get("UPSTREAM_PORT", "4000"))
     TOKEN_FILE = os.environ.get("TOKEN_FILE", "/etc/agentgateway/key")
     INBOUND_KEY = os.environ.get("INBOUND_KEY", "")

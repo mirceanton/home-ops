@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: substrate-atelet
+spec:
+  releaseName: substrate-atelet
+  interval: 30m
+  timeout: 10m
+  chartRef:
+    kind: OCIRepository
+    name: substrate-atelet
+
+  values:
+    preview: [PerTemplateSnapshotLocation, GoldenEgressPolicy]
+    atelet:
+      resources:
+        requests: { cpu: 50m, memory: 256Mi }
+        limits: { cpu: null, memory: 1Gi }
+    objectStore:
+      backend: s3
+      endpoint: https://garage-s3.nas.svc.h.mirceanton.com
+      region: us-east-1
+      pathStyle: true
+      credentialsSecret: substrate-snapshot-storage

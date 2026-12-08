@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: substrate-podcert
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: substrate-podcert
+
+  values:
+    createNamespace: false
+    # The postgres client-cert signer authorizes the Substrate API server's
+    # service account; track the namespace Substrate runs in.
+    postgresClientNamespace: substrate-system
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        # Null removes the upstream chart's default CPU limit.
+        cpu: null
+        memory: 256Mi

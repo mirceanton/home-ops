@@ -1,0 +1,168 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-streamarr
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-streamarr
+  clientSecretRef: { create: false, name: kagent-streamarr-oidc }
+  definition:
+    name: Kagent Streamarr
+    description: Read-only Streamarr agent and model gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+  role: { name: model.qwen3.8-flash, clientId: agentgateway }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-list-attention }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.list_attention_media
+  definition: { description: Read Streamarr attention list }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-attention-reasons }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.get_media_attention_reasons
+  definition: { description: Read Streamarr attention reasons }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-ffprobe }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.run_ffprobe
+  definition: { description: Inspect Streamarr media streams }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-job-status }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.get_job_status
+  definition: { description: Read Streamarr job status }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-list-attention }
+spec:
+  roleRef: { name: kagent-streamarr-list-attention }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-attention-reasons }
+spec:
+  roleRef: { name: kagent-streamarr-attention-reasons }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-ffprobe }
+spec:
+  roleRef: { name: kagent-streamarr-ffprobe }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-job-status }
+spec:
+  roleRef: { name: kagent-streamarr-job-status }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-streamarr-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-streamarr-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-streamarr-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-streamarr
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-streamarr-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-streamarr-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-streamarr-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-streamarr-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-streamarr-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-streamarr-token

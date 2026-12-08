@@ -35,7 +35,7 @@ spec:
               S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
 
               # AgentGateway
-              AGENTGATEWAY_BASE_URL: "http://agentgateway.ai.svc.cluster.local:4000/v1"
+              AGENTGATEWAY_BASE_URL: "http://agentgateway.ai-system.svc.cluster.local:4000/v1"
               AGENTGATEWAY_API_KEY:
                 valueFrom:
                   secretKeyRef:

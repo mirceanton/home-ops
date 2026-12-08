@@ -39,9 +39,9 @@ spec:
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: agentgateway-app
-      namespace: ai
+      namespace: ai-system
     - name: agentgateway-models
-      namespace: ai
+      namespace: ai-system
     - name: volsync
       namespace: storage-system
     - name: keycloak-operator-config
