@@ -15,6 +15,9 @@ spec:
   values:
     preview: [PerTemplateSnapshotLocation, GoldenEgressPolicy]
     atelet:
+      extraArgs:
+        - --ateapi-address=k8s:///api.substrate-system.svc:443
+        - --ateapi-server-name=api.substrate-system.svc
       resources:
         requests: { cpu: 50m, memory: 256Mi }
         limits: { cpu: null, memory: 1Gi }
