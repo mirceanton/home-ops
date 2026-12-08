@@ -15,3 +15,25 @@ spec:
             matchLabels: { app.kubernetes.io/name: kagent, app.kubernetes.io/component: controller }
       ports:
         - { protocol: TCP, port: 443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: substrate-cnpg-ingress
+spec:
+  podSelector:
+    matchLabels: { cnpg.io/cluster: substrate-postgres, cnpg.io/podRole: instance }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: ate-api-server }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: database-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: cloudnative-pg }
+      ports:
+        - { protocol: TCP, port: 8000 }
