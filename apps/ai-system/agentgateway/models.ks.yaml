@@ -10,6 +10,7 @@ spec:
   wait: true
   timeout: 15m
   targetNamespace: ai-system
+  decryption: { provider: sops }
 
   path: ./apps/ai-system/agentgateway/models
   sourceRef:
