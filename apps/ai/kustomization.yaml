@@ -10,3 +10,4 @@ resources:
 
   - ./hermes
   - ./agentgateway
+  - ./kagent
