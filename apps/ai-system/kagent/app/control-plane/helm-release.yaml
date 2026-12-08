@@ -58,6 +58,10 @@ spec:
           name: kagent-postgres-app
           key: uri
     config:
+      substrate:
+        apiEndpoint: dns:///api.substrate-system.svc:443
+        routerUrl: https://atenet-router.substrate-system.svc:443
+        actorJwtIssuer: https://idp.substrate-system.svc
       database:
         owner:
           role: kagent
