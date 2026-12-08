@@ -37,7 +37,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hononeko/miru
-              tag: 1.11.0
+              tag: 2.0.0
             envFrom:
               - secretRef:
                   name: miru-keys
@@ -49,7 +49,10 @@ spec:
               MIRU_TRUST_PROXY_HEADERS: "true"
               DB_ENGINE: sqlite
               SQLITE_PATH: /data/miru.db
-              JELLYFIN_URL: http://jellyfin.media.svc.cluster.local:8096
+              # Miru 2.0 declarative media server: JELLYFIN_URL/JELLYFIN_API_KEY were
+              # removed; the token arrives as MEDIA_SERVER_JELLYFIN_TOKEN via miru-jellyfin-secret.
+              MEDIA_SERVER_JELLYFIN_TYPE: jellyfin
+              MEDIA_SERVER_JELLYFIN_URL: http://jellyfin.media.svc.cluster.local:8096
               AUTH_MODE: oidc
               OIDC_ENABLED: "true"
               AUTH_COOKIE_SECURE: "true"
