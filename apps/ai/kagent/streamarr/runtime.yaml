@@ -13,7 +13,7 @@ metadata:
     kagent.dev/worker-pool-namespace: ai
 spec:
   replicas: 1
-  workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0
+  workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1
   sandboxClasses:
     - name: gvisor
       configRef: { name: gvisor-default }
