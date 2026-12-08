@@ -1,0 +1,95 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: substrate
+spec:
+  releaseName: substrate
+  interval: 30m
+  timeout: 15m
+  chartRef:
+    kind: OCIRepository
+    name: substrate
+
+  # Upstream gap, verified against the 1.0.1 chart templates: the credential
+  # provider's cluster-wide Secret-reader ClusterRoleBinding is rendered
+  # unconditionally; delete it and grant namespaced get-only access per agent
+  # instead (see the kagent-streamarr app in ai-agents).
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: rbac.authorization.k8s.io
+              version: v1
+              kind: ClusterRoleBinding
+              name: k8s-credential-provider-secret-reader
+            patch: |
+              $patch: delete
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRoleBinding
+              metadata:
+                name: k8s-credential-provider-secret-reader
+
+  values:
+    rustfs: { enabled: false }
+    atelet: { enabled: false, storageBackend: s3 }
+    preview: [PerTemplateSnapshotLocation, GoldenEgressPolicy]
+    # Use the CNPG-generated app owner for both migrations and runtime, the
+    # same pattern as every other database app in this repo. No custom roles,
+    # no bootstrap SQL, no externally-sourced passwords. The native uri uses
+    # the cluster's default TLS (sslmode=prefer); no custom CA mount is needed.
+    postgres:
+      ownerConnectionStringSecretRef:
+        name: substrate-postgres-app
+        key: uri
+      readWriteConnectionStringSecretRef:
+        name: substrate-postgres-app
+        key: uri
+      ownerRole: substrate
+      readWriteRole: substrate
+
+    ateApi:
+      authorization:
+        bootstrapOwners:
+          - spiffe://cluster.local/ns/ai/sa/kagent-controller
+          - system:serviceaccount:ate-system:ate-client
+      resources:
+        requests: { cpu: 100m, memory: 256Mi }
+        limits: { cpu: null, memory: 1Gi }
+
+    ateController:
+      resources:
+        requests: { cpu: 50m, memory: 128Mi }
+        limits: { cpu: null, memory: 512Mi }
+
+    atenetRouter:
+      ingressAllowedSPIFFEIDs: [spiffe://cluster.local/ns/ai/sa/kagent-controller]
+      agentgateway:
+        resources:
+          requests: { cpu: 100m, memory: 128Mi }
+          limits: { cpu: null, memory: 1Gi }
+
+    atenetEgress:
+      agentgateway:
+        resources:
+          requests: { cpu: 50m, memory: 128Mi }
+          limits: { cpu: null, memory: 1Gi }
+
+    credentialProvider:
+      namespacePolicies:
+        - { atespace: ai-agents, allowedNamespaces: [ai-agents] }
+      resources:
+        requests: { cpu: 10m, memory: 64Mi }
+        limits: { cpu: null, memory: 256Mi }
+
+    objectStorePlugin:
+      extraEnv:
+        - name: AWS_ENDPOINT_URL
+          valueFrom: { secretKeyRef: { name: substrate-snapshot-storage, key: endpoint_url } }
+        - { name: AWS_REGION, value: us-east-1 }
+        - { name: AWS_S3_USE_PATH_STYLE, value: "true" }
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom: { secretKeyRef: { name: substrate-snapshot-storage, key: AWS_ACCESS_KEY_ID } }
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom: { secretKeyRef: { name: substrate-snapshot-storage, key: AWS_SECRET_ACCESS_KEY } }
