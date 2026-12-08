@@ -21,7 +21,7 @@ spec:
               app.kubernetes.io/component: controller
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: ate-system
+              kubernetes.io/metadata.name: substrate-system
           podSelector:
             matchLabels:
               app: atenet-egress

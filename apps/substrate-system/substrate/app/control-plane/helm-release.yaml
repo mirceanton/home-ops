@@ -53,7 +53,7 @@ spec:
       authorization:
         bootstrapOwners:
           - spiffe://cluster.local/ns/ai/sa/kagent-controller
-          - system:serviceaccount:ate-system:ate-client
+          - system:serviceaccount:substrate-system:ate-client
       resources:
         requests: { cpu: 100m, memory: 256Mi }
         limits: { cpu: null, memory: 1Gi }

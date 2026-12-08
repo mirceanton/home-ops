@@ -26,7 +26,7 @@ spec:
 
   dependsOn:
     - name: substrate
-      namespace: ate-system
+      namespace: substrate-system
     - name: cloudnative-pg-operator
       namespace: database-system
     - name: cloudnative-pg-plugins

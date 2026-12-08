@@ -12,6 +12,9 @@ spec:
 
   values:
     createNamespace: false
+    # The postgres client-cert signer authorizes the Substrate API server's
+    # service account; track the namespace Substrate runs in.
+    postgresClientNamespace: substrate-system
     resources:
       requests:
         cpu: 10m

@@ -21,7 +21,7 @@ spec:
     - name: kagent
       namespace: ai
     - name: substrate
-      namespace: ate-system
+      namespace: substrate-system
     - name: agentgateway-app
       namespace: ai
     - name: agentgateway-models

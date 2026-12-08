@@ -8,6 +8,6 @@ data:
     jwtProviders:
       - name: kubernetes
         issuer: https://pn64.svc.h.mirceanton.com:6443
-        audiences: [api.ate-system.svc]
+        audiences: [api.substrate-system.svc]
         certificateAuthorityFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
         discoveryTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token

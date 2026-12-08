@@ -9,9 +9,9 @@ spec:
   prune: true
   wait: true
   timeout: 30m
-  targetNamespace: ate-system
+  targetNamespace: substrate-system
 
-  path: ./apps/ate-system/substrate/app
+  path: ./apps/substrate-system/substrate/app
   components:
     - ../../../../components/cnpg/
   sourceRef:

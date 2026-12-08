@@ -2,8 +2,8 @@
 
 Agent Substrate runtime: gVisor sandbox workers (atelet), the actor API
 (control plane), egress credential injection and snapshot storage. Everything
-Substrate needs lives in `ate-system`, including its own CNPG database
-(`database/`) and its durable identity pools (`identity/`).
+Substrate needs lives in `substrate-system`, including its own CNPG database
+(via `components/cnpg`) and its durable identity pools (`identity/`).
 
 ## Layout
 
@@ -14,10 +14,14 @@ One folder per component:
 - `control-plane/` — the actor API chart, its authentication config and the
   ingress network policy.
 - `identity/` — SOPS-encrypted actor-id and egress-mitm CA/JWT pools.
-- `database/` — dedicated CNPG cluster bootstrap (credentials, setup Job,
-  schema SQL) and the `cnpg-patch.yaml` applied at the app root.
 - `storage/` — snapshot-storage credentials shared by atelet and the
   control-plane plugin.
+
+The dedicated CNPG cluster comes from `components/cnpg` (wired in `app.ks.yaml`);
+`cnpg-patch.yaml` at the app root marks the durable database resources
+`prune: disabled`. Both migrations and runtime use the CNPG-generated
+`substrate-postgres-app` owner — no custom roles, bootstrap SQL or externally
+sourced passwords.
 
 ## Storage
 
@@ -36,11 +40,10 @@ reconcile. The pod-certificate signer they pair with runs separately as
 
 ## Upstream chart gaps (postRenderers)
 
-Two patches in `control-plane/helm-release.yaml` work around verified 1.0.1
-chart gaps: the unconditional cluster-wide Secret-reader ClusterRoleBinding is
-deleted (per-agent namespaced grants live with each agent in `ai-agents`),
-and the CNPG CA is mounted into `ate-api-server` because the chart has no
-CA-mount value. Re-check both on every chart upgrade.
+One patch in `control-plane/helm-release.yaml` works around a verified 1.0.1
+chart gap: the unconditional cluster-wide Secret-reader ClusterRoleBinding is
+deleted (per-agent namespaced grants live with each agent in `ai-agents`).
+Re-check it on every chart upgrade.
 
 ## Boundary
 
