@@ -2,6 +2,8 @@
 apiVersion: v1alpha1
 kind: SysctlConfig
 params:
+  user.max_user_namespaces: "15000"
+
   # Inotify limits - essential for file-watching apps
   fs.inotify.max_user_instances: "8192"
   fs.inotify.max_user_watches: "1048576"
