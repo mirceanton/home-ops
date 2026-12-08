@@ -6,7 +6,7 @@ metadata:
 spec:
   interval: 15m
   url: oci://ghcr.io/kagent-dev/substrate/helm/substrate-atelet
-  ref: { tag: 1.0.0 }
+  ref: { tag: 1.0.1 }
   layerSelector: { mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip, operation: copy }
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
