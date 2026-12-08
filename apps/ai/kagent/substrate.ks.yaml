@@ -1,0 +1,63 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-substrate-prerequisites
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: ate-system
+  path: ./apps/ai/kagent/substrate/prerequisites
+  sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
+  dependsOn:
+    - name: kagent-identity
+    - name: kagent-substrate-identity
+    - name: kagent-database-substrate-secrets
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-substrate-atelet
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: ate-system
+  path: ./apps/ai/kagent/substrate/atelet
+  sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
+  dependsOn:
+    - name: kagent-substrate-prerequisites
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-substrate
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 20m
+  targetNamespace: ate-system
+  path: ./apps/ai/kagent/substrate/control-plane
+  sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
+  dependsOn:
+    - name: kagent-substrate-atelet
+    - name: kagent-substrate-credentials
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-substrate-credentials
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 20m
+  targetNamespace: ai
+  path: ./apps/ai/kagent/substrate/kagent
+  sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
+  dependsOn:
+    - name: kagent-substrate-prerequisites

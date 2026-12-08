@@ -1,0 +1,51 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-database
+spec:
+  interval: 10m
+  # Never prune a database, its backup configuration, or its credentials
+  # merely because this stage is removed from Git.
+  prune: false
+  wait: true
+  timeout: 30m
+  targetNamespace: ai
+  path: ./apps/ai/kagent/database
+  components:
+    - ../../../../components/cnpg/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: kagent
+      CNPG_DATA_STORAGE_SIZE: 5Gi
+  dependsOn:
+    - name: cloudnative-pg-operator
+      namespace: database-system
+    - name: cloudnative-pg-plugins
+      namespace: database-system
+    - name: external-secrets-operator-cluster-secret-store
+      namespace: security-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-database-substrate-secrets
+spec:
+  interval: 10m
+  prune: false
+  wait: true
+  timeout: 10m
+  targetNamespace: ate-system
+  path: ./apps/ai/kagent/database/substrate-secrets
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  dependsOn:
+    - name: kagent-database
+    - name: kagent-namespaces

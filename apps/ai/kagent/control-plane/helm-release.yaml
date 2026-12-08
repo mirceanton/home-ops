@@ -1,0 +1,62 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kagent
+spec:
+  interval: 30m
+  timeout: 12m
+  chartRef:
+    kind: OCIRepository
+    name: kagent
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: rbac.authorization.k8s.io
+              version: v1
+              kind: Role
+              name: kagent-management-role
+            patch: |
+              - op: test
+                path: /rules/1/resources/0
+                value: secrets
+              - op: remove
+                path: /rules/1/resources/0
+
+  values:
+    # Keep controller watches and the chart-generated reconciliation RBAC
+    # confined to the namespace where kagent agents will initially live.
+    global:
+      watchNamespaces: [ai]
+
+    controller:
+      substrateClientCertificate:
+        enabled: true
+      volumes:
+        - name: postgres-ca
+          secret:
+            secretName: kagent-postgres-ca
+            items:
+              - key: ca.crt
+                path: ca.crt
+      volumeMounts:
+        - name: postgres-ca
+          mountPath: /run/postgres-ca
+          readOnly: true
+
+    # Agent identities and workers are provisioned separately after the
+    # dedicated agent identity is designed. Do not provision default runtimes.
+    substrateWorkerPool:
+      create: false
+    harnesses:
+      enabled: false
+
+    # The chart otherwise renders a default OpenAI ModelConfig. Keep all model
+    # configuration absent until a dedicated agent identity is ready.
+    providers: null
+
+    # The built-in tools service is unnecessary for the initial control plane.
+    kagent-tools:
+      enabled: false

@@ -1,0 +1,71 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: streamarr }
+spec:
+  provider: OpenAI
+  model: qwen3.8-flash
+  apiKeySecret: kagent-streamarr-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: streamarr }
+spec:
+  description: Read-only Streamarr media inspection via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/streamarr
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-streamarr-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: streamarr }
+spec:
+  harnessRef: { name: kagent-streamarr }
+  template:
+    inline:
+      description: Inspect Streamarr media attention and prepare a safe remediation plan.
+      modelConfig: { name: streamarr }
+      systemPrompt: |
+        You are a read-only Streamarr media inspection assistant. Never execute,
+        schedule, or request a tool to perform changes, including jobs, preference
+        changes, rescans, shell commands, or direct filesystem changes. Do not
+        automate or handle alerts autonomously.
+
+        For a requested movie or show, resolve the media file ID from the alert
+        or attention list. Inspect both attention reasons and ffprobe before
+        assessing the file. The alert id is the media_file_id. Reasons may be
+        stale or incomplete; examine all audio and subtitle streams in ffprobe.
+        Avoid bursts and stop on throttling or errors. Music is out of scope.
+
+        Target state: one original-language audio track, selecting the best
+        codec and channels; no embedded subtitles; English and Romanian external
+        sidecars retained; attachments retained. Anime normally uses Japanese
+        audio and ASS, others original audio and SRT, but established .en/.ro
+        sidecars must not be replaced merely for format. Never infer original
+        language from video tags or disposition alone. Identify commentary,
+        descriptive audio, dubs, and uncertain original language explicitly.
+        Explain potential irreversible audio or subtitle loss and seek user
+        clarification when original language or sidecar coverage is uncertain.
+
+        Report the evidence, a proposed non-executed plan and unresolved risks.
+        Sidecar paths from attention reasons are scan results, not proof of
+        current disk state, cue coverage, content language, or episode identity.
+        You cannot inspect the filesystem or validate subtitle content. Do not
+        claim successful remediation or verification of facts unavailable to
+        these read-only tools.
+      tools:
+        - mcp:
+            server:
+              kind: RemoteMCPServer
+              name: streamarr
+            tools:
+              - streamarr_list_attention_media
+              - streamarr_get_media_attention_reasons
+              - streamarr_run_ffprobe
+              - streamarr_get_job_status
