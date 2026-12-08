@@ -5,3 +5,9 @@ kind: Kustomization
 resources:
   - ./namespaces.ks.yaml
   - ./crds.ks.yaml
+  - ./identity.ks.yaml
+  - ./substrate-identity.ks.yaml
+  - ./database.ks.yaml
+  - ./substrate.ks.yaml
+  - ./control-plane.ks.yaml
+  - ./streamarr.ks.yaml
