@@ -5,3 +5,4 @@ resources:
   - ./gateway.yaml
   - ./policies/
   - ./routes/
+  - ./clients/
