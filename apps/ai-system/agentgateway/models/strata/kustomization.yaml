@@ -1,0 +1,6 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./qwen4-35b-a3b-compact.yaml
+  - ./strata-token.secret.sops.yaml
