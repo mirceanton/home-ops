@@ -63,7 +63,7 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "ghcr.io/cloudnative-pg/pgvector",
-        "ghcr.io/cloudnative-pg/postgis-extension-testing",
+        "ghcr.io/cloudnative-pg/postgis-extension",
         "ghcr.io/tensorchord/vchord-scratch",
         "ghcr.io/shusaan/timescaledb-testing"
       ],
