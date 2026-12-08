@@ -35,7 +35,7 @@ spec:
   decryption: { provider: sops }
   dependsOn:
     - name: agentgateway-app
-      namespace: ai
+      namespace: ai-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: volsync

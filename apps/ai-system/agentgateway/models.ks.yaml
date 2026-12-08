@@ -3,15 +3,15 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: agentgateway-mcps
+  name: agentgateway-models
 spec:
   interval: 10m
   prune: true
   wait: true
   timeout: 15m
-  targetNamespace: ai
+  targetNamespace: ai-system
 
-  path: ./apps/ai/agentgateway/mcps
+  path: ./apps/ai-system/agentgateway/models
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -19,5 +19,5 @@ spec:
 
   dependsOn:
     - name: agentgateway-app
-    - name: external-secrets-operator-cluster-secret-store
+    - name: keycloak-operator-config
       namespace: security-system

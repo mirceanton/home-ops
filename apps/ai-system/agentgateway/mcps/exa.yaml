@@ -3,17 +3,17 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
-  name: tavily-mcp
+  name: exa-mcp
 spec:
   mcp:
     prefixMode: Always
     failureMode: FailOpen
     targets:
-      - name: tavily
+      - name: exa
         static:
-          host: mcp.tavily.com
+          host: mcp.exa.ai
           port: 443
-          path: /mcp/
+          path: /mcp
           protocol: StreamableHTTP
           policies:
             tls: {}
@@ -23,17 +23,17 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
-  name: tavily-mcp
+  name: exa-mcp
 spec:
   targetRefs:
     - group: agentgateway.dev
       kind: AgentgatewayBackend
-      name: tavily-mcp
+      name: exa-mcp
 
   backend:
     auth:
       secretRef:
-        name: tavily-mcp-secret
+        name: exa-mcp-secret
         key: api_key
     mcp:
       authorization:
@@ -54,36 +54,36 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: tavily-mcp
+  name: exa-mcp
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: agentgateway
-      namespace: ai
+      namespace: ai-system
       sectionName: mcp
 
   rules:
     - matches:
         - path:
             type: Exact
-            value: /mcp/tavily
+            value: /mcp/exa
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
-          name: tavily-mcp
-
+          name: exa-mcp
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
-  name: tavily-mcp-host-rewrite
+  name: exa-mcp-host-rewrite
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: tavily-mcp
+      name: exa-mcp
+
   traffic:
     hostRewrite:
       mode: Auto
@@ -93,21 +93,21 @@ spec:
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole
 metadata:
-  name: agentgateway-mcp-tavily
+  name: agentgateway-mcp-exa
 spec:
   clusterRealmRef: { name: homelab-utils }
-  name: mcp.tavily
+  name: mcp.exa
   definition:
-    description: All tools of the tavily MCP server
+    description: All tools of the exa MCP server
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata:
-  name: agentgateway-mcp-tavily-ai
+  name: agentgateway-mcp-exa-ai
 spec:
-  roleRef: { name: agentgateway-mcp-tavily }
+  roleRef: { name: agentgateway-mcp-exa }
   subject:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
@@ -118,7 +118,7 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: &name tavily-mcp-secret
+  name: &name exa-mcp-secret
 spec:
   refreshInterval: 1h
 
@@ -133,5 +133,5 @@ spec:
   data:
     - secretKey: api_key
       remoteRef:
-        key: Tavily API Key
+        key: EXA API Key
         property: password

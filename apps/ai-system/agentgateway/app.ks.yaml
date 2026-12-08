@@ -9,9 +9,9 @@ spec:
   prune: true
   wait: true
   timeout: 15m
-  targetNamespace: ai
+  targetNamespace: ai-system
 
-  path: ./apps/ai/agentgateway/app
+  path: ./apps/ai-system/agentgateway/app
   components:
     - ../../../../components/keycloak-client/
   sourceRef:

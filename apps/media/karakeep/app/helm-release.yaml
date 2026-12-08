@@ -33,7 +33,7 @@ spec:
             env:
               # LLM auto-tagging/summarization, routed through the AgentGateway LLM listener.
               # qwen3.8-flash is multimodal, so it also covers image tagging and LLM OCR.
-              OPENAI_BASE_URL: http://agentgateway.ai.svc.cluster.local:4000/v1
+              OPENAI_BASE_URL: http://agentgateway.ai-system.svc.cluster.local:4000/v1
               OPENAI_API_KEY:
                 valueFrom:
                   secretKeyRef:

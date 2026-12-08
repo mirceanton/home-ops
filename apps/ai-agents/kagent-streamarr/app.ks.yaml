@@ -19,13 +19,13 @@ spec:
 
   dependsOn:
     - name: kagent
-      namespace: ai
+      namespace: ai-system
     - name: substrate
       namespace: substrate-system
     - name: agentgateway-app
-      namespace: ai
+      namespace: ai-system
     - name: agentgateway-models
-      namespace: ai
+      namespace: ai-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: keycloak-homelab

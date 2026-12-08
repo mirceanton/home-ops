@@ -3,7 +3,7 @@
 This agent is interactive and read-only. No alert automation or write tools are
 configured. It runs on the Substrate platform (`apps/substrate-system/substrate`) and
 lives in `ai-agents`, the namespace for kagent agents: the WorkerPool's worker
-pods run here, the kagent controller in `ai` watches this namespace, and
+pods run here, the kagent controller in `ai-system` watches this namespace, and
 Substrate's credential provider may read only Secrets here that are explicitly
 granted per agent. The `kagent.dev/worker-pool-namespace` label must match this
 namespace.

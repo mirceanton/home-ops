@@ -9,5 +9,3 @@ resources:
   - ./grafana-folder.yaml
 
   - ./hermes
-  - ./agentgateway
-  - ./kagent

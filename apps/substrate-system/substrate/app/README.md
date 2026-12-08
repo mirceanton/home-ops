@@ -47,7 +47,7 @@ Re-check it on every chart upgrade.
 
 ## Boundary
 
-The kagent controller in `ai` is the only ingress caller allowed to reach the
+The kagent controller in `ai-system` is the only ingress caller allowed to reach the
 ate API (`control-plane/network-policy.yaml`), authenticated by its SPIFFE
 identity. The credential provider's `namespacePolicies` confine Secret reads
 to `ai-agents`, and only to Secrets explicitly granted per agent.

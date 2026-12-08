@@ -52,7 +52,7 @@ spec:
     ateApi:
       authorization:
         bootstrapOwners:
-          - spiffe://cluster.local/ns/ai/sa/kagent-controller
+          - spiffe://cluster.local/ns/ai-system/sa/kagent-controller
           - system:serviceaccount:substrate-system:ate-client
       resources:
         requests: { cpu: 100m, memory: 256Mi }
@@ -64,7 +64,7 @@ spec:
         limits: { cpu: null, memory: 512Mi }
 
     atenetRouter:
-      ingressAllowedSPIFFEIDs: [spiffe://cluster.local/ns/ai/sa/kagent-controller]
+      ingressAllowedSPIFFEIDs: [spiffe://cluster.local/ns/ai-system/sa/kagent-controller]
       agentgateway:
         resources:
           requests: { cpu: 100m, memory: 128Mi }

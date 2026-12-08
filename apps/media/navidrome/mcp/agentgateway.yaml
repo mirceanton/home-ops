@@ -66,7 +66,7 @@ spec:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: agentgateway
-      namespace: ai
+      namespace: ai-system
       sectionName: mcp
   rules:
     - matches:

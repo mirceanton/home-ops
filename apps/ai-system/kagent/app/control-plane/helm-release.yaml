@@ -41,7 +41,7 @@ spec:
   values:
     # Keep controller watches and the chart-generated reconciliation RBAC
     # confined to the namespaces where kagent agents live. The chart folds the
-    # release namespace (ai) into this scope automatically.
+    # release namespace (ai-system) into this scope automatically.
     global:
       watchNamespaces: [ai-agents]
 

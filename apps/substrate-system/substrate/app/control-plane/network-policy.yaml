@@ -10,7 +10,7 @@ spec:
   ingress:
     - from:
         - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: ai }
+            matchLabels: { kubernetes.io/metadata.name: ai-system }
           podSelector:
             matchLabels: { app.kubernetes.io/name: kagent, app.kubernetes.io/component: controller }
       ports:
