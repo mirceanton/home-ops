@@ -16,6 +16,12 @@ metadata:
   name: ${APP}
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  # Kagent migrations expect this schema to exist before the controller starts.
+  schemas:
+    - name: kagent
+      owner: kagent
+      ensure: present
 ---
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
