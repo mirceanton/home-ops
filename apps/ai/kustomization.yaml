@@ -10,3 +10,4 @@ resources:
 
   - ./hermes
   - ./qwen-media-mcp
+  - ./utils-mcp

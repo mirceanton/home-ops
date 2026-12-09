@@ -26,8 +26,9 @@ To add a tool: add its `KeycloakRole` + `KeycloakRoleMapping` in `identity.yaml`
 Caveats:
 
 - The agent is unavailable while the gaming PC is off (intentional, no cloud fallback).
-- The model does not reliably know today's date; the prompt makes it ask for exact
-  dates when a relative period is ambiguous.
+- Dates and arithmetic come from the `utils` MCP (`apps/ai/utils-mcp`): the prompt makes
+  the model call `utils_get_current_datetime` / `utils_resolve_period` instead of guessing
+  today's date, and `utils_calculate` for all money arithmetic.
 - Sessions live in kagent's Postgres and snapshots in Garage on the NAS: both
   on-prem, but they are additional copies of financial data.
 - The Firefly UI deep links in the prompt assume Firefly III's standard routes

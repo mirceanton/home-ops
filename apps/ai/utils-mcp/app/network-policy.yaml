@@ -1,0 +1,24 @@
+---
+# Callers must come through AgentGateway, which authenticates them (Keycloak JWT)
+# and enforces the mcp.utils role.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: utils-mcp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: utils-mcp
+      app.kubernetes.io/controller: utils-mcp
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-system
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+      ports:
+        - protocol: TCP
+          port: 8080

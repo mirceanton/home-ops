@@ -33,6 +33,15 @@ spec:
   subject:
     serviceAccountRef: { name: kagent-firefly }
   role: { name: model.qwen4-35b-a3b-compact, clientId: agentgateway }
+---
+# utils MCP (date/time + exact calculator): defined in apps/ai/utils-mcp.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-mcp-utils }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+  role: { name: mcp.utils }
 # --- Firefly tools: read
 ---
 apiVersion: keycloak.hostzero.com/v1beta1

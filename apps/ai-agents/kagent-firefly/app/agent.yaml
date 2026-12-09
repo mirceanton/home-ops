@@ -25,6 +25,17 @@ spec:
       valueFrom: { type: Secret, name: kagent-firefly-token, key: authorization }
 ---
 apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: utils }
+spec:
+  description: Date/time and exact decimal calculator via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/utils
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-firefly-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata: { name: firefly }
 spec:
@@ -37,7 +48,16 @@ spec:
       modelConfig: { name: firefly }
       systemPromptFrom: { name: kagent-firefly-prompt, key: prompt.md }
       tools:
-        # Reads run without approval.
+        # Clock, period resolution and exact arithmetic (pure functions).
+        - mcp:
+            server: { kind: RemoteMCPServer, name: utils }
+            tools:
+              - utils_get_current_datetime
+              - utils_resolve_period
+              - utils_date_add
+              - utils_date_diff
+              - utils_calculate
+        # Firefly reads run without approval.
         - mcp:
             server: { kind: RemoteMCPServer, name: firefly }
             tools:

@@ -28,6 +28,8 @@ spec:
       namespace: ai-system
     - name: firefly-mcp
       namespace: finance
+    - name: utils-mcp
+      namespace: ai
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: keycloak-homelab
