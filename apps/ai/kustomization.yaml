@@ -10,4 +10,5 @@ resources:
 
   - ./hermes
   - ./qwen-media-mcp
+  - ./smtp-mcp
   - ./utils-mcp
