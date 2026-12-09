@@ -1,0 +1,116 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: suchi-agentgateway
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: suchi-agentgateway
+  clientSecretRef:
+    create: false
+    name: suchi-agentgateway-oidc-secret
+  definition:
+    name: Suchi AgentGateway
+    description: Machine identity for Suchi LLM access via AgentGateway
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      #? 24 h access tokens; the token ExternalSecret refreshes every 12 h and
+      #? Reloader restarts Suchi to pick up the new key.
+      access.token.lifespan: "86400"
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: suchi-agentgateway-qwen4-35b-a3b-compact
+spec:
+  subject:
+    serviceAccountRef: { name: suchi-agentgateway }
+  role:
+    name: model.qwen4-35b-a3b-compact
+    clientId: agentgateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: suchi-agentgateway-oidc
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &oidc suchi-agentgateway-oidc-secret
+spec:
+  refreshInterval: "0"
+  target:
+    name: *oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels:
+          #? Required for the Webhook generator to read this secret.
+          external-secrets.io/type: webhook
+      data:
+        client-id: suchi-agentgateway
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: suchi-agentgateway-oidc
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/webhook_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: suchi-agentgateway-token
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers:
+    Content-Type: application/x-www-form-urlencoded
+  #? offline_access bypasses the realm's 12 h SSO-session cap on token lifespan.
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid%20offline_access'
+  result:
+    jsonPath: "$"
+  secrets:
+    - name: oidc
+      secretRef: { name: suchi-agentgateway-oidc-secret }
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &key suchi-agentgateway-key
+spec:
+  refreshInterval: 12h
+  target:
+    name: *key
+    creationPolicy: Owner
+    template:
+      data:
+        key: "{{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: suchi-agentgateway-token
