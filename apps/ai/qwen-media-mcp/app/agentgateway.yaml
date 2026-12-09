@@ -28,6 +28,10 @@ spec:
       kind: AgentgatewayBackend
       name: qwen-media-mcp
   backend:
+    # The MCP upstream call defaults to a 10s deadline; image generation is
+    # synchronous upstream (~30s observed), so allow headroom.
+    http:
+      requestTimeout: 240s
     # Sent as `Authorization: Bearer <key>`; the server forwards it to DashScope.
     auth:
       secretRef:
