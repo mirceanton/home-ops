@@ -5,7 +5,7 @@ GitOps repository engineer for `mirceanton/home-ops` and
 approval-gated GitHub tools, and verifies reconciliation with Flux reads.
 Ports the change-making half of the Hermes `gitops-engineer` persona and runs
 on the same model, `deepseek-v4.1-flash`, through the LLM gateway. Part of the
-gitops domain-agent team (cluster-doctor, repo-engineer, infra, tasks); a
+gitops domain-agent team (cluster-doctor, repo-engineer, infra); a
 coordinator may later delegate to it over A2A or the controller's
 `invoke_agent` MCP tool.
 
@@ -37,7 +37,7 @@ Deliberately not granted: `github_get_me` (the GitHub MCP authenticates as
 a GitHub App installation; `/user` is user-only and returns 403), repository
 creation/forking, Copilot
 assignment/review, teams/collaborators/users discovery, issue tools (Vikunja
-is the task system; the tasks agent owns it), and the remaining Flux control
+is the task system), and the remaining Flux control
 tools (suspend/resume belong to cluster-doctor; apply/patch/delete/install are
 excluded by doctrine everywhere). The broad `mcp.github`/`mcp.kubesearch`/
 `mcp.flux` roles are intentionally absent.
