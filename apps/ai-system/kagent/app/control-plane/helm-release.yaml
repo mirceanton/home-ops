@@ -69,7 +69,7 @@ spec:
           role: kagent
       telemetry:
         traces: &traceExport
-          endpoint: http://kagent-traces-collector.monitoring-system.svc.cluster.local:4318/v1/traces
+          endpoint: http://telemetry-collector.monitoring-system.svc.cluster.local:4318/v1/traces
           protocol: http/protobuf
       runtimeDefaults:
         telemetry:

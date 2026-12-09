@@ -14,8 +14,9 @@ resources:
   - ./grafana
   - ./hermano
 
-  # Agent Traces
-  - ./kagent-traces
+  # Telemetry
+  - ./opentelemetry-operator
+  - ./telemetry
 
   # Exporters
   - ./blackbox-exporter

@@ -33,3 +33,5 @@ spec:
     - name: agentgateway-operator
     - name: keycloak-operator-config
       namespace: security-system
+    - name: telemetry-collector
+      namespace: monitoring-system

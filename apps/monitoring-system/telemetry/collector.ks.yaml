@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: telemetry-collector
+spec:
+  interval: 10m
+  prune: true
+  timeout: 15m
+  targetNamespace: monitoring-system
+
+  path: ./apps/monitoring-system/telemetry/collector
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute: {}
+
+  dependsOn:
+    - name: opentelemetry-operator
+    - name: telemetry-clickhouse
+
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: telemetry-collector
+      namespace: monitoring-system

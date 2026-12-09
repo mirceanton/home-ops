@@ -2,7 +2,7 @@
 apiVersion: clickhouse.altinity.com/v1
 kind: ClickHouseInstallation
 metadata:
-  name: kagent-traces
+  name: telemetry
 spec:
   defaults:
     templates:
@@ -22,14 +22,14 @@ spec:
       otel/password:
         valueFrom:
           secretKeyRef:
-            name: kagent-traces-clickhouse
+            name: telemetry-clickhouse
             key: password
           hotReload: true
       otel/networks/ip: [10.244.0.0/16]
       otel/grants/query:
-        - GRANT CREATE DATABASE, CREATE TABLE, CREATE VIEW, INSERT, SHOW COLUMNS ON kagent_traces.*
-        - GRANT SELECT ON kagent_traces.otel_traces
-        - GRANT SELECT ON kagent_traces.otel_traces_trace_id_ts
+        - GRANT CREATE DATABASE, CREATE TABLE, CREATE VIEW, INSERT, SHOW COLUMNS ON telemetry.*
+        - GRANT SELECT ON telemetry.otel_traces
+        - GRANT SELECT ON telemetry.otel_traces_trace_id_ts
   templates:
     podTemplates:
       - name: clickhouse

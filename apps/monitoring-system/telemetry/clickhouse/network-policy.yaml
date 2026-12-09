@@ -2,18 +2,18 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: kagent-traces-clickhouse
+  name: telemetry-clickhouse
 spec:
   podSelector:
     matchLabels:
-      clickhouse.altinity.com/chi: kagent-traces
+      clickhouse.altinity.com/chi: telemetry
   policyTypes: [Ingress]
   ingress:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/instance: kagent-traces-collector
-              app.kubernetes.io/controller: collector
+              app.kubernetes.io/instance: monitoring-system.telemetry
+              app.kubernetes.io/component: opentelemetry-collector
       ports:
         - { protocol: TCP, port: 9000 }
     - from:
