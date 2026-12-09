@@ -1,0 +1,545 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-tasks
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-tasks
+  clientSecretRef: { create: false, name: kagent-tasks-oidc }
+  definition:
+    name: Kagent Tasks
+    description: Tasks agent gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+  role: { name: model.deepseek-v4.1-flash, clientId: agentgateway }
+---
+# utils MCP (date/time + exact calculator): role defined in apps/ai/utils-mcp.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-mcp-utils }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+  role: { name: mcp.utils }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-projects-list }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.projects_list
+  definition: { description: vikunja MCP tool projects_list }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-projects-list }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-projects-list }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-projects-read }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.projects_read
+  definition: { description: vikunja MCP tool projects_read }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-projects-read }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-projects-read }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-tasks-list }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.tasks_list
+  definition: { description: vikunja MCP tool tasks_list }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-tasks-list }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-tasks-list }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-tasks-read }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.tasks_read
+  definition: { description: vikunja MCP tool tasks_read }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-tasks-read }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-tasks-read }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-labels-list }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.labels_list
+  definition: { description: vikunja MCP tool labels_list }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-labels-list }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-labels-list }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-labels-read }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.labels_read
+  definition: { description: vikunja MCP tool labels_read }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-labels-read }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-labels-read }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-comments-list }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_comments_list
+  definition: { description: vikunja MCP tool task_comments_list }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-comments-list }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-comments-list }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-comments-read }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_comments_read
+  definition: { description: vikunja MCP tool task_comments_read }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-comments-read }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-comments-read }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-assignees-list }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_assignees_list
+  definition: { description: vikunja MCP tool task_assignees_list }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-assignees-list }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-assignees-list }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-users-search }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.users_search
+  definition: { description: vikunja MCP tool users_search }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-users-search }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-users-search }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-filter-syntax }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.filter_syntax
+  definition: { description: vikunja MCP tool filter_syntax }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-filter-syntax }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-filter-syntax }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-find-action }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.find_action
+  definition: { description: vikunja MCP tool find_action }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-find-action }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-find-action }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-do-action }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.do_action
+  definition: { description: vikunja MCP tool do_action }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-do-action }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-do-action }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-labels-create }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.labels_create
+  definition: { description: vikunja MCP tool labels_create }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-labels-create }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-labels-create }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-labels-delete }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.labels_delete
+  definition: { description: vikunja MCP tool labels_delete }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-labels-delete }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-labels-delete }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-labels-update }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.labels_update
+  definition: { description: vikunja MCP tool labels_update }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-labels-update }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-labels-update }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-projects-create }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.projects_create
+  definition: { description: vikunja MCP tool projects_create }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-projects-create }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-projects-create }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-projects-delete }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.projects_delete
+  definition: { description: vikunja MCP tool projects_delete }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-projects-delete }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-projects-delete }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-projects-update }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.projects_update
+  definition: { description: vikunja MCP tool projects_update }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-projects-update }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-projects-update }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-assignees-create }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_assignees_create
+  definition: { description: vikunja MCP tool task_assignees_create }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-assignees-create }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-assignees-create }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-assignees-delete }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_assignees_delete
+  definition: { description: vikunja MCP tool task_assignees_delete }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-assignees-delete }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-assignees-delete }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-comments-create }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_comments_create
+  definition: { description: vikunja MCP tool task_comments_create }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-comments-create }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-comments-create }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-comments-delete }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_comments_delete
+  definition: { description: vikunja MCP tool task_comments_delete }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-comments-delete }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-comments-delete }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-task-comments-update }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.task_comments_update
+  definition: { description: vikunja MCP tool task_comments_update }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-task-comments-update }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-task-comments-update }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-tasks-create }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.tasks_create
+  definition: { description: vikunja MCP tool tasks_create }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-tasks-create }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-tasks-create }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-tasks-delete }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.tasks_delete
+  definition: { description: vikunja MCP tool tasks_delete }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-tasks-delete }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-tasks-delete }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-tasks-vikunja-tasks-update }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.vikunja.tasks_update
+  definition: { description: vikunja MCP tool tasks_update }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-tasks-vikunja-tasks-update }
+spec:
+  roleRef: { name: kagent-tasks-vikunja-tasks-update }
+  subject:
+    serviceAccountRef: { name: kagent-tasks }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-tasks-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-tasks-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-tasks-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-tasks
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-tasks-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-tasks-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-tasks-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-tasks-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-tasks-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-tasks-token

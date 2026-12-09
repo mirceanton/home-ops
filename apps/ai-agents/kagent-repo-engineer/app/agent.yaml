@@ -1,0 +1,144 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: repo-engineer }
+spec:
+  provider: OpenAI
+  model: deepseek-v4.1-flash
+  apiKeySecret: kagent-repo-engineer-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: github }
+spec:
+  description: GitHub MCP via AgentGateway (per-tool roles; writes gated)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/github
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-repo-engineer-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: kubesearch }
+spec:
+  description: Kubesearch MCP via AgentGateway (homelab Helm reference configs)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/kubesearch
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-repo-engineer-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: repo-flux }
+spec:
+  description: Flux MCP via AgentGateway (reads to verify PRs; reconcile gated)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/flux
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-repo-engineer-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: re-exa }
+spec:
+  description: Exa web search for chart and documentation research via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/exa
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-repo-engineer-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: repo-engineer }
+spec:
+  harnessRef: { name: kagent-repo-engineer }
+  template:
+    inline:
+      description: >-
+        GitOps repository engineer for home-ops and cloud-terraform: reads the repo, drafts changes, and opens PRs through approval-gated GitHub tools. Verifies reconciliation with Flux reads. Never pushes to main or writes to the cluster directly.
+      modelConfig: { name: repo-engineer }
+      systemPromptFrom: { name: kagent-repo-engineer-prompt, key: prompt.md }
+      tools:
+        # Web research: Helm charts, operators, error messages.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: re-exa }
+            tools:
+              - exa_web_search_exa
+              - exa_web_fetch_exa
+        # GitHub reads run without approval.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: github }
+            tools:
+              - github_get_file_contents
+              - github_search_code
+              - github_list_branches
+              - github_list_commits
+              - github_get_commit
+              - github_pull_request_read
+              - github_list_pull_requests
+              - github_search_pull_requests
+              - github_actions_get
+              - github_actions_list
+              - github_get_job_logs
+              - github_get_me
+              - github_get_latest_release
+              - github_get_release_by_tag
+              - github_list_releases
+        # Kubesearch: how other homelabbers configure the same charts.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: kubesearch }
+            tools:
+              - kubesearch_kubesearch_get_release
+              - kubesearch_kubesearch_grep_values
+              - kubesearch_kubesearch_search_images
+              - kubesearch_kubesearch_search_releases
+              - kubesearch_kubesearch_status
+              - kubesearch_repo_cleanup
+              - kubesearch_repo_clone
+              - kubesearch_repo_grep
+              - kubesearch_repo_grep_all
+              - kubesearch_repo_list_files
+              - kubesearch_repo_read_file
+        # Flux reads to verify a merged PR reconciled.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: repo-flux }
+            tools:
+              - flux_get_flux_instance
+              - flux_get_kubernetes_api_versions
+              - flux_get_kubernetes_events
+              - flux_get_kubernetes_logs
+              - flux_get_kubernetes_metrics
+              - flux_get_kubernetes_resources
+              - flux_read_flux_doc
+              - flux_search_flux_docs
+              - flux_trace_kubernetes_resource
+              - flux_diff_kubernetes_manifest
+        # Every repository mutation pauses for explicit approval of the exact call.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: github }
+            requireApproval: true
+            tools:
+              - github_create_branch
+              - github_push_files
+              - github_create_or_update_file
+              - github_delete_file
+              - github_create_pull_request
+              - github_update_pull_request
+              - github_merge_pull_request
+              - github_update_pull_request_branch
+              - github_pull_request_review_write
+              - github_actions_run_trigger
+        # Triggering a reconcile pauses for approval too.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: repo-flux }
+            requireApproval: true
+            tools:
+              - flux_reconcile_flux_resource
