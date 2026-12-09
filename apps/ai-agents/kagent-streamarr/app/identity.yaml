@@ -117,6 +117,24 @@ spec:
   name: tool.streamarr.clear_audio_preference
   definition: { description: Clear Streamarr music audio preference }
 ---
+# Exa web search: original-language lookups for media items. Per-tool grants;
+# the broad mcp.exa role stays with /ai and Hermes.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-exa-search }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.exa.web_search_exa
+  definition: { description: Search the web with Exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-exa-fetch }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.exa.web_fetch_exa
+  definition: { description: Fetch webpage content with Exa }
+---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-streamarr-list-attention }
@@ -202,6 +220,22 @@ kind: KeycloakRoleMapping
 metadata: { name: kagent-streamarr-clear-audio }
 spec:
   roleRef: { name: kagent-streamarr-clear-audio }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-exa-search }
+spec:
+  roleRef: { name: kagent-streamarr-exa-search }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-exa-fetch }
+spec:
+  roleRef: { name: kagent-streamarr-exa-fetch }
   subject:
     serviceAccountRef: { name: kagent-streamarr }
 ---

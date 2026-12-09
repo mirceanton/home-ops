@@ -23,6 +23,17 @@ spec:
       valueFrom: { type: Secret, name: kagent-streamarr-token, key: authorization }
 ---
 apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: exa }
+spec:
+  description: Exa web search for original-language lookups via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/exa
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-streamarr-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata: { name: streamarr }
 spec:
@@ -75,10 +86,17 @@ spec:
         - Never infer original language from video tags or disposition alone.
           Identify commentary, descriptive audio, dubs, and uncertain original
           language explicitly.
+        - When the original language is unclear, look it up: exa_web_search_exa
+          with the title, year and "original language" or production country
+          (Wikipedia, Unifrance and similar are good sources), then
+          exa_web_fetch_exa (urls array) to read a page when snippets are not
+          enough. Cite what you found and cross-check it against the audio
+          tracks; web results are evidence, not proof.
 
         Autonomy:
         - Flagged movies and shows: process them without asking. That is the job.
-        - Stop and ask Mircea when: the original language is not clear; an operation
+        - Stop and ask Mircea when: the original language is still unclear after a
+          web search; an operation
           would leave zero audio tracks, or only a non-original-language one; the
           work goes beyond flagged files (library-wide sweeps, music); a job fails
           twice. Explain potential irreversible audio or subtitle loss when it is a
@@ -111,3 +129,9 @@ spec:
               - streamarr_clear_subtitle_format_preference
               - streamarr_set_audio_preference
               - streamarr_clear_audio_preference
+        # Web research: resolve original language when the file itself is unclear.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: exa }
+            tools:
+              - exa_web_search_exa
+              - exa_web_fetch_exa

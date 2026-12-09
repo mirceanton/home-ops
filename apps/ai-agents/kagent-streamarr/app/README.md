@@ -13,13 +13,18 @@ Substrate's credential provider may read only Secrets here that are explicitly
 granted per agent. The `kagent.dev/worker-pool-namespace` label must match this
 namespace.
 
-The eleven granted realm roles correspond to the upstream Streamarr v0.40.16
-tool names: reads `list_attention_media`, `get_media_attention_reasons`,
+Eleven realm roles grant the upstream Streamarr v0.40.16 tool names: reads `list_attention_media`, `get_media_attention_reasons`,
 `run_ffprobe`, `get_job_status`; writes `trigger_track_job`,
 `set_language_preference`, `clear_language_preference`,
 `set_subtitle_format_preference`, `clear_subtitle_format_preference`,
 `set_audio_preference`, `clear_audio_preference` (music tools are granted but the
-prompt keeps music out of scope unless explicitly asked). AgentGateway authorizes `mcp.tool.target` and the
+prompt keeps music out of scope unless explicitly asked).
+
+Two more roles grant Exa research tools (`tool.exa.web_search_exa`,
+`tool.exa.web_fetch_exa`) via the shared `/mcp/exa` route, so the agent can look
+up a title's original language instead of guessing or always asking. Queries and
+page URLs go to the Exa cloud service, as they did under Hermes. The expensive
+Exa agent-run and Tavily tools are deliberately not granted. AgentGateway authorizes `mcp.tool.target` and the
 unprefixed upstream `mcp.tool.name` before prefixing tool names for clients;
 the Agent allowlist uses the exposed `streamarr_` names. The broad
 `mcp.streamarr` role is intentionally absent.
