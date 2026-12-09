@@ -1,0 +1,136 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: home-assistant }
+spec:
+  provider: OpenAI
+  model: deepseek-v4.1-flash
+  apiKeySecret: kagent-homeassistant-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: home-assistant }
+spec:
+  description: Home Assistant via AgentGateway (per-tool roles; writes gated)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/home-assistant
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-homeassistant-token, key: authorization }
+---
+# Per-agent RemoteMCPServer copies: the shared utils/exa servers in this
+# namespace carry other agents' tokens, so this agent gets its own.
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: ha-utils }
+spec:
+  description: Date/time and exact decimal calculator via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/utils
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-homeassistant-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: ha-exa }
+spec:
+  description: Exa web search for integration and device research via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/exa
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-homeassistant-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: home-assistant }
+spec:
+  harnessRef: { name: kagent-homeassistant }
+  template:
+    inline:
+      description: >-
+        Smart home engineer for Home Assistant: automations, devices, dashboards.
+        Reads freely; every change or deletion waits for approval.
+      modelConfig: { name: home-assistant }
+      systemPromptFrom: { name: kagent-homeassistant-prompt, key: prompt.md }
+      tools:
+        # Clock, period resolution and exact arithmetic (pure functions).
+        - mcp:
+            server: { kind: RemoteMCPServer, name: ha-utils }
+            tools:
+              - utils_get_current_datetime
+              - utils_resolve_period
+              - utils_date_add
+              - utils_date_diff
+              - utils_calculate
+        # Web research: integration docs, blueprints, error messages.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: ha-exa }
+            tools:
+              - exa_web_search_exa
+              - exa_web_fetch_exa
+        # Home Assistant reads run without approval.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: home-assistant }
+            tools:
+              - home-assistant_ha_get_overview
+              - home-assistant_ha_get_state
+              - home-assistant_ha_get_entity
+              - home-assistant_ha_get_device
+              - home-assistant_ha_search
+              - home-assistant_ha_list_floors_areas
+              - home-assistant_ha_list_services
+              - home-assistant_ha_config_get_automation
+              - home-assistant_ha_config_get_script
+              - home-assistant_ha_config_get_scene
+              - home-assistant_ha_config_get_dashboard
+              - home-assistant_ha_config_list_dashboard_resources
+              - home-assistant_ha_config_list_helpers
+              - home-assistant_ha_config_list_groups
+              - home-assistant_ha_config_get_category
+              - home-assistant_ha_config_get_label
+              - home-assistant_ha_get_zone
+              - home-assistant_ha_get_automation_traces
+              - home-assistant_ha_eval_template
+              - home-assistant_ha_get_operation_status
+        # Configuration changes pause for explicit approval of the exact call.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: home-assistant }
+            requireApproval: true
+            tools:
+              - home-assistant_ha_config_set_automation
+              - home-assistant_ha_config_set_script
+              - home-assistant_ha_config_set_scene
+              - home-assistant_ha_config_set_dashboard
+              - home-assistant_ha_config_set_dashboard_resource
+              - home-assistant_ha_config_set_helper
+              - home-assistant_ha_config_set_group
+              - home-assistant_ha_config_set_category
+              - home-assistant_ha_config_set_label
+              - home-assistant_ha_set_device
+              - home-assistant_ha_set_area_or_floor
+              - home-assistant_ha_set_zone
+              - home-assistant_ha_call_service
+        # Deletions pause for explicit approval too.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: home-assistant }
+            requireApproval: true
+            tools:
+              - home-assistant_ha_config_remove_automation
+              - home-assistant_ha_config_remove_script
+              - home-assistant_ha_config_remove_scene
+              - home-assistant_ha_config_delete_dashboard
+              - home-assistant_ha_config_delete_dashboard_resource
+              - home-assistant_ha_config_remove_group
+              - home-assistant_ha_config_remove_category
+              - home-assistant_ha_config_remove_label
+              - home-assistant_ha_remove_entity
+              - home-assistant_ha_remove_device
+              - home-assistant_ha_remove_area_or_floor
+              - home-assistant_ha_remove_zone
+              - home-assistant_ha_remove_helpers_integrations
