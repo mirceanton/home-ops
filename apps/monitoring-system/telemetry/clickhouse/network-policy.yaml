@@ -14,6 +14,9 @@ spec:
             matchLabels:
               app.kubernetes.io/instance: monitoring-system.telemetry
               app.kubernetes.io/component: opentelemetry-collector
+        - podSelector:
+            matchLabels:
+              app: grafana
       ports:
         - { protocol: TCP, port: 9000 }
     - from:

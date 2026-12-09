@@ -1,0 +1,122 @@
+{
+  "uid": "telemetry-traces",
+  "title": "OpenTelemetry Traces",
+  "description": "Sampled spans from AgentGateway, kagent, and other OpenTelemetry producers. Click a trace ID to open its waterfall.",
+  "schemaVersion": 41,
+  "tags": ["telemetry", "traces"],
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "traceId",
+        "label": "Trace ID",
+        "type": "textbox",
+        "query": "",
+        "current": { "text": "", "value": "" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Recorded spans by service",
+      "description": "Counts sampled spans, including child spans. This is not a request count.",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "telemetry-clickhouse" },
+      "targets": [
+        {
+          "refId": "A",
+          "editorType": "sql",
+          "format": 0,
+          "rawSql": "SELECT $__timeInterval(Timestamp) AS time, ServiceName AS service, count() AS spans\nFROM telemetry.otel_traces\nWHERE $__timeFilter_ms(Timestamp)\nGROUP BY time, service\nORDER BY time, service"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Error spans by service",
+      "description": "OpenTelemetry error status or an HTTP 5xx, as a percentage of recorded spans.",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "telemetry-clickhouse" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "editorType": "sql",
+          "format": 0,
+          "rawSql": "SELECT $__timeInterval(Timestamp) AS time, ServiceName AS service,\n  100.0 * countIf(StatusCode IN ('Error', 'STATUS_CODE_ERROR') OR toUInt16OrZero(SpanAttributes['http.response.status_code']) BETWEEN 500 AND 599 OR toUInt16OrZero(SpanAttributes['http.status']) BETWEEN 500 AND 599) / count() AS error_percent\nFROM telemetry.otel_traces\nWHERE $__timeFilter_ms(Timestamp)\nGROUP BY time, service\nORDER BY time, service"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "p95 span duration by service",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "telemetry-clickhouse" },
+      "fieldConfig": { "defaults": { "unit": "ms", "min": 0 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "editorType": "sql",
+          "format": 0,
+          "rawSql": "SELECT $__timeInterval(Timestamp) AS time, ServiceName AS service, quantileTDigest(0.95)(Duration) / 1000000 AS p95_ms\nFROM telemetry.otel_traces\nWHERE $__timeFilter_ms(Timestamp)\nGROUP BY time, service\nORDER BY time, service"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Recent spans",
+      "description": "Latest 100 spans in the selected time range. Select a Trace ID to open the full trace.",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 8 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "telemetry-clickhouse" },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Trace ID" },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open trace waterfall",
+                    "url": "/d/telemetry-traces?${__url_time_range}&var-traceId=${__value.raw}&viewPanel=5"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorType": "sql",
+          "format": 1,
+          "rawSql": "SELECT Timestamp AS Time, ServiceName AS Service, SpanName AS Operation,\n  round(Duration / 1000000, 2) AS `Duration (ms)`, StatusCode AS Status, TraceId AS `Trace ID`\nFROM telemetry.otel_traces\nWHERE $__timeFilter_ms(Timestamp)\nORDER BY Timestamp DESC\nLIMIT 100"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "traces",
+      "title": "Trace waterfall",
+      "description": "Select a Trace ID in Recent spans or paste it into the Trace ID field. Shows up to 5,000 spans for that trace across the retention window.",
+      "gridPos": { "h": 16, "w": 24, "x": 0, "y": 18 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "telemetry-clickhouse" },
+      "targets": [
+        {
+          "refId": "A",
+          "editorType": "sql",
+          "format": 3,
+          "rawSql": "SELECT TraceId AS traceID, SpanId AS spanID, ParentSpanId AS parentSpanID,\n  ServiceName AS serviceName, SpanName AS operationName, Timestamp AS startTime,\n  Duration / 1000000 AS duration,\n  arrayMap(key -> map('key', key, 'value', SpanAttributes[key]), mapKeys(SpanAttributes)) AS tags,\n  arrayMap(key -> map('key', key, 'value', ResourceAttributes[key]), mapKeys(ResourceAttributes)) AS serviceTags,\n  if(StatusCode IN ('Error', 'STATUS_CODE_ERROR'), 2, 0) AS statusCode\nFROM telemetry.otel_traces\nWHERE TraceId = ${traceId:sqlstring}\nORDER BY startTime\nLIMIT 5000"
+        }
+      ]
+    }
+  ]
+}

@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./clickhouse.ks.yaml
   - ./collector.ks.yaml
+  - ./grafana.ks.yaml
