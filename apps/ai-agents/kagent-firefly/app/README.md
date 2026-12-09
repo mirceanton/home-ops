@@ -32,3 +32,9 @@ Caveats:
   on-prem, but they are additional copies of financial data.
 - The Firefly UI deep links in the prompt assume Firefly III's standard routes
   (`/transactions/show/<group id>`, `/budgets/show/<id>`, ...).
+- First deploy race: the token ExternalSecret can mint a token in the same second the
+  Keycloak role mappings are created, so it carries no roles (every model and tool
+  call is denied). Force a refresh once:
+  `kubectl annotate externalsecret -n ai-agents kagent-firefly-token force-sync=$(date +%s) --overwrite`.
+  The same applies to any new agent identity, and after granting new tool roles
+  (otherwise they apply at the next 12h refresh).
