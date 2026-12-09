@@ -1,0 +1,851 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-infra
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-infra
+  clientSecretRef: { create: false, name: kagent-infra-oidc }
+  definition:
+    name: Kagent Infra
+    description: Infrastructure agent gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+  role: { name: model.deepseek-v4.1-flash, clientId: agentgateway }
+---
+# utils MCP (date/time + exact calculator): role defined in apps/ai/utils-mcp.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mcp-utils }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+  role: { name: mcp.utils }
+---
+# Exa research tools: roles defined in apps/ai-agents/kagent-streamarr (same
+# realm role names; mapped here directly so only one app owns the definitions).
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-exa-search }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+  role: { name: tool.exa.web_search_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-exa-fetch }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+  role: { name: tool.exa.web_fetch_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-apps }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.apps
+  definition: { description: truenas MCP tool apps }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-apps }
+spec:
+  roleRef: { name: kagent-infra-truenas-apps }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-backup }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.backup
+  definition: { description: truenas MCP tool backup }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-backup }
+spec:
+  roleRef: { name: kagent-infra-truenas-backup }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-catalog }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.catalog
+  definition: { description: truenas MCP tool catalog }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-catalog }
+spec:
+  roleRef: { name: kagent-infra-truenas-catalog }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-describe-method }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.describe_method
+  definition: { description: truenas MCP tool describe_method }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-describe-method }
+spec:
+  roleRef: { name: kagent-infra-truenas-describe-method }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-filesystem }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.filesystem
+  definition: { description: truenas MCP tool filesystem }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-filesystem }
+spec:
+  roleRef: { name: kagent-infra-truenas-filesystem }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-inventory }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.inventory
+  definition: { description: truenas MCP tool inventory }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-inventory }
+spec:
+  roleRef: { name: kagent-infra-truenas-inventory }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-jobs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.jobs
+  definition: { description: truenas MCP tool jobs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-jobs }
+spec:
+  roleRef: { name: kagent-infra-truenas-jobs }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-search-methods }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.search_methods
+  definition: { description: truenas MCP tool search_methods }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-search-methods }
+spec:
+  roleRef: { name: kagent-infra-truenas-search-methods }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-server-info }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.server_info
+  definition: { description: truenas MCP tool server_info }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-server-info }
+spec:
+  roleRef: { name: kagent-infra-truenas-server-info }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-sharing }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.sharing
+  definition: { description: truenas MCP tool sharing }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-sharing }
+spec:
+  roleRef: { name: kagent-infra-truenas-sharing }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-storage }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.storage
+  definition: { description: truenas MCP tool storage }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-storage }
+spec:
+  roleRef: { name: kagent-infra-truenas-storage }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-system }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.system
+  definition: { description: truenas MCP tool system }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-system }
+spec:
+  roleRef: { name: kagent-infra-truenas-system }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-system-info }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.system_info
+  definition: { description: truenas MCP tool system_info }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-system-info }
+spec:
+  roleRef: { name: kagent-infra-truenas-system-info }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-virtualization }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.virtualization
+  definition: { description: truenas MCP tool virtualization }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-virtualization }
+spec:
+  roleRef: { name: kagent-infra-truenas-virtualization }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-truenas-call-method }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.call_method
+  definition: { description: truenas MCP tool call_method }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-truenas-call-method }
+spec:
+  roleRef: { name: kagent-infra-truenas-call-method }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-interface }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_interface
+  definition: { description: mikrotik MCP tool get_interface }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-interface }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-interface }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-interfaces }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_interfaces
+  definition: { description: mikrotik MCP tool list_interfaces }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-interfaces }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-interfaces }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-ip-address }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_ip_address
+  definition: { description: mikrotik MCP tool get_ip_address }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-ip-address }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-ip-address }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-ip-addresses }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_ip_addresses
+  definition: { description: mikrotik MCP tool list_ip_addresses }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-ip-addresses }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-ip-addresses }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-route }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_route
+  definition: { description: mikrotik MCP tool get_route }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-route }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-route }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-routes }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_routes
+  definition: { description: mikrotik MCP tool list_routes }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-routes }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-routes }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-routing-table }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_routing_table
+  definition: { description: mikrotik MCP tool get_routing_table }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-routing-table }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-routing-table }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-dns-settings }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_dns_settings
+  definition: { description: mikrotik MCP tool get_dns_settings }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-dns-settings }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-dns-settings }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-dns-static }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_dns_static
+  definition: { description: mikrotik MCP tool get_dns_static }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-dns-static }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-dns-static }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-dns-static }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_dns_static
+  definition: { description: mikrotik MCP tool list_dns_static }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-dns-static }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-dns-static }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-dns-cache }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_dns_cache
+  definition: { description: mikrotik MCP tool get_dns_cache }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-dns-cache }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-dns-cache }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-dhcp-server }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_dhcp_server
+  definition: { description: mikrotik MCP tool get_dhcp_server }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-dhcp-server }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-dhcp-server }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-dhcp-servers }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_dhcp_servers
+  definition: { description: mikrotik MCP tool list_dhcp_servers }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-dhcp-servers }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-dhcp-servers }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-dhcp-leases }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_dhcp_leases
+  definition: { description: mikrotik MCP tool list_dhcp_leases }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-dhcp-leases }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-dhcp-leases }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-vlan-interface }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_vlan_interface
+  definition: { description: mikrotik MCP tool get_vlan_interface }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-vlan-interface }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-vlan-interface }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-vlan-interfaces }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_vlan_interfaces
+  definition: { description: mikrotik MCP tool list_vlan_interfaces }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-vlan-interfaces }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-vlan-interfaces }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-wireguard-interface }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_wireguard_interface
+  definition: { description: mikrotik MCP tool get_wireguard_interface }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-wireguard-interface }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-wireguard-interface }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-wireguard-interfaces }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_wireguard_interfaces
+  definition: { description: mikrotik MCP tool list_wireguard_interfaces }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-wireguard-interfaces }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-wireguard-interfaces }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-wireguard-peers }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_wireguard_peers
+  definition: { description: mikrotik MCP tool list_wireguard_peers }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-wireguard-peers }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-wireguard-peers }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-wireguard-peer }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_wireguard_peer
+  definition: { description: mikrotik MCP tool get_wireguard_peer }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-wireguard-peer }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-wireguard-peer }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-logs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_logs
+  definition: { description: mikrotik MCP tool get_logs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-logs }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-logs }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-search-logs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.search_logs
+  definition: { description: mikrotik MCP tool search_logs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-search-logs }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-search-logs }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-logs-by-severity }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_logs_by_severity
+  definition: { description: mikrotik MCP tool get_logs_by_severity }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-logs-by-severity }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-logs-by-severity }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-logs-by-topic }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_logs_by_topic
+  definition: { description: mikrotik MCP tool get_logs_by_topic }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-logs-by-topic }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-logs-by-topic }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-arp-entries }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_arp_entries
+  definition: { description: mikrotik MCP tool list_arp_entries }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-arp-entries }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-arp-entries }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-test-dns-query }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.test_dns_query
+  definition: { description: mikrotik MCP tool test_dns_query }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-test-dns-query }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-test-dns-query }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-check-route-path }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.check_route_path
+  definition: { description: mikrotik MCP tool check_route_path }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-check-route-path }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-check-route-path }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-get-system-events }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.get_system_events
+  definition: { description: mikrotik MCP tool get_system_events }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-get-system-events }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-get-system-events }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-list-devices }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.list_devices
+  definition: { description: mikrotik MCP tool list_devices }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-list-devices }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-list-devices }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-infra-mikrotik-export-section }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.mikrotik.export_section
+  definition: { description: mikrotik MCP tool export_section }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-infra-mikrotik-export-section }
+spec:
+  roleRef: { name: kagent-infra-mikrotik-export-section }
+  subject:
+    serviceAccountRef: { name: kagent-infra }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-infra-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-infra-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-infra-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-infra
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-infra-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-infra-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-infra-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-infra-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-infra-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-infra-token

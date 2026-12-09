@@ -1,0 +1,739 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-cluster-doctor
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-cluster-doctor
+  clientSecretRef: { create: false, name: kagent-cluster-doctor-oidc }
+  definition:
+    name: Kagent Cluster Doctor
+    description: Cluster doctor agent gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+  role: { name: model.deepseek-v4.1-flash, clientId: agentgateway }
+---
+# utils MCP (date/time + exact calculator): role defined in apps/ai/utils-mcp.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-mcp-utils }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+  role: { name: mcp.utils }
+---
+# Exa research tools: roles defined in apps/ai-agents/kagent-streamarr (same
+# realm role names; mapped here directly so only one app owns the definitions).
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-exa-search }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+  role: { name: tool.exa.web_search_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-exa-fetch }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+  role: { name: tool.exa.web_fetch_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-get-flux-instance }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.get_flux_instance
+  definition: { description: flux MCP tool get_flux_instance }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-get-flux-instance }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-get-flux-instance }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-api-versions }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.get_kubernetes_api_versions
+  definition: { description: flux MCP tool get_kubernetes_api_versions }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-api-versions }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-get-kubernetes-api-versions }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-events }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.get_kubernetes_events
+  definition: { description: flux MCP tool get_kubernetes_events }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-events }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-get-kubernetes-events }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-logs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.get_kubernetes_logs
+  definition: { description: flux MCP tool get_kubernetes_logs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-logs }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-get-kubernetes-logs }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-metrics }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.get_kubernetes_metrics
+  definition: { description: flux MCP tool get_kubernetes_metrics }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-metrics }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-get-kubernetes-metrics }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-resources }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.get_kubernetes_resources
+  definition: { description: flux MCP tool get_kubernetes_resources }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-get-kubernetes-resources }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-get-kubernetes-resources }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-read-flux-doc }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.read_flux_doc
+  definition: { description: flux MCP tool read_flux_doc }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-read-flux-doc }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-read-flux-doc }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-search-flux-docs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.search_flux_docs
+  definition: { description: flux MCP tool search_flux_docs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-search-flux-docs }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-search-flux-docs }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-trace-kubernetes-resource }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.trace_kubernetes_resource
+  definition: { description: flux MCP tool trace_kubernetes_resource }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-trace-kubernetes-resource }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-trace-kubernetes-resource }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-diff-kubernetes-manifest }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.diff_kubernetes_manifest
+  definition: { description: flux MCP tool diff_kubernetes_manifest }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-diff-kubernetes-manifest }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-diff-kubernetes-manifest }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-reconcile-flux-resource }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.reconcile_flux_resource
+  definition: { description: flux MCP tool reconcile_flux_resource }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-reconcile-flux-resource }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-reconcile-flux-resource }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-resume-flux-reconciliation }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.resume_flux_reconciliation
+  definition: { description: flux MCP tool resume_flux_reconciliation }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-resume-flux-reconciliation }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-resume-flux-reconciliation }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-flux-suspend-flux-reconciliation }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.flux.suspend_flux_reconciliation
+  definition: { description: flux MCP tool suspend_flux_reconciliation }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-flux-suspend-flux-reconciliation }
+spec:
+  roleRef: { name: kagent-cluster-doctor-flux-suspend-flux-reconciliation }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-query-prometheus }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.query_prometheus
+  definition: { description: grafana MCP tool query_prometheus }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-query-prometheus }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-query-prometheus }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-query-prometheus-histogram }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.query_prometheus_histogram
+  definition: { description: grafana MCP tool query_prometheus_histogram }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-query-prometheus-histogram }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-query-prometheus-histogram }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-query-loki-logs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.query_loki_logs
+  definition: { description: grafana MCP tool query_loki_logs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-query-loki-logs }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-query-loki-logs }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-query-loki-patterns }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.query_loki_patterns
+  definition: { description: grafana MCP tool query_loki_patterns }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-query-loki-patterns }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-query-loki-patterns }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-query-loki-stats }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.query_loki_stats
+  definition: { description: grafana MCP tool query_loki_stats }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-query-loki-stats }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-query-loki-stats }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-list-prometheus-metric-names }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.list_prometheus_metric_names
+  definition: { description: grafana MCP tool list_prometheus_metric_names }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-list-prometheus-metric-names }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-list-prometheus-metric-names }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-list-prometheus-label-values }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.list_prometheus_label_values
+  definition: { description: grafana MCP tool list_prometheus_label_values }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-list-prometheus-label-values }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-list-prometheus-label-values }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-list-loki-label-names }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.list_loki_label_names
+  definition: { description: grafana MCP tool list_loki_label_names }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-list-loki-label-names }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-list-loki-label-names }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-list-loki-label-values }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.list_loki_label_values
+  definition: { description: grafana MCP tool list_loki_label_values }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-list-loki-label-values }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-list-loki-label-values }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-analyze-loki-labels }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.analyze_loki_labels
+  definition: { description: grafana MCP tool analyze_loki_labels }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-analyze-loki-labels }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-analyze-loki-labels }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-search-dashboards }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.search_dashboards
+  definition: { description: grafana MCP tool search_dashboards }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-search-dashboards }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-search-dashboards }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-get-dashboard-by-uid }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.get_dashboard_by_uid
+  definition: { description: grafana MCP tool get_dashboard_by_uid }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-get-dashboard-by-uid }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-get-dashboard-by-uid }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-get-dashboard-panel-queries }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.get_dashboard_panel_queries
+  definition: { description: grafana MCP tool get_dashboard_panel_queries }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-get-dashboard-panel-queries }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-get-dashboard-panel-queries }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-get-dashboard-summary }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.get_dashboard_summary
+  definition: { description: grafana MCP tool get_dashboard_summary }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-get-dashboard-summary }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-get-dashboard-summary }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-list-datasources }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.list_datasources
+  definition: { description: grafana MCP tool list_datasources }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-list-datasources }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-list-datasources }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-check-datasources-health }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.check_datasources_health
+  definition: { description: grafana MCP tool check_datasources_health }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-check-datasources-health }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-check-datasources-health }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-alerting-rules-read }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.alerting_rules_read
+  definition: { description: grafana MCP tool alerting_rules_read }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-alerting-rules-read }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-alerting-rules-read }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-alerting-silences-read }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.alerting_silences_read
+  definition: { description: grafana MCP tool alerting_silences_read }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-alerting-silences-read }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-alerting-silences-read }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-list-alert-groups }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.list_alert_groups
+  definition: { description: grafana MCP tool list_alert_groups }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-list-alert-groups }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-list-alert-groups }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-get-alert-group }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.get_alert_group
+  definition: { description: grafana MCP tool get_alert_group }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-get-alert-group }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-get-alert-group }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-get-annotations }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.get_annotations
+  definition: { description: grafana MCP tool get_annotations }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-get-annotations }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-get-annotations }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-generate-deeplink }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.generate_deeplink
+  definition: { description: grafana MCP tool generate_deeplink }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-generate-deeplink }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-generate-deeplink }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-get-panel-image }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.get_panel_image
+  definition: { description: grafana MCP tool get_panel_image }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-get-panel-image }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-get-panel-image }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-search-docs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.search_docs
+  definition: { description: grafana MCP tool search_docs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-search-docs }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-search-docs }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-cluster-doctor-grafana-get-doc }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.grafana.get_doc
+  definition: { description: grafana MCP tool get_doc }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-cluster-doctor-grafana-get-doc }
+spec:
+  roleRef: { name: kagent-cluster-doctor-grafana-get-doc }
+  subject:
+    serviceAccountRef: { name: kagent-cluster-doctor }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-cluster-doctor-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-cluster-doctor-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-cluster-doctor-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-cluster-doctor
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-cluster-doctor-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-cluster-doctor-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-cluster-doctor-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-cluster-doctor-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-cluster-doctor-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-cluster-doctor-token

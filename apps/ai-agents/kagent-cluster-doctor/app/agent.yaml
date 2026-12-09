@@ -1,0 +1,135 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: cluster-doctor }
+spec:
+  provider: OpenAI
+  model: deepseek-v4.1-flash
+  apiKeySecret: kagent-cluster-doctor-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: flux }
+spec:
+  description: Flux MCP via AgentGateway (per-tool roles; reconciles gated)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/flux
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-cluster-doctor-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: grafana }
+spec:
+  description: Grafana MCP via AgentGateway (curated read-only subset)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/grafana
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-cluster-doctor-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: cd-utils }
+spec:
+  description: Date/time and exact decimal calculator via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/utils
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-cluster-doctor-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: cd-exa }
+spec:
+  description: Exa web search for error and documentation research via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/exa
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-cluster-doctor-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: cluster-doctor }
+spec:
+  harnessRef: { name: kagent-cluster-doctor }
+  template:
+    inline:
+      description: >-
+        Cluster diagnostician for Flux and Kubernetes: reconciliation state, events, logs, metrics, dashboards and alerts. Reads freely; reconciles and suspend/resume wait for approval. Fixes go through Git, never direct cluster writes.
+      modelConfig: { name: cluster-doctor }
+      systemPromptFrom: { name: kagent-cluster-doctor-prompt, key: prompt.md }
+      tools:
+        # Clock, period resolution and exact arithmetic (pure functions).
+        - mcp:
+            server: { kind: RemoteMCPServer, name: cd-utils }
+            tools:
+              - utils_get_current_datetime
+              - utils_resolve_period
+              - utils_date_add
+              - utils_date_diff
+              - utils_calculate
+        # Web research: error messages, Flux and Kubernetes docs.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: cd-exa }
+            tools:
+              - exa_web_search_exa
+              - exa_web_fetch_exa
+        # Flux and Kubernetes reads run without approval.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: flux }
+            tools:
+              - flux_get_flux_instance
+              - flux_get_kubernetes_api_versions
+              - flux_get_kubernetes_events
+              - flux_get_kubernetes_logs
+              - flux_get_kubernetes_metrics
+              - flux_get_kubernetes_resources
+              - flux_read_flux_doc
+              - flux_search_flux_docs
+              - flux_trace_kubernetes_resource
+              - flux_diff_kubernetes_manifest
+        # Grafana reads: Prometheus/Loki queries, dashboards, alerts, docs.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: grafana }
+            tools:
+              - grafana_query_prometheus
+              - grafana_query_prometheus_histogram
+              - grafana_query_loki_logs
+              - grafana_query_loki_patterns
+              - grafana_query_loki_stats
+              - grafana_list_prometheus_metric_names
+              - grafana_list_prometheus_label_values
+              - grafana_list_loki_label_names
+              - grafana_list_loki_label_values
+              - grafana_analyze_loki_labels
+              - grafana_search_dashboards
+              - grafana_get_dashboard_by_uid
+              - grafana_get_dashboard_panel_queries
+              - grafana_get_dashboard_summary
+              - grafana_list_datasources
+              - grafana_check_datasources_health
+              - grafana_alerting_rules_read
+              - grafana_alerting_silences_read
+              - grafana_list_alert_groups
+              - grafana_get_alert_group
+              - grafana_get_annotations
+              - grafana_generate_deeplink
+              - grafana_get_panel_image
+              - grafana_search_docs
+              - grafana_get_doc
+        # Reconciliation control pauses for explicit approval of the exact call.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: flux }
+            requireApproval: true
+            tools:
+              - flux_reconcile_flux_resource
+              - flux_resume_flux_reconciliation
+              - flux_suspend_flux_reconciliation

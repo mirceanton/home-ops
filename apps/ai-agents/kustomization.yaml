@@ -5,6 +5,10 @@ namespace: ai-agents
 
 resources:
   - ./namespace.yaml
+  - ./kagent-cluster-doctor
   - ./kagent-firefly
   - ./kagent-homeassistant
+  - ./kagent-infra
+  - ./kagent-repo-engineer
   - ./kagent-streamarr
+  - ./kagent-tasks
