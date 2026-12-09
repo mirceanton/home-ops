@@ -6,7 +6,7 @@ metadata:
   name: gte-multilingual-reranker-base
 spec:
   provider: Custom
-  baseURL: http://192.168.42.201:8082
+  baseURL: http://192.168.42.201:8083
   custom:
     providerOverride: tei-reranker
     formats: [{ type: Rerank }]
