@@ -1,0 +1,178 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: qwen-media-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: qwen-media
+        static:
+          host: qwen-media-mcp.ai.svc.cluster.local
+          port: 8080
+          path: /mcp
+          protocol: StreamableHTTP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: qwen-media-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: qwen-media-mcp
+  backend:
+    # Sent as `Authorization: Bearer <key>`; the server forwards it to DashScope.
+    auth:
+      secretRef:
+        name: qwen-media-mcp-dashscope
+        key: DASHSCOPE_API_KEY
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: qwen-media-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai-system
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/qwen-media
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: qwen-media-mcp
+
+---
+# Image generation is synchronous upstream (~30s observed); allow headroom.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: qwen-media-mcp-route
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: qwen-media-mcp
+  traffic:
+    hostRewrite:
+      mode: Auto
+    timeouts:
+      request: 240s
+
+---
+# Image tools: granted to the /ai group.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-tool-qwen-media-list-models
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.qwen-media.list_models
+  definition: { description: List qwen-media models and limits }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-tool-qwen-media-generate-image
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.qwen-media.generate_image
+  definition: { description: Generate images with QwenCloud }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-tool-qwen-media-edit-image
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.qwen-media.edit_image
+  definition: { description: Edit images with QwenCloud }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-tool-qwen-media-list-models-ai
+spec:
+  roleRef: { name: agentgateway-tool-qwen-media-list-models }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-tool-qwen-media-generate-image-ai
+spec:
+  roleRef: { name: agentgateway-tool-qwen-media-generate-image }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-tool-qwen-media-edit-image-ai
+spec:
+  roleRef: { name: agentgateway-tool-qwen-media-edit-image }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai
+
+---
+# Video tools cost far more credits: the roles exist but are not mapped to any
+# group. Grant them per identity (agent service account or user) explicitly.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-tool-qwen-media-submit-video
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.qwen-media.submit_video
+  definition: { description: Submit QwenCloud video generation tasks (expensive) }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-tool-qwen-media-get-video-status
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.qwen-media.get_video_status
+  definition: { description: Poll QwenCloud video generation tasks }
+---
+# Break-glass: every tool of the server. Not mapped to anyone by default.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-qwen-media
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.qwen-media
+  definition: { description: All tools of the qwen-media MCP server }
