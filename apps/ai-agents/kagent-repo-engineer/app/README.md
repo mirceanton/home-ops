@@ -17,11 +17,11 @@ only Secrets here that are explicitly granted per agent. The
 
 ## Tools
 
-49 tools (~27k tokens of schema), curated from GitHub (50 upstream),
+48 tools (~27k tokens of schema), curated from GitHub (50 upstream),
 Kubesearch (11), and Flux (17):
 
-- **GitHub reads (free, 15):** file contents, code search, branches, commits,
-  PR read/list/search, Actions runs/jobs/logs, `get_me`, releases and tags.
+- **GitHub reads (free, 14):** file contents, code search, branches, commits,
+  PR read/list/search, Actions runs/jobs/logs, releases and tags.
 - **GitHub writes (approval-gated, 10):** create branch, push files,
   create/update/delete file, create/update/merge PR, update PR branch, submit
   review, trigger workflow.
@@ -33,7 +33,9 @@ Kubesearch (11), and Flux (17):
 - **Exa (free, 2):** `web_search_exa`, `web_fetch_exa` for chart and docs
   research. Roles defined in `apps/ai-agents/kagent-streamarr`; mapped here.
 
-Deliberately not granted: GitHub repository creation/forking, Copilot
+Deliberately not granted: `github_get_me` (the GitHub MCP authenticates as
+a GitHub App installation; `/user` is user-only and returns 403), repository
+creation/forking, Copilot
 assignment/review, teams/collaborators/users discovery, issue tools (Vikunja
 is the task system; the tasks agent owns it), and the remaining Flux control
 tools (suspend/resume belong to cluster-doctor; apply/patch/delete/install are
