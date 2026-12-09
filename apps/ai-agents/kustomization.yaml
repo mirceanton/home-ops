@@ -8,6 +8,7 @@ resources:
   - ./kagent-cluster-doctor
   - ./kagent-firefly
   - ./kagent-homeassistant
-  - ./kagent-infra
+  - ./kagent-mikrotik
   - ./kagent-repo-engineer
   - ./kagent-streamarr
+  - ./kagent-truenas

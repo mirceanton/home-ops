@@ -1,0 +1,92 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: truenas }
+spec:
+  provider: OpenAI
+  model: deepseek-v4.1-flash
+  apiKeySecret: kagent-truenas-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: truenas }
+spec:
+  description: TrueNAS MCP via AgentGateway (read-only server; all tools free)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/truenas
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-truenas-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: truenas-utils }
+spec:
+  description: Date/time and exact decimal calculator via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/utils
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-truenas-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: truenas-exa }
+spec:
+  description: Exa web search for TrueNAS research via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/exa
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-truenas-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: truenas }
+spec:
+  harnessRef: { name: kagent-truenas }
+  template:
+    inline:
+      description: >-
+        Read-only storage investigator for TrueNAS: pools, datasets, snapshots, apps, shares, filesystem, jobs and alerts. Fully autonomous with no approval gates; the server itself is read-only. Produces change plans, never reconfigures.
+      modelConfig: { name: truenas }
+      systemPromptFrom: { name: kagent-truenas-prompt, key: prompt.md }
+      tools:
+        # Clock, period resolution and exact arithmetic (pure functions).
+        - mcp:
+            server: { kind: RemoteMCPServer, name: truenas-utils }
+            tools:
+              - utils_get_current_datetime
+              - utils_resolve_period
+              - utils_date_add
+              - utils_date_diff
+              - utils_calculate
+        # Web research: TrueNAS docs, error messages.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: truenas-exa }
+            tools:
+              - exa_web_search_exa
+              - exa_web_fetch_exa
+        # All TrueNAS tools are reads; the server runs with writes disabled.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: truenas }
+            tools:
+              - truenas_apps
+              - truenas_backup
+              - truenas_catalog
+              - truenas_describe_method
+              - truenas_filesystem
+              - truenas_inventory
+              - truenas_jobs
+              - truenas_search_methods
+              - truenas_server_info
+              - truenas_sharing
+              - truenas_storage
+              - truenas_system
+              - truenas_system_info
+              - truenas_virtualization
+              - truenas_call_method

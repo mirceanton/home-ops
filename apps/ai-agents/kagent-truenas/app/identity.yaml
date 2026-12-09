@@ -1,0 +1,371 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-truenas
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-truenas
+  clientSecretRef: { create: false, name: kagent-truenas-oidc }
+  definition:
+    name: Kagent TrueNAS
+    description: TrueNAS investigator agent gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+  role: { name: model.deepseek-v4.1-flash, clientId: agentgateway }
+---
+# utils MCP (date/time + exact calculator): role defined in apps/ai/utils-mcp.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-mcp-utils }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+  role: { name: mcp.utils }
+---
+# Exa research tools: roles defined in apps/ai-agents/kagent-streamarr (same
+# realm role names; mapped here directly so only one app owns the definitions).
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-exa-search }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+  role: { name: tool.exa.web_search_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-exa-fetch }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+  role: { name: tool.exa.web_fetch_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-apps }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.apps
+  definition: { description: truenas MCP tool apps }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-apps }
+spec:
+  roleRef: { name: kagent-truenas-truenas-apps }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-backup }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.backup
+  definition: { description: truenas MCP tool backup }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-backup }
+spec:
+  roleRef: { name: kagent-truenas-truenas-backup }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-catalog }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.catalog
+  definition: { description: truenas MCP tool catalog }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-catalog }
+spec:
+  roleRef: { name: kagent-truenas-truenas-catalog }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-describe-method }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.describe_method
+  definition: { description: truenas MCP tool describe_method }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-describe-method }
+spec:
+  roleRef: { name: kagent-truenas-truenas-describe-method }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-filesystem }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.filesystem
+  definition: { description: truenas MCP tool filesystem }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-filesystem }
+spec:
+  roleRef: { name: kagent-truenas-truenas-filesystem }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-inventory }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.inventory
+  definition: { description: truenas MCP tool inventory }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-inventory }
+spec:
+  roleRef: { name: kagent-truenas-truenas-inventory }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-jobs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.jobs
+  definition: { description: truenas MCP tool jobs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-jobs }
+spec:
+  roleRef: { name: kagent-truenas-truenas-jobs }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-search-methods }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.search_methods
+  definition: { description: truenas MCP tool search_methods }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-search-methods }
+spec:
+  roleRef: { name: kagent-truenas-truenas-search-methods }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-server-info }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.server_info
+  definition: { description: truenas MCP tool server_info }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-server-info }
+spec:
+  roleRef: { name: kagent-truenas-truenas-server-info }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-sharing }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.sharing
+  definition: { description: truenas MCP tool sharing }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-sharing }
+spec:
+  roleRef: { name: kagent-truenas-truenas-sharing }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-storage }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.storage
+  definition: { description: truenas MCP tool storage }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-storage }
+spec:
+  roleRef: { name: kagent-truenas-truenas-storage }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-system }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.system
+  definition: { description: truenas MCP tool system }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-system }
+spec:
+  roleRef: { name: kagent-truenas-truenas-system }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-system-info }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.system_info
+  definition: { description: truenas MCP tool system_info }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-system-info }
+spec:
+  roleRef: { name: kagent-truenas-truenas-system-info }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-virtualization }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.virtualization
+  definition: { description: truenas MCP tool virtualization }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-virtualization }
+spec:
+  roleRef: { name: kagent-truenas-truenas-virtualization }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-truenas-truenas-call-method }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.truenas.call_method
+  definition: { description: truenas MCP tool call_method }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-truenas-truenas-call-method }
+spec:
+  roleRef: { name: kagent-truenas-truenas-call-method }
+  subject:
+    serviceAccountRef: { name: kagent-truenas }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-truenas-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-truenas-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-truenas-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-truenas
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-truenas-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-truenas-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-truenas-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-truenas-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-truenas-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-truenas-token

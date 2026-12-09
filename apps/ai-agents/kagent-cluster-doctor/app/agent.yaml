@@ -15,7 +15,7 @@ apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer
 metadata: { name: flux }
 spec:
-  description: Flux MCP via AgentGateway (per-tool roles; reconciles gated)
+  description: Flux MCP via AgentGateway (read-only subset)
   protocol: STREAMABLE_HTTP
   url: https://mcp-gw.home.mirceanton.com/mcp/flux
   headersFrom:
@@ -29,6 +29,17 @@ spec:
   description: Grafana MCP via AgentGateway (curated read-only subset)
   protocol: STREAMABLE_HTTP
   url: https://mcp-gw.home.mirceanton.com/mcp/grafana
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-cluster-doctor-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: cd-github }
+spec:
+  description: GitHub MCP via AgentGateway (read-only subset for code reference)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/github
   headersFrom:
     - name: Authorization
       valueFrom: { type: Secret, name: kagent-cluster-doctor-token, key: authorization }
@@ -63,7 +74,7 @@ spec:
   template:
     inline:
       description: >-
-        Cluster diagnostician for Flux and Kubernetes: reconciliation state, events, logs, metrics, dashboards and alerts. Reads freely; reconciles and suspend/resume wait for approval. Fixes go through Git, never direct cluster writes.
+        Autonomous cluster diagnostician for Flux and Kubernetes: reconciliation state, events, logs, metrics, dashboards, alerts, and the GitOps repo itself. Pure reads with no approval gates and no write tools; fixes leave as written plans for the repo-engineer or Mircea.
       modelConfig: { name: cluster-doctor }
       systemPromptFrom: { name: kagent-cluster-doctor-prompt, key: prompt.md }
       tools:
@@ -82,7 +93,7 @@ spec:
             tools:
               - exa_web_search_exa
               - exa_web_fetch_exa
-        # Flux and Kubernetes reads run without approval.
+        # Flux and Kubernetes reads run freely; this agent has no write tools.
         - mcp:
             server: { kind: RemoteMCPServer, name: flux }
             tools:
@@ -125,11 +136,21 @@ spec:
               - grafana_get_panel_image
               - grafana_search_docs
               - grafana_get_doc
-        # Reconciliation control pauses for explicit approval of the exact call.
+        # GitHub reads to reference the GitOps repo: configs, history, PRs, CI.
         - mcp:
-            server: { kind: RemoteMCPServer, name: flux }
-            requireApproval: true
+            server: { kind: RemoteMCPServer, name: cd-github }
             tools:
-              - flux_reconcile_flux_resource
-              - flux_resume_flux_reconciliation
-              - flux_suspend_flux_reconciliation
+              - github_get_file_contents
+              - github_search_code
+              - github_list_branches
+              - github_list_commits
+              - github_get_commit
+              - github_pull_request_read
+              - github_list_pull_requests
+              - github_search_pull_requests
+              - github_actions_get
+              - github_actions_list
+              - github_get_job_logs
+              - github_get_latest_release
+              - github_get_release_by_tag
+              - github_list_releases
