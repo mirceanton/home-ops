@@ -67,7 +67,7 @@ metadata: { name: kagent-streamarr-trigger-job }
 spec:
   clusterRealmRef: { name: homelab-utils }
   name: tool.streamarr.trigger_track_job
-  definition: { description: Run Streamarr track jobs (remove/extract tracks, delete sidecars) }
+  definition: { description: Run Streamarr track jobs to remove or extract tracks and delete sidecars }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole
