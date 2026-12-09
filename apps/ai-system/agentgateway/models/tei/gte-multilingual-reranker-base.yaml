@@ -20,12 +20,6 @@ spec:
       secretRef:
         name: tei-token
         key: RERANKER_API_KEY
-    authorization:
-      action: Allow
-      policy:
-        matchExpressions:
-          - request.path == "/v1/models"
-          - ("model." + llmRequest.model) in jwt.resource_access["agentgateway"].roles
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
