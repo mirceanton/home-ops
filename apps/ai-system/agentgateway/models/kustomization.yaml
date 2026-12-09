@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - ./qwencloud
   - ./strata
+  - ./tei

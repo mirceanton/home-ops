@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaymodel_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: gte-multilingual-reranker-base
+spec:
+  provider: Custom
+  baseURL: http://192.168.42.201:8082
+  custom:
+    providerOverride: tei-reranker
+    formats: [{ type: Rerank }]
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: llm
+  policies:
+    auth:
+      secretRef:
+        name: tei-token
+        key: RERANKER_API_KEY
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - request.path == "/v1/models"
+          - ("model." + llmRequest.model) in jwt.resource_access["agentgateway"].roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-model-gte-multilingual-reranker-base
+spec:
+  clientRef: { name: agentgateway }
+  name: model.gte-multilingual-reranker-base
+  definition:
+    description: Use the gaming PC GTE multilingual reranker via AgentGateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-model-gte-multilingual-reranker-base-ai
+spec:
+  roleRef: { name: agentgateway-model-gte-multilingual-reranker-base }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai

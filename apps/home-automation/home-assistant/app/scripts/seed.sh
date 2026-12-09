@@ -24,12 +24,28 @@ echo "Seeding git-managed config fragments into ${GITOPS_DIR}"
 mkdir -p "${GITOPS_DIR}"
 
 # 1. Copy the git-managed fragments (kustomize flattens the ConfigMap keys to
-#    gitops.<name>.yaml, dots replacing directories).
-for f in "${SEED_DIR}"/gitops.*.yaml; do
+#    gitops.<name>.yaml, dots replacing directories).  Non-yaml files (e.g.
+#    strata-control.py) are installed to /config/bin/.
+mkdir -p "${CONFIG_DIR}/bin"
+for f in "${SEED_DIR}"/*; do
   [ -e "${f}" ] || continue
-  name=$(basename "${f}" | sed 's/^gitops\.//')
-  echo "  Installing fragment: ${name}"
-  cp "${f}" "${GITOPS_DIR}/${name}"
+  name=$(basename "${f}")
+  case "${name}" in
+    gitops.*.yaml)
+      target=$(echo "${name}" | sed 's/^gitops\.//')
+      echo "  Installing fragment: ${target}"
+      cp "${f}" "${GITOPS_DIR}/${target}"
+      ;;
+    strata-control.py)
+      echo "  Installing strata control script: /config/bin/${name}"
+      cp "${f}" "${CONFIG_DIR}/bin/${name}"
+      chmod 755 "${CONFIG_DIR}/bin/${name}"
+      ;;
+    seed.sh) ;;  # the seed script itself
+    *)
+      echo "  Skipping unknown seed file: ${name}"
+      ;;
+  esac
 done
 
 # 2. Render gitops/secrets.yaml from Kubernetes Secrets mounted as env vars.
@@ -66,5 +82,6 @@ ensure_include() {
 }
 
 ensure_include auth_oidc gitops/auth_oidc.yaml
+ensure_include command_line gitops/strata_command_line.yaml
 
 echo "Seed complete"

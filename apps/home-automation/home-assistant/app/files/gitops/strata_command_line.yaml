@@ -1,0 +1,57 @@
+- switch:
+    name: Strata
+    unique_id: gaming_pc_strata_service
+    command_on: python /config/bin/strata-control.py start
+    command_off: python /config/bin/strata-control.py stop
+    command_state: python /config/bin/strata-control.py state
+    availability: "{{ value in ['on', 'off'] }}"
+    value_template: "{{ value == 'on' }}"
+    scan_interval: 15
+    command_timeout: 15
+- binary_sensor:
+    name: Strata Ready
+    unique_id: gaming_pc_strata_ready
+    command: python /config/bin/strata-control.py ready
+    payload_on: "on"
+    payload_off: "off"
+    availability: "{{ value in ['on', 'off'] }}"
+    scan_interval: 15
+    command_timeout: 15
+- switch:
+    name: Embeddings
+    unique_id: gaming_pc_embeddings_service
+    command_on: python /config/bin/strata-control.py start embeddings
+    command_off: python /config/bin/strata-control.py stop embeddings
+    command_state: python /config/bin/strata-control.py state embeddings
+    availability: "{{ value in ['on', 'off'] }}"
+    value_template: "{{ value == 'on' }}"
+    scan_interval: 15
+    command_timeout: 15
+- binary_sensor:
+    name: Embeddings Ready
+    unique_id: gaming_pc_embeddings_ready
+    command: python /config/bin/strata-control.py ready embeddings
+    payload_on: "on"
+    payload_off: "off"
+    availability: "{{ value in ['on', 'off'] }}"
+    scan_interval: 15
+    command_timeout: 15
+- switch:
+    name: Reranker
+    unique_id: gaming_pc_reranker_service
+    command_on: python /config/bin/strata-control.py start reranker
+    command_off: python /config/bin/strata-control.py stop reranker
+    command_state: python /config/bin/strata-control.py state reranker
+    availability: "{{ value in ['on', 'off'] }}"
+    value_template: "{{ value == 'on' }}"
+    scan_interval: 15
+    command_timeout: 15
+- binary_sensor:
+    name: Reranker Ready
+    unique_id: gaming_pc_reranker_ready
+    command: python /config/bin/strata-control.py ready reranker
+    payload_on: "on"
+    payload_off: "off"
+    availability: "{{ value in ['on', 'off'] }}"
+    scan_interval: 15
+    command_timeout: 15

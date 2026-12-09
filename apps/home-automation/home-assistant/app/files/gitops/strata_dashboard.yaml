@@ -1,0 +1,14 @@
+views:
+  - title: Gaming PC
+    path: gaming-pc
+    cards:
+      - type: entities
+        title: Local AI
+        show_header_toggle: false
+        entities:
+          - entity: switch.strata
+          - entity: binary_sensor.strata_ready
+          - entity: switch.embeddings
+          - entity: binary_sensor.embeddings_ready
+          - entity: switch.reranker
+          - entity: binary_sensor.reranker_ready

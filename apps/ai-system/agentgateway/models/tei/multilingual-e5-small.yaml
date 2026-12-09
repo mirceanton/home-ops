@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaymodel_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: multilingual-e5-small
+spec:
+  provider: Custom
+  baseURL: http://192.168.42.201:8081/v1
+  custom:
+    providerOverride: tei-embeddings
+    formats: [{ type: Embeddings }]
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: llm
+  policies:
+    auth:
+      secretRef:
+        name: tei-token
+        key: EMBEDDINGS_API_KEY
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - request.path == "/v1/models"
+          - ("model." + llmRequest.model) in jwt.resource_access["agentgateway"].roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-model-multilingual-e5-small
+spec:
+  clientRef: { name: agentgateway }
+  name: model.multilingual-e5-small
+  definition:
+    description: Use the gaming PC multilingual-e5-small embeddings via AgentGateway
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-model-multilingual-e5-small-ai
+spec:
+  roleRef: { name: agentgateway-model-multilingual-e5-small }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai
