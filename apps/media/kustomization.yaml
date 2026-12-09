@@ -14,5 +14,4 @@ resources:
   - ./karakeep
   - ./miru
   - ./navidrome
-  - ./paperless
   - ./suchi
