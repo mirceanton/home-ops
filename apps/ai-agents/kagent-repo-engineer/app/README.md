@@ -5,7 +5,7 @@ GitOps repository engineer for `mirceanton/home-ops` and
 approval-gated GitHub tools, and verifies reconciliation with Flux reads.
 Ports the change-making half of the Hermes `gitops-engineer` persona and runs
 on the same model, `deepseek-v4.1-flash`, through the LLM gateway. Part of the
-gitops domain-agent team (cluster-doctor, repo-engineer, infra); a
+gitops domain-agent team (cluster-doctor, repo-engineer, truenas, mikrotik); a
 coordinator may later delegate to it over A2A or the controller's
 `invoke_agent` MCP tool.
 
@@ -35,12 +35,11 @@ Kubesearch (11), and Flux (17):
 
 Deliberately not granted: `github_get_me` (the GitHub MCP authenticates as
 a GitHub App installation; `/user` is user-only and returns 403), repository
-creation/forking, Copilot
-assignment/review, teams/collaborators/users discovery, issue tools (Vikunja
-is the task system), and the remaining Flux control
-tools (suspend/resume belong to cluster-doctor; apply/patch/delete/install are
-excluded by doctrine everywhere). The broad `mcp.github`/`mcp.kubesearch`/
-`mcp.flux` roles are intentionally absent.
+creation/forking, Copilot assignment/review, teams/collaborators/users
+discovery, issue tools (Vikunja is the task system), and the remaining Flux
+control tools (cluster-doctor is a pure investigator with no control tools at
+all; apply/patch/delete/install are excluded by doctrine everywhere). The
+broad `mcp.github`/`mcp.kubesearch`/`mcp.flux` roles are intentionally absent.
 
 Workflow constraint: the sandbox has **no Git credentials** (Alpine runtime
 with git but no PAT). All repo access goes through the GitHub MCP; bash and
@@ -50,15 +49,17 @@ reference values for Helm, with post-merge Flux verification. The prompt
 forbids `git push` from bash and pushes to main.
 
 The `repo-flux`/`re-exa` RemoteMCPServers are per-agent copies because the
-shared servers in this namespace carry other agents' tokens. The Flux tool
-roles are defined in `apps/ai-agents/kagent-cluster-doctor`; this app maps the
-same realm roles by name, and its Flux Kustomization `dependsOn`
-`kagent-cluster-doctor` so the definitions exist first.
+shared servers in this namespace carry other agents' tokens. The Flux and
+GitHub tool role definitions live in `apps/ai-agents/kagent-cluster-doctor`
+(which grants itself only the read subsets); this app maps the same realm
+roles by name, and its Flux Kustomization `dependsOn` `kagent-cluster-doctor`
+so the definitions exist first.
 
 ## Identity and tokens
 
-Per-tool `tool.github.*` and `tool.kubesearch.*` KeycloakRoles plus mappings,
-the `model.deepseek-v4.1-flash` client role, and the shared Flux/Exa mappings.
+Per-tool `tool.kubesearch.*` KeycloakRoles plus mappings (owned here), the
+`model.deepseek-v4.1-flash` client role, and the shared Flux/GitHub/Exa
+mappings.
 The token generator follows the existing pattern: a 24-hour Keycloak access
 token refreshed every 12 hours. The model receives the raw token; MCP receives
 a Bearer header. The Keycloak client, password generator and token Secrets are

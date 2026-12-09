@@ -136,390 +136,200 @@ spec:
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
   role: { name: tool.flux.reconcile_flux_resource }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-get-file-contents }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.get_file_contents
-  definition: { description: github MCP tool get_file_contents }
+# GitHub tool roles: defined in apps/ai-agents/kagent-cluster-doctor (same realm
+# role names; mapped here directly so only one app owns the definitions).
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-get-file-contents }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-get-file-contents }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-search-code }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.search_code
-  definition: { description: github MCP tool search_code }
+  role: { name: tool.github.get_file_contents }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-search-code }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-search-code }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-list-branches }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.list_branches
-  definition: { description: github MCP tool list_branches }
+  role: { name: tool.github.search_code }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-list-branches }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-list-branches }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-list-commits }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.list_commits
-  definition: { description: github MCP tool list_commits }
+  role: { name: tool.github.list_branches }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-list-commits }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-list-commits }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-get-commit }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.get_commit
-  definition: { description: github MCP tool get_commit }
+  role: { name: tool.github.list_commits }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-get-commit }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-get-commit }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-pull-request-read }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.pull_request_read
-  definition: { description: github MCP tool pull_request_read }
+  role: { name: tool.github.get_commit }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-pull-request-read }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-pull-request-read }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-list-pull-requests }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.list_pull_requests
-  definition: { description: github MCP tool list_pull_requests }
+  role: { name: tool.github.pull_request_read }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-list-pull-requests }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-list-pull-requests }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-search-pull-requests }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.search_pull_requests
-  definition: { description: github MCP tool search_pull_requests }
+  role: { name: tool.github.list_pull_requests }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-search-pull-requests }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-search-pull-requests }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-actions-get }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.actions_get
-  definition: { description: github MCP tool actions_get }
+  role: { name: tool.github.search_pull_requests }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-actions-get }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-actions-get }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-actions-list }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.actions_list
-  definition: { description: github MCP tool actions_list }
+  role: { name: tool.github.actions_get }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-actions-list }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-actions-list }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-get-job-logs }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.get_job_logs
-  definition: { description: github MCP tool get_job_logs }
+  role: { name: tool.github.actions_list }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-get-job-logs }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-get-job-logs }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-get-latest-release }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.get_latest_release
-  definition: { description: github MCP tool get_latest_release }
+  role: { name: tool.github.get_job_logs }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-get-latest-release }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-get-latest-release }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-get-release-by-tag }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.get_release_by_tag
-  definition: { description: github MCP tool get_release_by_tag }
+  role: { name: tool.github.get_latest_release }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-get-release-by-tag }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-get-release-by-tag }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-list-releases }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.list_releases
-  definition: { description: github MCP tool list_releases }
+  role: { name: tool.github.get_release_by_tag }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-list-releases }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-list-releases }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-create-branch }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.create_branch
-  definition: { description: github MCP tool create_branch }
+  role: { name: tool.github.list_releases }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-create-branch }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-create-branch }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-push-files }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.push_files
-  definition: { description: github MCP tool push_files }
+  role: { name: tool.github.create_branch }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-push-files }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-push-files }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-create-or-update-file }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.create_or_update_file
-  definition: { description: github MCP tool create_or_update_file }
+  role: { name: tool.github.push_files }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-create-or-update-file }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-create-or-update-file }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-delete-file }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.delete_file
-  definition: { description: github MCP tool delete_file }
+  role: { name: tool.github.create_or_update_file }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-delete-file }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-delete-file }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-create-pull-request }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.create_pull_request
-  definition: { description: github MCP tool create_pull_request }
+  role: { name: tool.github.delete_file }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-create-pull-request }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-create-pull-request }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-update-pull-request }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.update_pull_request
-  definition: { description: github MCP tool update_pull_request }
+  role: { name: tool.github.create_pull_request }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-update-pull-request }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-update-pull-request }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-merge-pull-request }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.merge_pull_request
-  definition: { description: github MCP tool merge_pull_request }
+  role: { name: tool.github.update_pull_request }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-merge-pull-request }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-merge-pull-request }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-update-pull-request-branch }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.update_pull_request_branch
-  definition: { description: github MCP tool update_pull_request_branch }
+  role: { name: tool.github.merge_pull_request }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-update-pull-request-branch }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-update-pull-request-branch }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-pull-request-review-write }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.pull_request_review_write
-  definition: { description: github MCP tool pull_request_review_write }
+  role: { name: tool.github.update_pull_request_branch }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-pull-request-review-write }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-pull-request-review-write }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-actions-run-trigger }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.actions_run_trigger
-  definition: { description: github MCP tool actions_run_trigger }
+  role: { name: tool.github.pull_request_review_write }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-repo-engineer-github-actions-run-trigger }
 spec:
-  roleRef: { name: kagent-repo-engineer-github-actions-run-trigger }
   subject:
     serviceAccountRef: { name: kagent-repo-engineer }
+  role: { name: tool.github.actions_run_trigger }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole
