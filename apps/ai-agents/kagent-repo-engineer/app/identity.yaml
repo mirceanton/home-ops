@@ -315,22 +315,6 @@ spec:
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole
-metadata: { name: kagent-repo-engineer-github-get-me }
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: tool.github.get_me
-  definition: { description: github MCP tool get_me }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata: { name: kagent-repo-engineer-github-get-me }
-spec:
-  roleRef: { name: kagent-repo-engineer-github-get-me }
-  subject:
-    serviceAccountRef: { name: kagent-repo-engineer }
----
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
 metadata: { name: kagent-repo-engineer-github-get-latest-release }
 spec:
   clusterRealmRef: { name: homelab-utils }

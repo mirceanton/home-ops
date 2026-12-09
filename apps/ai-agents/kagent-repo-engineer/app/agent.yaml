@@ -88,7 +88,6 @@ spec:
               - github_actions_get
               - github_actions_list
               - github_get_job_logs
-              - github_get_me
               - github_get_latest_release
               - github_get_release_by_tag
               - github_list_releases
