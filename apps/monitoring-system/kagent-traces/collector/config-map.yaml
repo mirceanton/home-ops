@@ -1,0 +1,59 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kagent-traces-collector
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+data:
+  config.yaml: |
+    receivers:
+      otlp:
+        protocols:
+          http:
+            endpoint: 0.0.0.0:4318
+
+    processors:
+      memory_limiter:
+        check_interval: 1s
+        limit_mib: 192
+        spike_limit_mib: 32
+      # Some Go ADK spans include legacy tool payloads even with capture off.
+      transform/genai_content:
+        error_mode: propagate
+        trace_statements:
+          - context: span
+            statements:
+              - delete_matching_keys(span.attributes, "^gen_ai\\.(input\\.messages|output\\.messages|system_instructions|tool\\.call\\.arguments|tool\\.call\\.result)$")
+              - delete_matching_keys(span.attributes, "^gcp\\.vertex\\.agent\\.(llm_request|llm_response|tool_call_args|tool_response|data)$")
+          - context: spanevent
+            statements:
+              - delete_matching_keys(spanevent.attributes, "^gen_ai\\.(input\\.messages|output\\.messages|system_instructions|tool\\.call\\.arguments|tool\\.call\\.result)$")
+              - delete_matching_keys(spanevent.attributes, "^gcp\\.vertex\\.agent\\.(llm_request|llm_response|tool_call_args|tool_response|data)$")
+
+    exporters:
+      clickhouse:
+        endpoint: tcp://clickhouse-kagent-traces.monitoring-system.svc:9000
+        database: kagent_traces
+        username: otel
+        password: ${env:CLICKHOUSE_PASSWORD}
+        create_schema: true
+        ttl: 168h
+        sending_queue:
+          batch:
+            flush_timeout: 5s
+
+    extensions:
+      health_check:
+        endpoint: 0.0.0.0:13133
+
+    service:
+      extensions: [health_check]
+      telemetry:
+        metrics:
+          level: none
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [memory_limiter, transform/genai_content]
+          exporters: [clickhouse]

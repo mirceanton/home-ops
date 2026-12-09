@@ -1,0 +1,27 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kagent-traces-clickhouse
+spec:
+  podSelector:
+    matchLabels:
+      clickhouse.altinity.com/chi: kagent-traces
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: kagent-traces-collector
+              app.kubernetes.io/controller: collector
+      ports:
+        - { protocol: TCP, port: 9000 }
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: database-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: clickhouse-operator
+      ports:
+        - { protocol: TCP, port: 8123 }

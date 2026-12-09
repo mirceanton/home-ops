@@ -33,3 +33,5 @@ spec:
       namespace: database-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
+    - name: kagent-traces-collector
+      namespace: monitoring-system
