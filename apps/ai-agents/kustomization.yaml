@@ -11,4 +11,3 @@ resources:
   - ./kagent-infra
   - ./kagent-repo-engineer
   - ./kagent-streamarr
-  - ./kagent-tasks

@@ -4,7 +4,7 @@ Cluster diagnostician for the Flux-managed homelab: reconciliation state,
 Kubernetes events and logs, Grafana metrics/dashboards/alerts. Ports the
 diagnostic half of the Hermes `gitops-engineer` persona and runs on the same
 model, `deepseek-v4.1-flash`, through the LLM gateway. Part of the gitops
-domain-agent team (cluster-doctor, repo-engineer, infra, tasks); a coordinator
+domain-agent team (cluster-doctor, repo-engineer, infra); a coordinator
 may later delegate to it over A2A or the controller's `invoke_agent` MCP tool.
 
 It runs on the Substrate platform (`apps/substrate-system/substrate`) and lives
