@@ -1,0 +1,867 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-homeassistant
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-homeassistant
+  clientSecretRef: { create: false, name: kagent-homeassistant-oidc }
+  definition:
+    name: Kagent Home Assistant
+    description: Home Assistant smart home agent gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+  role: { name: model.deepseek-v4.1-flash, clientId: agentgateway }
+---
+# utils MCP (date/time + exact calculator): role defined in apps/ai/utils-mcp.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-mcp-utils }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+  role: { name: mcp.utils }
+---
+# Exa research tools: roles defined in apps/ai-agents/kagent-streamarr (same
+# realm role names; mapped here directly so only one app owns the definitions).
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-exa-search }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+  role: { name: tool.exa.web_search_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-exa-fetch }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+  role: { name: tool.exa.web_fetch_exa }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-get-overview }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_get_overview
+  definition: { description: Home Assistant MCP tool ha_get_overview }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-get-overview }
+spec:
+  roleRef: { name: kagent-homeassistant-get-overview }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-get-state }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_get_state
+  definition: { description: Home Assistant MCP tool ha_get_state }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-get-state }
+spec:
+  roleRef: { name: kagent-homeassistant-get-state }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-get-entity }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_get_entity
+  definition: { description: Home Assistant MCP tool ha_get_entity }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-get-entity }
+spec:
+  roleRef: { name: kagent-homeassistant-get-entity }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-get-device }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_get_device
+  definition: { description: Home Assistant MCP tool ha_get_device }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-get-device }
+spec:
+  roleRef: { name: kagent-homeassistant-get-device }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-search }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_search
+  definition: { description: Home Assistant MCP tool ha_search }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-search }
+spec:
+  roleRef: { name: kagent-homeassistant-search }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-list-floors-areas }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_list_floors_areas
+  definition: { description: Home Assistant MCP tool ha_list_floors_areas }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-list-floors-areas }
+spec:
+  roleRef: { name: kagent-homeassistant-list-floors-areas }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-list-services }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_list_services
+  definition: { description: Home Assistant MCP tool ha_list_services }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-list-services }
+spec:
+  roleRef: { name: kagent-homeassistant-list-services }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-get-automation }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_get_automation
+  definition: { description: Home Assistant MCP tool ha_config_get_automation }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-get-automation }
+spec:
+  roleRef: { name: kagent-homeassistant-config-get-automation }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-get-script }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_get_script
+  definition: { description: Home Assistant MCP tool ha_config_get_script }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-get-script }
+spec:
+  roleRef: { name: kagent-homeassistant-config-get-script }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-get-scene }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_get_scene
+  definition: { description: Home Assistant MCP tool ha_config_get_scene }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-get-scene }
+spec:
+  roleRef: { name: kagent-homeassistant-config-get-scene }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-get-dashboard }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_get_dashboard
+  definition: { description: Home Assistant MCP tool ha_config_get_dashboard }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-get-dashboard }
+spec:
+  roleRef: { name: kagent-homeassistant-config-get-dashboard }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-list-dashboard-resources }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_list_dashboard_resources
+  definition: { description: Home Assistant MCP tool ha_config_list_dashboard_resources }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-list-dashboard-resources }
+spec:
+  roleRef: { name: kagent-homeassistant-config-list-dashboard-resources }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-list-helpers }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_list_helpers
+  definition: { description: Home Assistant MCP tool ha_config_list_helpers }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-list-helpers }
+spec:
+  roleRef: { name: kagent-homeassistant-config-list-helpers }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-list-groups }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_list_groups
+  definition: { description: Home Assistant MCP tool ha_config_list_groups }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-list-groups }
+spec:
+  roleRef: { name: kagent-homeassistant-config-list-groups }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-get-category }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_get_category
+  definition: { description: Home Assistant MCP tool ha_config_get_category }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-get-category }
+spec:
+  roleRef: { name: kagent-homeassistant-config-get-category }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-get-label }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_get_label
+  definition: { description: Home Assistant MCP tool ha_config_get_label }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-get-label }
+spec:
+  roleRef: { name: kagent-homeassistant-config-get-label }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-get-zone }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_get_zone
+  definition: { description: Home Assistant MCP tool ha_get_zone }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-get-zone }
+spec:
+  roleRef: { name: kagent-homeassistant-get-zone }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-get-automation-traces }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_get_automation_traces
+  definition: { description: Home Assistant MCP tool ha_get_automation_traces }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-get-automation-traces }
+spec:
+  roleRef: { name: kagent-homeassistant-get-automation-traces }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-eval-template }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_eval_template
+  definition: { description: Home Assistant MCP tool ha_eval_template }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-eval-template }
+spec:
+  roleRef: { name: kagent-homeassistant-eval-template }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-get-operation-status }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_get_operation_status
+  definition: { description: Home Assistant MCP tool ha_get_operation_status }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-get-operation-status }
+spec:
+  roleRef: { name: kagent-homeassistant-get-operation-status }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-automation }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_automation
+  definition: { description: Home Assistant MCP tool ha_config_set_automation }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-automation }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-automation }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-script }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_script
+  definition: { description: Home Assistant MCP tool ha_config_set_script }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-script }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-script }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-scene }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_scene
+  definition: { description: Home Assistant MCP tool ha_config_set_scene }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-scene }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-scene }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-dashboard }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_dashboard
+  definition: { description: Home Assistant MCP tool ha_config_set_dashboard }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-dashboard }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-dashboard }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-dashboard-resource }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_dashboard_resource
+  definition: { description: Home Assistant MCP tool ha_config_set_dashboard_resource }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-dashboard-resource }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-dashboard-resource }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-helper }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_helper
+  definition: { description: Home Assistant MCP tool ha_config_set_helper }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-helper }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-helper }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-group }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_group
+  definition: { description: Home Assistant MCP tool ha_config_set_group }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-group }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-group }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-category }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_category
+  definition: { description: Home Assistant MCP tool ha_config_set_category }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-category }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-category }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-set-label }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_set_label
+  definition: { description: Home Assistant MCP tool ha_config_set_label }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-set-label }
+spec:
+  roleRef: { name: kagent-homeassistant-config-set-label }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-set-device }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_set_device
+  definition: { description: Home Assistant MCP tool ha_set_device }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-set-device }
+spec:
+  roleRef: { name: kagent-homeassistant-set-device }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-set-area-or-floor }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_set_area_or_floor
+  definition: { description: Home Assistant MCP tool ha_set_area_or_floor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-set-area-or-floor }
+spec:
+  roleRef: { name: kagent-homeassistant-set-area-or-floor }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-set-zone }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_set_zone
+  definition: { description: Home Assistant MCP tool ha_set_zone }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-set-zone }
+spec:
+  roleRef: { name: kagent-homeassistant-set-zone }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-call-service }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_call_service
+  definition: { description: Home Assistant MCP tool ha_call_service }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-call-service }
+spec:
+  roleRef: { name: kagent-homeassistant-call-service }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-remove-automation }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_remove_automation
+  definition: { description: Home Assistant MCP tool ha_config_remove_automation }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-remove-automation }
+spec:
+  roleRef: { name: kagent-homeassistant-config-remove-automation }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-remove-script }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_remove_script
+  definition: { description: Home Assistant MCP tool ha_config_remove_script }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-remove-script }
+spec:
+  roleRef: { name: kagent-homeassistant-config-remove-script }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-remove-scene }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_remove_scene
+  definition: { description: Home Assistant MCP tool ha_config_remove_scene }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-remove-scene }
+spec:
+  roleRef: { name: kagent-homeassistant-config-remove-scene }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-delete-dashboard }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_delete_dashboard
+  definition: { description: Home Assistant MCP tool ha_config_delete_dashboard }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-delete-dashboard }
+spec:
+  roleRef: { name: kagent-homeassistant-config-delete-dashboard }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-delete-dashboard-resource }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_delete_dashboard_resource
+  definition: { description: Home Assistant MCP tool ha_config_delete_dashboard_resource }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-delete-dashboard-resource }
+spec:
+  roleRef: { name: kagent-homeassistant-config-delete-dashboard-resource }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-remove-group }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_remove_group
+  definition: { description: Home Assistant MCP tool ha_config_remove_group }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-remove-group }
+spec:
+  roleRef: { name: kagent-homeassistant-config-remove-group }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-remove-category }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_remove_category
+  definition: { description: Home Assistant MCP tool ha_config_remove_category }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-remove-category }
+spec:
+  roleRef: { name: kagent-homeassistant-config-remove-category }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-config-remove-label }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_config_remove_label
+  definition: { description: Home Assistant MCP tool ha_config_remove_label }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-config-remove-label }
+spec:
+  roleRef: { name: kagent-homeassistant-config-remove-label }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-remove-entity }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_remove_entity
+  definition: { description: Home Assistant MCP tool ha_remove_entity }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-remove-entity }
+spec:
+  roleRef: { name: kagent-homeassistant-remove-entity }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-remove-device }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_remove_device
+  definition: { description: Home Assistant MCP tool ha_remove_device }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-remove-device }
+spec:
+  roleRef: { name: kagent-homeassistant-remove-device }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-remove-area-or-floor }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_remove_area_or_floor
+  definition: { description: Home Assistant MCP tool ha_remove_area_or_floor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-remove-area-or-floor }
+spec:
+  roleRef: { name: kagent-homeassistant-remove-area-or-floor }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-remove-zone }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_remove_zone
+  definition: { description: Home Assistant MCP tool ha_remove_zone }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-remove-zone }
+spec:
+  roleRef: { name: kagent-homeassistant-remove-zone }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-homeassistant-remove-helpers-integrations }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.home-assistant.ha_remove_helpers_integrations
+  definition: { description: Home Assistant MCP tool ha_remove_helpers_integrations }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-homeassistant-remove-helpers-integrations }
+spec:
+  roleRef: { name: kagent-homeassistant-remove-helpers-integrations }
+  subject:
+    serviceAccountRef: { name: kagent-homeassistant }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-homeassistant-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-homeassistant-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-homeassistant-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-homeassistant
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-homeassistant-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-homeassistant-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-homeassistant-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-homeassistant-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-homeassistant-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-homeassistant-token

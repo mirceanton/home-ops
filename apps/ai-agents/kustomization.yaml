@@ -6,4 +6,5 @@ namespace: ai-agents
 resources:
   - ./namespace.yaml
   - ./kagent-firefly
+  - ./kagent-homeassistant
   - ./kagent-streamarr
