@@ -6,3 +6,4 @@ resources:
   - ./external-secret.yaml
   - ./clickhouse.yaml
   - ./network-policy.yaml
+  - ./grafana
