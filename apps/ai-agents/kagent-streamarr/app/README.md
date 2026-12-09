@@ -1,16 +1,25 @@
-# Streamarr inspection agent
+# Streamarr remediation agent
 
-This agent is interactive and read-only. No alert automation or write tools are
-configured. It runs on the Substrate platform (`apps/substrate-system/substrate`) and
+This agent inspects and fixes flagged media files (audio/subtitle track jobs and
+preference overrides), porting the Hermes `media-managearr` persona. Writes are
+deliberately **not** approval-gated: media files are re-downloadable at worst, and
+Streamarr's own guards refuse to remove all audio tracks or run concurrent jobs on
+one file. The prompt keeps the stop-and-ask rules (unclear original language,
+zero-audio risk, work beyond flagged files, twice-failed jobs). It will eventually
+replace the hermano → Hermes alert webhook; that wiring is not configured yet. It runs on the Substrate platform (`apps/substrate-system/substrate`) and
 lives in `ai-agents`, the namespace for kagent agents: the WorkerPool's worker
 pods run here, the kagent controller in `ai-system` watches this namespace, and
 Substrate's credential provider may read only Secrets here that are explicitly
 granted per agent. The `kagent.dev/worker-pool-namespace` label must match this
 namespace.
 
-The four granted realm roles correspond to the upstream Streamarr v0.40.16
-tool names `list_attention_media`, `get_media_attention_reasons`, `run_ffprobe`,
-and `get_job_status`. AgentGateway authorizes `mcp.tool.target` and the
+The eleven granted realm roles correspond to the upstream Streamarr v0.40.16
+tool names: reads `list_attention_media`, `get_media_attention_reasons`,
+`run_ffprobe`, `get_job_status`; writes `trigger_track_job`,
+`set_language_preference`, `clear_language_preference`,
+`set_subtitle_format_preference`, `clear_subtitle_format_preference`,
+`set_audio_preference`, `clear_audio_preference` (music tools are granted but the
+prompt keeps music out of scope unless explicitly asked). AgentGateway authorizes `mcp.tool.target` and the
 unprefixed upstream `mcp.tool.name` before prefixing tool names for clients;
 the Agent allowlist uses the exposed `streamarr_` names. The broad
 `mcp.streamarr` role is intentionally absent.
