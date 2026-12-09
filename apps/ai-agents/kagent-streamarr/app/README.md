@@ -40,3 +40,7 @@ The WorkerPool and Harness follow the kagent 1.0.1 chart's default kagent
 runtime shape; the worker image matches substrate 1.0.1. Sandbox network
 isolation must prevent bypassing the gateway to reach Streamarr directly;
 prompt and tool allowlists alone are not a network security boundary.
+
+Keycloak operator gotcha: role `definition.description` values must not contain
+commas (the operator builds invalid JSON and the role fails with 400). Keep
+descriptions comma-free, like every other role in this file.
