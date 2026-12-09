@@ -7,7 +7,6 @@ metadata:
 spec:
   interval: 10m
   prune: true
-  wait: true
   timeout: 15m
   targetNamespace: monitoring-system
 
@@ -27,6 +26,17 @@ spec:
       namespace: security-system
     - name: openebs
       namespace: storage-system
+
+  # Grafana provisions its resources independently of the trace pipeline.
+  healthChecks:
+    - apiVersion: clickhouse.altinity.com/v1
+      kind: ClickHouseInstallation
+      name: telemetry
+      namespace: monitoring-system
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: telemetry-clickhouse
+      namespace: monitoring-system
 
   healthCheckExprs:
     - apiVersion: clickhouse.altinity.com/v1

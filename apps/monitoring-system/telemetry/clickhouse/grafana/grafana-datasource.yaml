@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/grafana.integreatly.org/grafanadatasource_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: telemetry-clickhouse
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  uid: telemetry-clickhouse
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  plugins:
+    - name: grafana-clickhouse-datasource
+      version: 4.25.0
+  valuesFrom:
+    - targetPath: secureJsonData.password
+      valueFrom:
+        secretKeyRef:
+          name: telemetry-clickhouse-grafana
+          key: password
+  datasource:
+    name: Telemetry ClickHouse
+    type: grafana-clickhouse-datasource
+    access: proxy
+    jsonData:
+      host: clickhouse-telemetry.monitoring-system.svc
+      port: 9000
+      protocol: native
+      username: grafana_reader
+      defaultDatabase: telemetry
+      queryTimeout: 15
+      maxOpenConns: 5
+      maxIdleConns: 2
+      traces:
+        defaultDatabase: telemetry
+        defaultTable: otel_traces
+        otelEnabled: true
+    secureJsonData:
+      password: ${password}

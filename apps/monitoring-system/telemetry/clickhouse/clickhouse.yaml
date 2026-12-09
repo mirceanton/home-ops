@@ -30,6 +30,16 @@ spec:
         - GRANT CREATE DATABASE, CREATE TABLE, CREATE VIEW, INSERT, SHOW COLUMNS ON telemetry.*
         - GRANT SELECT ON telemetry.otel_traces
         - GRANT SELECT ON telemetry.otel_traces_trace_id_ts
+      grafana_reader/password:
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-clickhouse-grafana
+            key: password
+          hotReload: true
+      grafana_reader/networks/ip: [10.244.0.0/16]
+      grafana_reader/grants/query:
+        - GRANT SELECT ON telemetry.otel_traces
+        - GRANT SELECT ON telemetry.otel_traces_trace_id_ts
   templates:
     podTemplates:
       - name: clickhouse
