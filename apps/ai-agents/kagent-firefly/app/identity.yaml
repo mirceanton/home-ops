@@ -1,0 +1,671 @@
+---
+# Identity for the Firefly agent: a Keycloak service-account client whose access
+# token authenticates both the model call (llm-gw) and the Firefly MCP (mcp-gw).
+# Grants are per tool (no broad mcp.firefly): AgentGateway hides and refuses every
+# Firefly tool not listed here, including all delete_* tools.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-firefly
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-firefly
+  clientSecretRef: { create: false, name: kagent-firefly-oidc }
+  definition:
+    name: Kagent Firefly
+    description: Firefly III finance agent (local model) gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+# Local model only: no cloud model role, so the gateway refuses any other model.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+  role: { name: model.qwen4-35b-a3b-compact, clientId: agentgateway }
+# --- Firefly tools: read
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-summary }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_summary
+  definition: { description: "Firefly MCP tool get_summary" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-summary }
+spec:
+  roleRef: { name: kagent-firefly-get-summary }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-net-worth-summary }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_net_worth_summary
+  definition: { description: "Firefly MCP tool get_net_worth_summary" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-net-worth-summary }
+spec:
+  roleRef: { name: kagent-firefly-get-net-worth-summary }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-accounts }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_accounts
+  definition: { description: "Firefly MCP tool get_accounts" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-accounts }
+spec:
+  roleRef: { name: kagent-firefly-get-accounts }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-search-accounts }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.search_accounts
+  definition: { description: "Firefly MCP tool search_accounts" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-search-accounts }
+spec:
+  roleRef: { name: kagent-firefly-search-accounts }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-account-transactions }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_account_transactions
+  definition: { description: "Firefly MCP tool get_account_transactions" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-account-transactions }
+spec:
+  roleRef: { name: kagent-firefly-get-account-transactions }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-transactions }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_transactions
+  definition: { description: "Firefly MCP tool get_transactions" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-transactions }
+spec:
+  roleRef: { name: kagent-firefly-get-transactions }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-transaction }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_transaction
+  definition: { description: "Firefly MCP tool get_transaction" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-transaction }
+spec:
+  roleRef: { name: kagent-firefly-get-transaction }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-search-transactions }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.search_transactions
+  definition: { description: "Firefly MCP tool search_transactions" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-search-transactions }
+spec:
+  roleRef: { name: kagent-firefly-search-transactions }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-budgets }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_budgets
+  definition: { description: "Firefly MCP tool get_budgets" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-budgets }
+spec:
+  roleRef: { name: kagent-firefly-get-budgets }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-budget-limits }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_budget_limits
+  definition: { description: "Firefly MCP tool get_budget_limits" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-budget-limits }
+spec:
+  roleRef: { name: kagent-firefly-get-budget-limits }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-categories }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_categories
+  definition: { description: "Firefly MCP tool get_categories" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-categories }
+spec:
+  roleRef: { name: kagent-firefly-get-categories }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-tags }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_tags
+  definition: { description: "Firefly MCP tool get_tags" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-tags }
+spec:
+  roleRef: { name: kagent-firefly-get-tags }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-bills }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_bills
+  definition: { description: "Firefly MCP tool get_bills" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-bills }
+spec:
+  roleRef: { name: kagent-firefly-get-bills }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-recurring }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_recurring
+  definition: { description: "Firefly MCP tool get_recurring" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-recurring }
+spec:
+  roleRef: { name: kagent-firefly-get-recurring }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-piggy-banks }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_piggy_banks
+  definition: { description: "Firefly MCP tool get_piggy_banks" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-piggy-banks }
+spec:
+  roleRef: { name: kagent-firefly-get-piggy-banks }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-insight-expenses }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_insight_expenses
+  definition: { description: "Firefly MCP tool get_insight_expenses" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-insight-expenses }
+spec:
+  roleRef: { name: kagent-firefly-get-insight-expenses }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-insight-expenses-by-budget }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_insight_expenses_by_budget
+  definition: { description: "Firefly MCP tool get_insight_expenses_by_budget" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-insight-expenses-by-budget }
+spec:
+  roleRef: { name: kagent-firefly-get-insight-expenses-by-budget }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-insight-expenses-no-category }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_insight_expenses_no_category
+  definition: { description: "Firefly MCP tool get_insight_expenses_no_category" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-insight-expenses-no-category }
+spec:
+  roleRef: { name: kagent-firefly-get-insight-expenses-no-category }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-insight-expenses-total }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_insight_expenses_total
+  definition: { description: "Firefly MCP tool get_insight_expenses_total" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-insight-expenses-total }
+spec:
+  roleRef: { name: kagent-firefly-get-insight-expenses-total }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-insight-income-total }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_insight_income_total
+  definition: { description: "Firefly MCP tool get_insight_income_total" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-insight-income-total }
+spec:
+  roleRef: { name: kagent-firefly-get-insight-income-total }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-get-rules }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.get_rules
+  definition: { description: "Firefly MCP tool get_rules" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-get-rules }
+spec:
+  roleRef: { name: kagent-firefly-get-rules }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-test-rule }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.test_rule
+  definition: { description: "Firefly MCP tool test_rule" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-test-rule }
+spec:
+  roleRef: { name: kagent-firefly-test-rule }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+# --- Firefly tools: write (approval required in the Agent)
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-update-transaction }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.update_transaction
+  definition: { description: "Firefly MCP tool update_transaction" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-update-transaction }
+spec:
+  roleRef: { name: kagent-firefly-update-transaction }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-bulk-update-transactions }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.bulk_update_transactions
+  definition: { description: "Firefly MCP tool bulk_update_transactions" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-bulk-update-transactions }
+spec:
+  roleRef: { name: kagent-firefly-bulk-update-transactions }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-create-transaction }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.create_transaction
+  definition: { description: "Firefly MCP tool create_transaction" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-create-transaction }
+spec:
+  roleRef: { name: kagent-firefly-create-transaction }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-create-category }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.create_category
+  definition: { description: "Firefly MCP tool create_category" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-create-category }
+spec:
+  roleRef: { name: kagent-firefly-create-category }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-create-tag }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.create_tag
+  definition: { description: "Firefly MCP tool create_tag" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-create-tag }
+spec:
+  roleRef: { name: kagent-firefly-create-tag }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-create-budget }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.create_budget
+  definition: { description: "Firefly MCP tool create_budget" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-create-budget }
+spec:
+  roleRef: { name: kagent-firefly-create-budget }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-update-budget }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.update_budget
+  definition: { description: "Firefly MCP tool update_budget" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-update-budget }
+spec:
+  roleRef: { name: kagent-firefly-update-budget }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-create-budget-limit }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.create_budget_limit
+  definition: { description: "Firefly MCP tool create_budget_limit" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-create-budget-limit }
+spec:
+  roleRef: { name: kagent-firefly-create-budget-limit }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-update-budget-limit }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.update_budget_limit
+  definition: { description: "Firefly MCP tool update_budget_limit" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-update-budget-limit }
+spec:
+  roleRef: { name: kagent-firefly-update-budget-limit }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-create-bill }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.create_bill
+  definition: { description: "Firefly MCP tool create_bill" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-create-bill }
+spec:
+  roleRef: { name: kagent-firefly-create-bill }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-update-bill }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.update_bill
+  definition: { description: "Firefly MCP tool update_bill" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-update-bill }
+spec:
+  roleRef: { name: kagent-firefly-update-bill }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-create-rule }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.create_rule
+  definition: { description: "Firefly MCP tool create_rule" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-create-rule }
+spec:
+  roleRef: { name: kagent-firefly-create-rule }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-firefly-trigger-rule }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.firefly.trigger_rule
+  definition: { description: "Firefly MCP tool trigger_rule" }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-firefly-trigger-rule }
+spec:
+  roleRef: { name: kagent-firefly-trigger-rule }
+  subject:
+    serviceAccountRef: { name: kagent-firefly }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-firefly-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-firefly-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-firefly-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-firefly
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-firefly-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-firefly-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-firefly-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-firefly-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-firefly-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-firefly-token

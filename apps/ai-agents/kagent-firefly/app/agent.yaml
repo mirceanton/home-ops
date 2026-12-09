@@ -1,0 +1,83 @@
+---
+# Local model only (gaming PC via AgentGateway). No fallback by design: financial
+# data must not reach a cloud model. When the PC is off, the agent is unavailable.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: firefly }
+spec:
+  provider: OpenAI
+  model: qwen4-35b-a3b-compact
+  apiKeySecret: kagent-firefly-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: firefly }
+spec:
+  description: Firefly III via AgentGateway (per-tool roles; no delete tools)
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/firefly
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-firefly-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: firefly }
+spec:
+  harnessRef: { name: kagent-firefly }
+  template:
+    inline:
+      description: >-
+        Personal finance assistant for Firefly III on a local model. Reads freely;
+        every change (categorising, budgets, bills, rules) waits for approval. Never deletes.
+      modelConfig: { name: firefly }
+      systemPromptFrom: { name: kagent-firefly-prompt, key: prompt.md }
+      tools:
+        # Reads run without approval.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: firefly }
+            tools:
+              - firefly_get_summary
+              - firefly_get_net_worth_summary
+              - firefly_get_accounts
+              - firefly_search_accounts
+              - firefly_get_account_transactions
+              - firefly_get_transactions
+              - firefly_get_transaction
+              - firefly_search_transactions
+              - firefly_get_budgets
+              - firefly_get_budget_limits
+              - firefly_get_categories
+              - firefly_get_tags
+              - firefly_get_bills
+              - firefly_get_recurring
+              - firefly_get_piggy_banks
+              - firefly_get_insight_expenses
+              - firefly_get_insight_expenses_by_budget
+              - firefly_get_insight_expenses_no_category
+              - firefly_get_insight_expenses_total
+              - firefly_get_insight_income_total
+              - firefly_get_rules
+              - firefly_test_rule
+        # Anything that alters data pauses for explicit approval of the exact call.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: firefly }
+            requireApproval: true
+            tools:
+              - firefly_update_transaction
+              - firefly_bulk_update_transactions
+              - firefly_create_transaction
+              - firefly_create_category
+              - firefly_create_tag
+              - firefly_create_budget
+              - firefly_update_budget
+              - firefly_create_budget_limit
+              - firefly_update_budget_limit
+              - firefly_create_bill
+              - firefly_update_bill
+              - firefly_create_rule
+              - firefly_trigger_rule
