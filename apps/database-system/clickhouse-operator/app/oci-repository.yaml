@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/source.toolkit.fluxcd.io/ocirepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: clickhouse-operator
+spec:
+  interval: 15m
+  url: oci://ghcr.io/altinity/clickhouse-operator-helm-chart/altinity-clickhouse-operator
+  ref:
+    tag: 0.28.0
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy

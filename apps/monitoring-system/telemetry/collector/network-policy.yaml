@@ -1,0 +1,35 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: telemetry-collector
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: monitoring-system.telemetry
+      app.kubernetes.io/component: opentelemetry-collector
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kagent
+              app.kubernetes.io/component: controller
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-system
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+        # Substrate sandboxes reach the collector through the egress proxy.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: substrate-system
+          podSelector:
+            matchLabels:
+              app: atenet-egress
+      ports:
+        - { protocol: TCP, port: 4318 }

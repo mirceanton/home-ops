@@ -1,0 +1,75 @@
+---
+apiVersion: clickhouse.altinity.com/v1
+kind: ClickHouseInstallation
+metadata:
+  name: telemetry
+spec:
+  defaults:
+    templates:
+      podTemplate: clickhouse
+      dataVolumeClaimTemplate: data
+  configuration:
+    settings:
+      logger/level: information
+      logger/size: 50M
+      logger/count: 3
+    clusters:
+      - name: single
+        layout:
+          shardsCount: 1
+          replicasCount: 1
+    users:
+      otel/password:
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-clickhouse
+            key: password
+          hotReload: true
+      otel/networks/ip: [10.244.0.0/16]
+      otel/grants/query:
+        - GRANT CREATE DATABASE, CREATE TABLE, CREATE VIEW, INSERT, SHOW COLUMNS ON telemetry.*
+        - GRANT SELECT ON telemetry.otel_traces
+        - GRANT SELECT ON telemetry.otel_traces_trace_id_ts
+  templates:
+    podTemplates:
+      - name: clickhouse
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            fsGroup: 101
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: clickhouse
+              image: clickhouse/clickhouse-server:26.8.59.11
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                - { name: logs, mountPath: /var/log/clickhouse-server }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - name: logs
+              emptyDir: { sizeLimit: 1Gi }
+            - name: tmp
+              emptyDir: {}
+    volumeClaimTemplates:
+      - name: data
+        reclaimPolicy: Retain
+        spec:
+          storageClassName: openebs-zfs-cache
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 20Gi

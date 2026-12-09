@@ -67,6 +67,15 @@ spec:
           role: kagent
         readWrite:
           role: kagent
+      telemetry:
+        traces: &traceExport
+          endpoint: http://telemetry-collector.monitoring-system.svc.cluster.local:4318/v1/traces
+          protocol: http/protobuf
+      runtimeDefaults:
+        telemetry:
+          traces: *traceExport
+          captureContent: false
+          captureRawApiBodies: false
 
     controller:
       substrateClientCertificate:

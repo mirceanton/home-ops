@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: opentelemetry-operator
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: opentelemetry-operator
+
+  values:
+    manager:
+      resources:
+        requests:
+          cpu: 20m
+          memory: 96Mi
+        limits:
+          memory: 256Mi
+    admissionWebhooks:
+      pods:
+        # Current producers export natively. Namespace opt-in is required
+        # before the injection webhook runs on application pods.
+        namespaceSelector:
+          matchLabels:
+            opentelemetry-injection: enabled
