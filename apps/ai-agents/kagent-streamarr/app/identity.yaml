@@ -11,7 +11,7 @@ spec:
   clientSecretRef: { create: false, name: kagent-streamarr-oidc }
   definition:
     name: Kagent Streamarr
-    description: Read-only Streamarr agent and model gateway identity
+    description: Streamarr remediation agent and model gateway identity
     protocol: openid-connect
     publicClient: false
     standardFlowEnabled: false
@@ -62,6 +62,62 @@ spec:
   definition: { description: Read Streamarr job status }
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-trigger-job }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.trigger_track_job
+  definition: { description: Run Streamarr track jobs (remove/extract tracks, delete sidecars) }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-set-language }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.set_language_preference
+  definition: { description: Set Streamarr language preference }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-clear-language }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.clear_language_preference
+  definition: { description: Clear Streamarr language preference }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-set-subtitle-format }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.set_subtitle_format_preference
+  definition: { description: Set Streamarr subtitle format preference }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-clear-subtitle-format }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.clear_subtitle_format_preference
+  definition: { description: Clear Streamarr subtitle format preference }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-set-audio }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.set_audio_preference
+  definition: { description: Set Streamarr music audio preference }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-streamarr-clear-audio }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.streamarr.clear_audio_preference
+  definition: { description: Clear Streamarr music audio preference }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata: { name: kagent-streamarr-list-attention }
 spec:
@@ -90,6 +146,62 @@ kind: KeycloakRoleMapping
 metadata: { name: kagent-streamarr-job-status }
 spec:
   roleRef: { name: kagent-streamarr-job-status }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-trigger-job }
+spec:
+  roleRef: { name: kagent-streamarr-trigger-job }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-set-language }
+spec:
+  roleRef: { name: kagent-streamarr-set-language }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-clear-language }
+spec:
+  roleRef: { name: kagent-streamarr-clear-language }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-set-subtitle-format }
+spec:
+  roleRef: { name: kagent-streamarr-set-subtitle-format }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-clear-subtitle-format }
+spec:
+  roleRef: { name: kagent-streamarr-clear-subtitle-format }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-set-audio }
+spec:
+  roleRef: { name: kagent-streamarr-set-audio }
+  subject:
+    serviceAccountRef: { name: kagent-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-streamarr-clear-audio }
+spec:
+  roleRef: { name: kagent-streamarr-clear-audio }
   subject:
     serviceAccountRef: { name: kagent-streamarr }
 ---
