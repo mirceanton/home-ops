@@ -20,7 +20,7 @@ spec:
           bootstrap:
             image: &image
               repository: codeberg.org/forgejo/forgejo
-              tag: 17.0.2-rootless
+              tag: 17.0.3-rootless
             command: ["/bin/sh", "-ec"]
             args:
               - |
