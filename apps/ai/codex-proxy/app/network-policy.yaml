@@ -1,0 +1,25 @@
+---
+# The server has no incoming API key and holds a ChatGPT login, so only
+# AgentGateway (which authenticates callers and enforces model.* roles) may
+# reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: codex-proxy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: codex-proxy
+      app.kubernetes.io/controller: codex-proxy
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-system
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+      ports:
+        - protocol: TCP
+          port: 18080
