@@ -22,7 +22,7 @@ spec:
           main:
             image:
               repository: ghcr.io/mirceanton/streamarr
-              tag: v0.40.16
+              tag: v0.40.17
             env:
               TZ: "Europe/Bucharest"
               STREAMARR_PORT: &port 8080
