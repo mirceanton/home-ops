@@ -1,0 +1,113 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentregistry
+spec:
+  interval: 30m
+  timeout: 15m
+  chartRef:
+    kind: OCIRepository
+    name: agentregistry
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      agentregistry:
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        initContainers:
+          wait-for-postgres:
+            image:
+              repository: ghcr.io/wait4x/wait4x
+              tag: 3.7.3
+            args: ["postgresql", "$(DATABASE_URL)"]
+            env:
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef: &database { name: agentregistry-postgres-app, key: uri }
+            securityContext: &containerSecurityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/agentregistry-dev/agentregistry/server
+              tag: v0.5.0
+
+            env:
+              AGENT_REGISTRY_DATABASE_URL:
+                valueFrom:
+                  secretKeyRef: *database
+              AGENT_REGISTRY_SERVER_ADDRESS: ":8080"
+              # The catalog has no Kubernetes-backed secret store or separate MCP listener.
+              AGENT_REGISTRY_MCP_PORT: "0"
+
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec: &health
+                  httpGet:
+                    path: /v0/health
+                    port: 8080
+              readiness:
+                enabled: true
+                custom: true
+                spec: *health
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  <<: *health
+                  failureThreshold: 30
+                  periodSeconds: 5
+
+            resources:
+              requests:
+                cpu: 250m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+
+            securityContext: *containerSecurityContext
+
+    service:
+      app:
+        controller: agentregistry
+        ports:
+          http:
+            port: 12121
+            targetPort: 8080
+
+    # components/oidc targets HTTPRoute/agentregistry.
+    route:
+      home:
+        hostnames: ["agentregistry.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+            sectionName: https
+
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
