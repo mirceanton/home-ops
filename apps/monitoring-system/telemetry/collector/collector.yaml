@@ -8,7 +8,7 @@ metadata:
     reloader.stakater.com/auto: "true"
 spec:
   mode: deployment
-  image: docker.io/otel/opentelemetry-collector-contrib:0.166.0
+  image: docker.io/otel/opentelemetry-collector-contrib:0.167.0
   upgradeStrategy: none
   serviceAccount: telemetry-collector
   enableServiceLinks: false
