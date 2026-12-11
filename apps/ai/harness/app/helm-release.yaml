@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: sha-56e87c7@sha256:690f5c1e1dbad545dc0255e6dfbce7b1e3316be1f8db91345f28bb293c875d86
+              tag: 0.1.0@sha256:1e1d283325f8757b2b032055ca8b7a346a18c982b49cbe9af1f9550ebf1a02a1
             probes:
               liveness: &frontend-probe
                 enabled: true
@@ -92,7 +92,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag sha-56e87c7@sha256:5a5d6ba6048b54a191c5074b597645a83f3c4107035a714616bf7f6ff2eafaa6
+              tag: &backend-tag 0.1.0@sha256:199089a4c8a16bd170ecde1edd4dd70ea9265808436565761b23cc58133c1112
             args: ["api"]
             env:
               TZ: Europe/Bucharest
