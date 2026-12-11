@@ -12,65 +12,12 @@ spec:
     kind: OCIRepository
     name: substrate-atelet
 
-  # atelet pulls BYO sandbox images itself; WorkerPool pod pull secrets do
-  # not reach it. Provide a repository-scoped exec credential provider from
-  # a mounted Secret without adding anything to the Talos host filesystem.
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              group: apps
-              version: v1
-              kind: DaemonSet
-              name: atelet
-            patch: |
-              apiVersion: apps/v1
-              kind: DaemonSet
-              metadata:
-                name: atelet
-              spec:
-                template:
-                  spec:
-                    initContainers:
-                      - name: install-harness-credential-provider
-                        image: docker.io/library/busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-                        # The distroless atelet image does not have a shell.
-                        command: ["/bin/busybox", "cp", "/bin/busybox", "/provider-bin/busybox"]
-                        securityContext:
-                          runAsUser: 0
-                          allowPrivilegeEscalation: false
-                          readOnlyRootFilesystem: true
-                          capabilities: {drop: ["ALL"]}
-                        resources:
-                          requests: {cpu: 10m, memory: 8Mi}
-                          limits: {memory: 32Mi}
-                        volumeMounts:
-                          - {name: harness-registry-bin, mountPath: /provider-bin}
-                    containers:
-                      - name: atelet
-                        volumeMounts:
-                          - {name: harness-registry-bin, mountPath: /run/harness-registry/bin, readOnly: true}
-                          - {name: harness-registry-config, mountPath: /run/harness-registry/config, readOnly: true}
-                          - {name: harness-registry-secret, mountPath: /run/harness-registry/secret, readOnly: true}
-                    volumes:
-                      - name: harness-registry-bin
-                        emptyDir: {}
-                      - name: harness-registry-config
-                        configMap:
-                          name: atelet-harness-registry
-                      - name: harness-registry-secret
-                        secret:
-                          secretName: atelet-harness-registry
-                          defaultMode: 0400
-
   values:
     preview: [PerTemplateSnapshotLocation, GoldenEgressPolicy]
     atelet:
       extraArgs:
         - --ateapi-address=k8s:///api.substrate-system.svc:443
         - --ateapi-server-name=api.substrate-system.svc
-        - --image-credential-provider-config=/run/harness-registry/config/config.yaml
-        - --image-credential-provider-bin-dir=/run/harness-registry/bin
       resources:
         requests: { cpu: 50m, memory: 256Mi }
         limits: { cpu: null, memory: 1Gi }

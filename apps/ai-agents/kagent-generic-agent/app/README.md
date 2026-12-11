@@ -6,9 +6,9 @@ servers from the message, exchanges the user's token at Keycloak as the
 `harness-generic-agent` client (`act.sub` = the agent) and calls `llm-gw` /
 `mcp-gw` with the exchanged token. Hidden from the Harness agent catalog.
 
-- Image: private `ghcr.io/mirceanton/a2a-harness/generic-agent`, pinned by the
-  multi-arch index digest. atelet pulls it with a repository-scoped credential
-  provider (`apps/substrate-system/substrate/app/atelet`).
+- Image: `ghcr.io/mirceanton/a2a-harness/generic-agent`, pinned by the
+  multi-arch index digest. The package must be public: atelet pulls BYO sandbox
+  images anonymously.
 - Sandbox egress: only Keycloak (client credentials injected by the egress
   policy), `llm-gw` and `mcp-gw`.
 - Allowlists: `GENERIC_AGENT_ALLOWED_MODELS` / `_MCP_SERVERS` in `runtime.yaml`
