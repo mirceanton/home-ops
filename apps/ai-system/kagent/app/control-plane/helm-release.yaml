@@ -58,6 +58,9 @@ spec:
           name: kagent-postgres-app
           key: uri
     config:
+      push:
+        allowHttp: false
+        allowPrivateNetworks: true # Harness callbacks use the internal HTTPS gateway.
       substrate:
         apiEndpoint: dns:///api.substrate-system.svc:443
         routerUrl: https://atenet-router.substrate-system.svc:443

@@ -1,0 +1,26 @@
+---
+# Only the TLS gateway may reach the web surfaces (hermes pattern). Both the
+# frontend and the api listen on 8080; the worker's 8081 stays closed (kubelet
+# probes are exempt from NetworkPolicy). Push callbacks arrive as
+# https://harness.home.mirceanton.com/api/a2a/push/... through envoy-internal,
+# so they are covered by this rule too.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: harness-web
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: harness
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: network-system
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      ports:
+        - protocol: TCP
+          port: 8080

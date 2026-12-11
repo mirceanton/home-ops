@@ -6,5 +6,6 @@ namespace: ai-system
 resources:
   - ./operator.ks.yaml
   - ./app.ks.yaml
+  - ./a2a.ks.yaml
   - ./models.ks.yaml
   - ./mcps.ks.yaml

@@ -1,0 +1,57 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: harness-auth
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: ai
+
+  path: ./apps/ai/harness/auth
+  components:
+    - ../../../../components/keycloak-client/
+    - ../../../../components/keycloak-access/
+    - ../../../../components/keycloak-access-flow/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: harness
+      KEYCLOAK_CLIENT_NAME: "Harness"
+      KEYCLOAK_CLIENT_DESCRIPTION: "Chat with the homelab agents"
+      KEYCLOAK_ACCESS_GROUP: ai
+      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
+      KEYCLOAK_CLIENT_HOME_URL: "https://harness.home.mirceanton.com"
+      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://harness.home.mirceanton.com/api/auth/callback"]'
+      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://harness.home.mirceanton.com"]'
+      # The existing audience scope supplies aud=agentgateway on user access tokens.
+      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["profile", "email", "roles", "web-origins", "acr", "groups", "agentgateway-audience"]'
+      KEYCLOAK_CLIENT_DIRECT_ACCESS_GRANTS: "false"
+      KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
+
+  dependsOn:
+    - name: agentgateway-app
+      namespace: ai-system
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-homelab
+      namespace: security-system
+
+  # The browser flow can only deny by client role once Keycloak has created it.
+  healthCheckExprs:
+    - apiVersion: keycloak.hostzero.com/v1beta1
+      kind: KeycloakClient
+      current: status.observedGeneration == metadata.generation && status.ready
+    - apiVersion: keycloak.hostzero.com/v1beta1
+      kind: KeycloakAuthenticationFlow
+      current: status.observedGeneration == metadata.generation && status.ready
+    - apiVersion: keycloak.hostzero.com/v1beta1
+      kind: KeycloakRoleMapping
+      current: status.observedGeneration == metadata.generation && status.ready

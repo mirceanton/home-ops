@@ -1,0 +1,146 @@
+---
+# Grant each existing agent's A2A role to the Homelab realm's /ai group.
+# existingGroup references it by path because the KeycloakGroup CR is in ai.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-cluster-doctor }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.cluster-doctor
+  definition: { description: Call the cluster-doctor agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-cluster-doctor-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-cluster-doctor }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-coordinator }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.coordinator
+  definition: { description: Call the coordinator team }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-coordinator-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-coordinator }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-firefly }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.firefly
+  definition: { description: Call the firefly agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-firefly-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-firefly }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-home-assistant }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.home-assistant
+  definition: { description: Call the home-assistant agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-home-assistant-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-home-assistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-mikrotik }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.mikrotik
+  definition: { description: Call the mikrotik agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-mikrotik-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-mikrotik }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-navidrome }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.navidrome
+  definition: { description: Call the navidrome agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-navidrome-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-repo-engineer }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.repo-engineer
+  definition: { description: Call the repo-engineer agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-repo-engineer-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-repo-engineer }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-streamarr }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.streamarr
+  definition: { description: Call the streamarr agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-streamarr-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-streamarr }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-truenas }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.truenas
+  definition: { description: Call the truenas agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-truenas-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-truenas }

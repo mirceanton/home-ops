@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+# Route-side stream settings. `request` only bounds the time until response headers; `responseIdle` bounds the
+# gap between SSE frames, so a hung agent is cut off but a long, chatty turn is not. A silent tool call
+# (kubectl, a flux reconcile) can go minutes without a frame, so keep responseIdle generous.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: kagent-a2a-timeouts
+spec:
+  targetRefs:
+    - { group: gateway.networking.k8s.io, kind: HTTPRoute, name: kagent-a2a }
+  traffic:
+    timeouts:
+      request: 30m
+      responseIdle: 10m

@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: a2a-gw-streams
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: a2a-gw
+  # Replace the Envoy defaults so SSE reaches the caller uncompressed. The
+  # inner AgentGateway route enforces its own 10-minute response idle limit.
+  tcpKeepalive: {}
+  timeout:
+    http:
+      requestTimeout: 0s
+      streamIdleTimeout: 0s

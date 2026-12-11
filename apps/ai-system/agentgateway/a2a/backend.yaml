@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: kagent-a2a
+spec:
+  a2a:
+    host: kagent-controller.ai-system.svc.cluster.local
+    port: 8083

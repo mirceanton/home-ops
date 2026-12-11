@@ -1,0 +1,309 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Checkpoint 1: frontend (nginx SPA), api (harness api) and worker (harness worker).
+# One HTTPRoute: /api -> api, everything else -> frontend, on the same host.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: harness
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: harness
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    # The api pod reads Agent CRDs (catalog, icons) and, once T33 wires the
+    # access API, gateway policies/backends/models + HTTPRoutes cluster-wide.
+    serviceAccount:
+      harness: {}
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: harness-ghcr
+      terminationGracePeriodSeconds: 60 # main.go drains workers up to 30s on SIGTERM
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # distroless/static-debian12:nonroot (backend image)
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      frontend:
+        # nginxinc/nginx-unprivileged runs as nginx (101); it only needs to
+        # write its pid and temp paths, both emptyDirs below.
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            fsGroup: 101
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: { type: RuntimeDefault }
+        containers:
+          app:
+            image:
+              repository: ghcr.io/mirceanton/a2a-harness/frontend
+              tag: sha-56e87c7@sha256:690f5c1e1dbad545dc0255e6dfbce7b1e3316be1f8db91345f28bb293c875d86
+            probes:
+              liveness: &frontend-probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: &frontend-port 8080 }
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness: *frontend-probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: *frontend-port }
+                  periodSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+      api:
+        # No reloader annotation on purpose: branding is a mounted ConfigMap the
+        # backend re-reads live (5s cache) — a restart on every branding edit
+        # would defeat that. Roll the pod manually after rotating secrets.
+        serviceAccount:
+          identifier: harness
+        pod:
+          automountServiceAccountToken: true # in-cluster client for catalog/icons/access
+        containers:
+          app:
+            image:
+              repository: ghcr.io/mirceanton/a2a-harness/backend
+              tag: &backend-tag sha-56e87c7@sha256:5a5d6ba6048b54a191c5074b597645a83f3c4107035a714616bf7f6ff2eafaa6
+            args: ["api"]
+            env:
+              TZ: Europe/Bucharest
+              HARNESS_ENVIRONMENT: production
+              HARNESS_API_ADDRESS: ":8080"
+              HARNESS_DATABASE_URL:
+                valueFrom:
+                  secretKeyRef: { name: harness-postgres-app, key: uri }
+              HARNESS_GATEWAY_A2A_URL: "https://a2a-gw.home.mirceanton.com"
+              # Public origin Kagent calls back on (push notifications for long
+              # runs). Requires the push-callback decision in the deploy guide
+              # (Kagent config.push.allowPrivateNetworks for this LAN name).
+              HARNESS_A2A_PUSH_BASE_URL: "https://harness.home.mirceanton.com"
+              HARNESS_AGENT_NAMESPACES: ai-agents
+              HARNESS_OIDC_ISSUER: "https://auth.home.mirceanton.com/realms/Homelab"
+              HARNESS_OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef: { name: harness-oidc-secret, key: client-id }
+              HARNESS_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef: { name: harness-oidc-secret, key: client-secret }
+              HARNESS_OIDC_REDIRECT_URL: "https://harness.home.mirceanton.com/api/auth/callback"
+              HARNESS_OIDC_REALM: Homelab
+              HARNESS_ADMIN_ROLE: harness-admin
+              HARNESS_SESSION_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-session, key: SESSION_KEY }
+              HARNESS_BRANDING_DIR: /config/branding
+              OTEL_EXPORTER_OTLP_ENDPOINT: "http://telemetry-collector.monitoring-system.svc.cluster.local:4318"
+              OTEL_SERVICE_NAME: harness-api
+            probes:
+              liveness: &api-probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: &api-port 8080 }
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /readyz, port: *api-port } # DB ping + registered checks
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: *api-port }
+                  periodSeconds: 5
+                  failureThreshold: 30 # OIDC discovery + goose migrations at startup
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+      worker:
+        # River jobs: session cleanup + the A2A task sweeper. No cluster reads,
+        # so no service account token is mounted.
+        containers:
+          app:
+            image:
+              repository: ghcr.io/mirceanton/a2a-harness/backend
+              tag: *backend-tag
+            args: ["worker"]
+            env:
+              TZ: Europe/Bucharest
+              HARNESS_ENVIRONMENT: production
+              HARNESS_WORKER_ADDRESS: ":8081"
+              HARNESS_DATABASE_URL:
+                valueFrom:
+                  secretKeyRef: { name: harness-postgres-app, key: uri }
+              HARNESS_GATEWAY_A2A_URL: "https://a2a-gw.home.mirceanton.com"
+              HARNESS_A2A_PUSH_BASE_URL: "https://harness.home.mirceanton.com"
+              # OIDC is optional for a cleanup-only worker, but with it the A2A
+              # resume/sweeper work can refresh user tokens. If OIDC_ISSUER is
+              # set, all four OIDC settings are required.
+              HARNESS_OIDC_ISSUER: "https://auth.home.mirceanton.com/realms/Homelab"
+              HARNESS_OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef: { name: harness-oidc-secret, key: client-id }
+              HARNESS_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef: { name: harness-oidc-secret, key: client-secret }
+              HARNESS_OIDC_REDIRECT_URL: "https://harness.home.mirceanton.com/api/auth/callback"
+              HARNESS_SESSION_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-session, key: SESSION_KEY }
+              OTEL_EXPORTER_OTLP_ENDPOINT: "http://telemetry-collector.monitoring-system.svc.cluster.local:4318"
+              OTEL_SERVICE_NAME: harness-worker
+            probes:
+              liveness: &worker-probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: &worker-port 8081 }
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /readyz, port: *worker-port } # River client started
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: *worker-port }
+                  periodSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    rbac:
+      roles:
+        cluster-read:
+          type: ClusterRole
+          rules:
+            # Catalog + icons: Agent CRDs in HARNESS_AGENT_NAMESPACES. A Role in
+            # ai-agents would be narrower, but app-template creates RBAC in the
+            # release namespace only; read-only cluster-wide is the trade-off.
+            - apiGroups: [api.kagent.dev]
+              resources: [agents]
+              verbs: [get, list, watch]
+            # Access API (T32, wired by T33): lists these cluster-wide.
+            - apiGroups: [agentgateway.dev]
+              resources: [agentgatewaypolicies, agentgatewaybackends, agentgatewaymodels]
+              verbs: [get, list, watch]
+            - apiGroups: [gateway.networking.k8s.io]
+              resources: [httproutes]
+              verbs: [get, list, watch]
+      bindings:
+        cluster-read:
+          type: ClusterRoleBinding
+          roleRef:
+            identifier: cluster-read
+          subjects:
+            - identifier: harness
+
+    service:
+      frontend:
+        controller: frontend
+        ports:
+          http:
+            port: *frontend-port
+      api:
+        controller: api
+        ports:
+          http:
+            port: *api-port
+      worker:
+        controller: worker
+        ports:
+          http:
+            port: *worker-port
+
+    route:
+      harness:
+        hostnames: ["harness.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - matches:
+              - path: { type: PathPrefix, value: /api }
+            backendRefs:
+              - identifier: api
+                port: http
+          - backendRefs:
+              - identifier: frontend
+                port: http
+
+    persistence:
+      branding:
+        type: configMap
+        name: harness-branding
+        advancedMounts:
+          api:
+            app:
+              - path: /config/branding
+                readOnly: true
+      nginx-cache:
+        type: emptyDir
+        advancedMounts:
+          frontend:
+            app:
+              - path: /var/cache/nginx
+      nginx-tmp:
+        type: emptyDir
+        advancedMounts:
+          frontend:
+            app:
+              - path: /tmp

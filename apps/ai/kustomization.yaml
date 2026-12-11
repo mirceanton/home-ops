@@ -8,6 +8,7 @@ resources:
   - ./keycloak-group.yaml
   - ./grafana-folder.yaml
 
+  - ./harness
   - ./hermes
   - ./qwen-media-mcp
   - ./smtp-mcp

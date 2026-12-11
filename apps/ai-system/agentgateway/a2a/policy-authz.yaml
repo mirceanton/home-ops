@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: kagent-a2a-authz
+spec:
+  targetRefs:
+    - { group: gateway.networking.k8s.io, kind: HTTPRoute, name: kagent-a2a }
+  traffic:
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          # Only the A2A JSON-RPC endpoint and its card; both require the same agent role.
+          # Harness owns per-user task isolation while Kagent is in insecure auth mode.
+          - >-
+            jwt.azp == "harness" &&
+            request.path.matches('^/agents/[a-z0-9-]+/[a-z0-9-]+(/[.]well-known/agent-card[.]json)?$') &&
+            ("agent." + request.path.split("/")[2] + "." + request.path.split("/")[3]) in jwt.realm_access.roles
