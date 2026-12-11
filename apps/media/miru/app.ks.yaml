@@ -25,7 +25,7 @@ spec:
     substitute:
       APP: *app
       KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/hononeko/miru/2.2.0/web/static/favicon.svg"
+      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/hononeko/miru/2.2.1/web/static/favicon.svg"
       KEYCLOAK_CLIENT_NAME: "Miru"
       KEYCLOAK_CLIENT_DESCRIPTION: "Jellyfin Monitor"
       KEYCLOAK_ACCESS_GROUP: media
