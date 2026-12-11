@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+# Backend-side settings for the A2A backend.
+#  - passthrough: the gateway strips the caller's Authorization after validating it (S5). This puts the
+#    validated token back on the call to Kagent, so the controller / agents can see "agent X for user U"
+#    (the generic agent needs the user's token to exchange it, T16). Kagent runs in insecure auth mode and
+#    ignores it today.
+#  - requestTimeout: unary SendMessage (no returnImmediately) waits for the whole task, which can be minutes.
+#    Kagent's own UI uses 1800 s read timeouts.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: kagent-a2a-backend
+spec:
+  targetRefs:
+    - { group: agentgateway.dev, kind: AgentgatewayBackend, name: kagent-a2a }
+  backend:
+    auth:
+      passthrough: {}
+    http:
+      requestTimeout: 30m

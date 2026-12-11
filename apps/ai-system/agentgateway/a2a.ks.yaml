@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway-a2a
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: ai-system
+
+  path: ./apps/ai-system/agentgateway/a2a
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  dependsOn:
+    - name: agentgateway-app
+    - name: kagent
+    - name: kagent-a2a-access
+      namespace: ai-agents
+
+  healthCheckExprs:
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: HTTPRoute
+      current: >-
+        status.parents.exists(p, p.controllerName == 'agentgateway.dev/agentgateway' &&
+          ['Accepted', 'ResolvedRefs'].all(t, p.conditions.exists(c,
+            c.type == t && c.status == 'True' && c.observedGeneration == metadata.generation)))
+    - apiVersion: agentgateway.dev/v1alpha1
+      kind: AgentgatewayPolicy
+      current: >-
+        status.ancestors.exists(a, a.controllerName == 'agentgateway.dev/agentgateway' &&
+          ['Accepted', 'Attached'].all(t, a.conditions.exists(c,
+            c.type == t && c.status == 'True' && c.observedGeneration == metadata.generation)))

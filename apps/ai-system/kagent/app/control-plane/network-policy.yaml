@@ -19,6 +19,10 @@ spec:
             matchLabels:
               app.kubernetes.io/name: kagent
               app.kubernetes.io/component: controller
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: agentgateway
+              gateway.networking.k8s.io/gateway-name: agentgateway
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: substrate-system

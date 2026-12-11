@@ -1,0 +1,9 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: "${APP}"
+spec:
+  definition:
+    attributes:
+      post.logout.redirect.uris: https://harness.home.mirceanton.com/

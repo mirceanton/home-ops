@@ -5,6 +5,7 @@ namespace: ai-agents
 
 resources:
   - ./namespace.yaml
+  - ./a2a-access.ks.yaml
   - ./kagent-cluster-doctor
   - ./kagent-coordinator
   - ./kagent-firefly

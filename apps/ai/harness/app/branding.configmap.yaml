@@ -1,0 +1,21 @@
+---
+# Operator branding, mounted at HARNESS_BRANDING_DIR (/config/branding) on the
+# api pod. The backend re-reads files with a 5s cache, so edits here take effect
+# without a restart or rebuild (ConfigMap volume updates swap symlinks; allow
+# up to ~1 minute for the kubelet to sync the volume).
+# Add custom.css / icon.svg / icon-192.png / icon-512.png / apple-touch-icon.png
+# keys as wanted — see examples/branding/README.md in the harness repo.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: harness-branding
+data:
+  branding.yaml: |
+    appName: Harness
+    shortName: Harness
+    themeColor: "#0e1116"
+    backgroundColor: "#0e1116"
+    features:
+      inbox: false        # enable as the later checkpoints land
+      automations: false
+      voice: false
