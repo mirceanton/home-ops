@@ -18,6 +18,9 @@ spec:
   description: Kagent controller MCP (agent delegation; internal and unauthenticated)
   protocol: STREAMABLE_HTTP
   url: http://kagent-controller.ai-system:8083/mcp
+  # invoke_agent blocks to the specialist's turn end; the 30s default is too
+  # short for a real diagnosis. 300s gives a full evidence chain headroom.
+  timeout: 300s
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent

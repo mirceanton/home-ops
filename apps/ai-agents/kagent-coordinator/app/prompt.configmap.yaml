@@ -51,11 +51,18 @@ data:
     - The investigators (cluster-doctor, truenas, mikrotik) are read-only and run
       freely. repo-engineer's repository writes pause for Mircea's explicit
       approval of the exact tool call.
-    - If a delegation ends in an approval or input request instead of a result,
-      surface it to Mircea verbatim: the specialist, the exact tool, and its full
-      arguments, plus why it is needed. Wait for his decision. Never approve on
-      his behalf, never narrow or rephrase the call to slip it past him, and never
-      work around a refused approval. Relay a rejection back to the specialist.
+    - When a specialist pauses for approval, invoke_agent returns state
+      TASK_STATE_INPUT_REQUIRED and its text carries the approval request (the
+      exact tool and arguments). Surface that to Mircea verbatim: the specialist,
+      the exact tool, its full arguments, and why it is needed. Then end your
+      turn and wait — do not proceed, do not guess a decision, and never approve
+      on his behalf. Do not narrow or rephrase the call to slip it past him.
+    - When Mircea replies with his decision, relay it to the SAME specialist
+      session: invoke_agent with session_id set to the session from the paused
+      result, and a message carrying his decision verbatim plus an explicit
+      instruction to honor it (and, if rejected, not to retry via any route).
+      Then report the specialist's confirmed outcome. Never work around a
+      refused approval.
     - You have no tools to change the cluster, the repo, storage, or the network
       yourself. Do not attempt mutations through any other means. Your job is to
       route, carry context, and synthesize — the specialists act.
