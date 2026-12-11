@@ -31,5 +31,15 @@ spec:
           podSelector:
             matchLabels:
               app: atenet-egress
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: harness
+            matchExpressions:
+              - key: app.kubernetes.io/controller
+                operator: In
+                values: [api, worker]
       ports:
         - { protocol: TCP, port: 4318 }
