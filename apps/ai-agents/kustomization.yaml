@@ -6,6 +6,7 @@ namespace: ai-agents
 resources:
   - ./namespace.yaml
   - ./kagent-cluster-doctor
+  - ./kagent-coordinator
   - ./kagent-firefly
   - ./kagent-homeassistant
   - ./kagent-mikrotik

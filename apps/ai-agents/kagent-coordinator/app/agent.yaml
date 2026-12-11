@@ -1,0 +1,41 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: coordinator }
+spec:
+  provider: OpenAI
+  model: deepseek-v4.1-flash
+  apiKeySecret: kagent-coordinator-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: controller }
+spec:
+  description: Kagent controller MCP (agent delegation; internal and unauthenticated)
+  protocol: STREAMABLE_HTTP
+  url: http://kagent-controller.ai-system:8083/mcp
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: coordinator }
+spec:
+  harnessRef: { name: kagent-coordinator }
+  template:
+    inline:
+      description: >-
+        Orchestrator for the gitops domain team. Routes requests to the specialist agents (cluster-doctor, repo-engineer, truenas, mikrotik) exposed as tools through the kagent controller, carries context between them, and synthesizes their findings. It does no domain work itself and holds no domain tools.
+      modelConfig: { name: coordinator }
+      systemPromptFrom: { name: kagent-coordinator-prompt, key: prompt.md }
+      tools:
+        # Delegation surface: invoke a specialist, poll its task, discover agents.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: controller }
+            tools:
+              - invoke_agent
+              - get_task
+              - list_agents
+              - list_tasks

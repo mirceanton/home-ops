@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app kagent-coordinator
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 30m
+  targetNamespace: ai-agents
+
+  path: ./apps/ai-agents/kagent-coordinator/app
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  dependsOn:
+    - name: kagent
+      namespace: ai-system
+    - name: substrate
+      namespace: substrate-system
+    - name: agentgateway-app
+      namespace: ai-system
+    - name: agentgateway-models
+      namespace: ai-system
+    - name: external-secrets-operator-cluster-secret-store
+      namespace: security-system
+    - name: keycloak-homelab
+      namespace: security-system
+    - name: kagent-cluster-doctor
+      namespace: ai-agents
+    - name: kagent-repo-engineer
+      namespace: ai-agents
+    - name: kagent-truenas
+      namespace: ai-agents
+    - name: kagent-mikrotik
+      namespace: ai-agents
