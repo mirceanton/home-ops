@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - ./keycloak-role.yaml
+  - ./keycloak-audience.yaml
 
 patches:
   - path: ./keycloak-client-patch.yaml

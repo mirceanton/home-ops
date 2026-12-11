@@ -1,0 +1,49 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: harness-generic-agent-worker
+---
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: harness-generic-agent
+  labels:
+    kagent.dev/worker-pool-name: harness-generic-agent
+    kagent.dev/worker-pool-namespace: ai-agents
+spec:
+  replicas: 1
+  workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1
+  sandboxClasses:
+    - name: gvisor
+      configRef: { name: gvisor-default }
+  template:
+    serviceAccountName: harness-generic-agent-worker
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: harness-generic-agent
+spec:
+  byo: {}
+  workload:
+    # Substrate resolves the v0.2.0 OCI index for the node architecture.
+    image: ghcr.io/mirceanton/a2a-harness/generic-agent@sha256:3a6f0b2e89a63d2b7c970ebfe42c174cfcd7e0a847625d6bbb7468a27dd68445
+    command: [harness-generic-agent, serve, --host, 0.0.0.0, --port, "8080"]
+  env:
+    - { name: GENERIC_AGENT_LLM_BASE_URL, value: "https://llm-gw.home.mirceanton.com/v1" }
+    - { name: GENERIC_AGENT_MCP_BASE_URL, value: "https://mcp-gw.home.mirceanton.com/mcp" }
+    # Keep these in sync with the Harness API model and MCP picker.
+    - { name: GENERIC_AGENT_ALLOWED_MODELS, value: "deepseek-v4.1-flash,qwen3.8-flash" }
+    - { name: GENERIC_AGENT_ALLOWED_MCP_SERVERS, value: "utils,exa" }
+    - {
+        name: GENERIC_AGENT_TOKEN_URL,
+        value: "https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token"
+      }
+    - { name: GENERIC_AGENT_CLIENT_ID, value: harness-generic-agent }
+    - { name: GENERIC_AGENT_CLIENT_AUTH, value: egress }
+    - { name: GENERIC_AGENT_GATEWAY_AUDIENCE, value: agentgateway }
+  substrate:
+    workerPoolRef: { name: harness-generic-agent }
+    snapshotPolicy:
+      location: s3://kagent-snapshots/kagent/

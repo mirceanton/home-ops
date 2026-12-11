@@ -37,6 +37,8 @@ spec:
       KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
 
   dependsOn:
+    - name: kagent-generic-agent-identity
+      namespace: ai-agents
     - name: agentgateway-app
       namespace: ai-system
     - name: keycloak-operator-config
@@ -54,4 +56,7 @@ spec:
       current: status.observedGeneration == metadata.generation && status.ready
     - apiVersion: keycloak.hostzero.com/v1beta1
       kind: KeycloakRoleMapping
+      current: status.observedGeneration == metadata.generation && status.ready
+    - apiVersion: keycloak.hostzero.com/v1beta1
+      kind: KeycloakProtocolMapper
       current: status.observedGeneration == metadata.generation && status.ready

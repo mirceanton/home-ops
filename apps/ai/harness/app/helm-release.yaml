@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: 0.1.2@sha256:4e1b7078911865f884c9b78f923ada518ab0ff4a39725e8c98d68b3e6cf67ca0
+              tag: 0.2.0@sha256:f730fe3103e3d03aadea384dfda43d0fc341417feb6f8767f4f8861c855cb104
             probes:
               liveness: &frontend-probe
                 enabled: true
@@ -92,7 +92,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.1.2@sha256:296233e5b5470a100b9e00c753d749f2ab7c5d70e9cb424acedfc5bf74222658
+              tag: &backend-tag 0.2.0@sha256:0beca2e307e610027afe256d75bea9718d95e14cba41087def8e1b1552a8dcfd
             args: ["api"]
             env:
               TZ: Europe/Bucharest
@@ -107,6 +107,19 @@ spec:
               # (Kagent config.push.allowPrivateNetworks for this LAN name).
               HARNESS_A2A_PUSH_BASE_URL: "https://harness.home.mirceanton.com"
               HARNESS_AGENT_NAMESPACES: ai-agents
+              HARNESS_GENERIC_AGENT: ai-agents/generic-agent
+              HARNESS_GENERIC_MODELS: '[{"id":"deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash"},{"id":"qwen3.8-flash","name":"Qwen 3.8 Flash"}]'
+              HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"}]'
+              HARNESS_S3_ENDPOINT: https://s3.eu-central-003.backblazeb2.com
+              HARNESS_S3_REGION: eu-central-003
+              HARNESS_S3_BUCKET: mirceanton-harness-attachments
+              HARNESS_S3_PATH_STYLE: "true"
+              HARNESS_S3_ACCESS_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-attachments, key: access-key }
+              HARNESS_S3_SECRET_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-attachments, key: secret-key }
               HARNESS_OIDC_ISSUER: "https://auth.home.mirceanton.com/realms/Homelab"
               HARNESS_OIDC_CLIENT_ID:
                 valueFrom:

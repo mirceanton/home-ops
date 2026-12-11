@@ -1,0 +1,31 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: harness-generic-agent
+spec:
+  destinations:
+    - origin: https://auth.home.mirceanton.com
+      authentication:
+        header: Authorization
+        prefix: "Basic "
+        secretKeyRef: { name: harness-generic-agent-oidc, key: basic }
+    - origin: https://llm-gw.home.mirceanton.com
+    - origin: https://mcp-gw.home.mirceanton.com
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: generic-agent
+  labels:
+    app.kubernetes.io/part-of: harness
+    harness.mirceanton.com/hidden-from-catalog: "true"
+  annotations:
+    harness.mirceanton.com/hidden-from-catalog: "true"
+    harness.mirceanton.com/kind: agent
+spec:
+  harnessRef: { name: harness-generic-agent }
+  egressPolicyRefs: [{ name: harness-generic-agent }]
+  template:
+    inline:
+      description: Chat with a model and MCP servers chosen per turn, as the signed-in user.

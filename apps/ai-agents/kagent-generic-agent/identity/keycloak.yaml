@@ -1,0 +1,76 @@
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: harness-generic-agent-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: harness-generic-agent-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: harness-generic-agent-oidc
+  target:
+    name: harness-generic-agent-oidc
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        client-id: harness-generic-agent
+        client-secret: "{{ .password }}"
+        basic: '{{ printf "harness-generic-agent:%s" .password | b64enc }}'
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: harness-generic-agent
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: harness-generic-agent
+  clientSecretRef: { name: harness-generic-agent-oidc, create: false }
+  definition:
+    name: Harness generic chat agent
+    description: Exchanges the signed-in user's token for AgentGateway
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    attributes:
+      standard.token.exchange.enabled: "true"
+    defaultClientScopes: [basic, profile, roles, agentgateway-audience]
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakProtocolMapper
+metadata:
+  name: harness-generic-agent-act
+spec:
+  name: act-actor
+  clientRef: { name: harness-generic-agent }
+  definition:
+    protocol: openid-connect
+    protocolMapper: oidc-hardcoded-claim-mapper
+    config:
+      claim.name: act.sub
+      claim.value: harness-generic-agent
+      jsonType.label: String
+      access.token.claim: "true"
+      id.token.claim: "false"
+      userinfo.token.claim: "false"
