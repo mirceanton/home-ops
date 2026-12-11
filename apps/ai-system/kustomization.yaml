@@ -7,4 +7,5 @@ resources:
   - ./namespace.yaml
   - ./keycloak-group.yaml
   - ./agentgateway
+  - ./agentregistry
   - ./kagent
