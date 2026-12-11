@@ -1,0 +1,64 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: navidrome }
+spec:
+  provider: OpenAI
+  model: qwen3.8-flash
+  apiKeySecret: kagent-navidrome-token
+  apiKeySecretKey: token
+  openAI:
+    baseUrl: https://llm-gw.home.mirceanton.com/v1
+    apiFormat: chatCompletions
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: { name: navidrome }
+spec:
+  description: Navidrome library search and playlist curation via AgentGateway
+  protocol: STREAMABLE_HTTP
+  url: https://mcp-gw.home.mirceanton.com/mcp/navidrome
+  headersFrom:
+    - name: Authorization
+      valueFrom: { type: Secret, name: kagent-navidrome-token, key: authorization }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: navidrome }
+spec:
+  harnessRef: { name: kagent-navidrome }
+  template:
+    inline:
+      description: Curate playlists from Mircea's Navidrome library. Reads freely; playlist changes require approval.
+      modelConfig: { name: navidrome }
+      systemPromptFrom: { name: kagent-navidrome-prompt, key: prompt.md }
+      tools:
+        - mcp:
+            server: { kind: RemoteMCPServer, name: navidrome }
+            tools:
+              - navidrome_search_all
+              - navidrome_search_songs
+              - navidrome_search_albums
+              - navidrome_search_artists
+              - navidrome_get_song
+              - navidrome_get_album
+              - navidrome_get_artist
+              - navidrome_list_tag_values
+              - navidrome_get_tag_distribution
+              - navidrome_list_starred_items
+              - navidrome_list_top_rated
+              - navidrome_list_recently_played
+              - navidrome_list_most_played
+              - navidrome_list_playlists
+              - navidrome_get_playlist
+              - navidrome_get_playlist_tracks
+              - navidrome_get_song_playlists
+        - mcp:
+            server: { kind: RemoteMCPServer, name: navidrome }
+            requireApproval: true
+            tools:
+              - navidrome_create_playlist
+              - navidrome_update_playlist
+              - navidrome_add_tracks_to_playlist
+              - navidrome_reorder_playlist_track
+              - navidrome_remove_tracks_from_playlist

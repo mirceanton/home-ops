@@ -9,6 +9,7 @@ resources:
   - ./kagent-firefly
   - ./kagent-homeassistant
   - ./kagent-mikrotik
+  - ./kagent-navidrome
   - ./kagent-repo-engineer
   - ./kagent-streamarr
   - ./kagent-truenas

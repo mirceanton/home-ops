@@ -1,0 +1,456 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kagent-navidrome
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: kagent-navidrome
+  clientSecretRef: { create: false, name: kagent-navidrome-oidc }
+  definition:
+    name: Kagent Navidrome
+    description: Navidrome music curator agent gateway identity
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+    attributes:
+      access.token.lifespan: "86400"
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-model }
+spec:
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+  role: { name: model.qwen3.8-flash, clientId: agentgateway }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-search-all }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.search_all
+  definition: { description: Search the Navidrome library }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-search-all }
+spec:
+  roleRef: { name: kagent-navidrome-search-all }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-search-songs }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.search_songs
+  definition: { description: Search Navidrome songs }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-search-songs }
+spec:
+  roleRef: { name: kagent-navidrome-search-songs }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-search-albums }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.search_albums
+  definition: { description: Search Navidrome albums }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-search-albums }
+spec:
+  roleRef: { name: kagent-navidrome-search-albums }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-search-artists }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.search_artists
+  definition: { description: Search Navidrome artists }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-search-artists }
+spec:
+  roleRef: { name: kagent-navidrome-search-artists }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-get-song }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.get_song
+  definition: { description: Read Navidrome song details }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-get-song }
+spec:
+  roleRef: { name: kagent-navidrome-get-song }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-get-album }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.get_album
+  definition: { description: Read Navidrome album details }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-get-album }
+spec:
+  roleRef: { name: kagent-navidrome-get-album }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-get-artist }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.get_artist
+  definition: { description: Read Navidrome artist details }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-get-artist }
+spec:
+  roleRef: { name: kagent-navidrome-get-artist }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-list-tag-values }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.list_tag_values
+  definition: { description: List Navidrome tag values }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-list-tag-values }
+spec:
+  roleRef: { name: kagent-navidrome-list-tag-values }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-get-tag-distribution }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.get_tag_distribution
+  definition: { description: Read Navidrome tag distribution }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-get-tag-distribution }
+spec:
+  roleRef: { name: kagent-navidrome-get-tag-distribution }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-list-starred-items }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.list_starred_items
+  definition: { description: List starred Navidrome items }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-list-starred-items }
+spec:
+  roleRef: { name: kagent-navidrome-list-starred-items }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-list-top-rated }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.list_top_rated
+  definition: { description: List top-rated Navidrome items }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-list-top-rated }
+spec:
+  roleRef: { name: kagent-navidrome-list-top-rated }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-list-recently-played }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.list_recently_played
+  definition: { description: Read recent Navidrome listening activity }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-list-recently-played }
+spec:
+  roleRef: { name: kagent-navidrome-list-recently-played }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-list-most-played }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.list_most_played
+  definition: { description: Read most-played Navidrome items }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-list-most-played }
+spec:
+  roleRef: { name: kagent-navidrome-list-most-played }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-list-playlists }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.list_playlists
+  definition: { description: List Navidrome playlists }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-list-playlists }
+spec:
+  roleRef: { name: kagent-navidrome-list-playlists }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-get-playlist }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.get_playlist
+  definition: { description: Read Navidrome playlist metadata }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-get-playlist }
+spec:
+  roleRef: { name: kagent-navidrome-get-playlist }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-get-playlist-tracks }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.get_playlist_tracks
+  definition: { description: Read tracks from a Navidrome playlist }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-get-playlist-tracks }
+spec:
+  roleRef: { name: kagent-navidrome-get-playlist-tracks }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-get-song-playlists }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.get_song_playlists
+  definition: { description: Find Navidrome playlists that contain a track }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-get-song-playlists }
+spec:
+  roleRef: { name: kagent-navidrome-get-song-playlists }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-create-playlist }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.create_playlist
+  definition: { description: Create a Navidrome playlist }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-create-playlist }
+spec:
+  roleRef: { name: kagent-navidrome-create-playlist }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-update-playlist }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.update_playlist
+  definition: { description: Update Navidrome playlist metadata }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-update-playlist }
+spec:
+  roleRef: { name: kagent-navidrome-update-playlist }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-add-tracks }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.add_tracks_to_playlist
+  definition: { description: Add tracks to a Navidrome playlist }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-add-tracks }
+spec:
+  roleRef: { name: kagent-navidrome-add-tracks }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-reorder-track }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.reorder_playlist_track
+  definition: { description: Move a track within a Navidrome playlist }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-reorder-track }
+spec:
+  roleRef: { name: kagent-navidrome-reorder-track }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: kagent-navidrome-remove-tracks }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.navidrome.remove_tracks_from_playlist
+  definition: { description: Remove tracks from a Navidrome playlist }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: kagent-navidrome-remove-tracks }
+spec:
+  roleRef: { name: kagent-navidrome-remove-tracks }
+  subject:
+    serviceAccountRef: { name: kagent-navidrome }
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: kagent-navidrome-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-navidrome-oidc
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0"
+  target:
+    name: kagent-navidrome-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { external-secrets.io/type: webhook }
+      data:
+        client-id: kagent-navidrome
+        client-secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: kagent-navidrome-oidc
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: kagent-navidrome-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+  method: POST
+  headers: { Content-Type: application/x-www-form-urlencoded }
+  body: 'grant_type=client_credentials&client_id={{ index .oidc "client-id" | urlquery }}&client_secret={{ index .oidc "client-secret" | urlquery }}&scope=openid'
+  result: { jsonPath: "$" }
+  secrets:
+    - name: oidc
+      secretRef: { name: kagent-navidrome-oidc }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-navidrome-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: 12h
+  target:
+    name: kagent-navidrome-token
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ .access_token }}"
+        authorization: "Bearer {{ .access_token }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: kagent-navidrome-token
