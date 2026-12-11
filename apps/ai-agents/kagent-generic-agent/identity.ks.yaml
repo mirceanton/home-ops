@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-generic-agent-identity
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: ai-agents
+  path: ./apps/ai-agents/kagent-generic-agent/identity
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  dependsOn:
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: keycloak-homelab
+      namespace: security-system
+    - name: external-secrets-operator-cluster-secret-store
+      namespace: security-system
+    - name: agentgateway-app
+      namespace: ai-system
+  healthCheckExprs:
+    - apiVersion: keycloak.hostzero.com/v1beta1
+      kind: KeycloakClient
+      current: status.observedGeneration == metadata.generation && status.ready
+    - apiVersion: keycloak.hostzero.com/v1beta1
+      kind: KeycloakProtocolMapper
+      current: status.observedGeneration == metadata.generation && status.ready

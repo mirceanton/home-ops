@@ -144,3 +144,20 @@ spec:
   subject:
     existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
   roleRef: { name: agent-ai-agents-truenas }
+---
+# Harness model chats: the backend calls the hidden generic agent on behalf of the user.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata: { name: agent-ai-agents-generic-agent }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.generic-agent
+  definition: { description: Chat with models through the generic chat agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-generic-agent-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-generic-agent }

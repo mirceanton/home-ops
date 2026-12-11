@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kagent-generic-agent
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 30m
+  targetNamespace: ai-agents
+  path: ./apps/ai-agents/kagent-generic-agent/app
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  dependsOn:
+    - name: kagent-generic-agent-identity
+    - name: kagent
+      namespace: ai-system
+    - name: substrate
+      namespace: substrate-system
+    - name: agentgateway-models
+      namespace: ai-system
+    - name: agentgateway-mcps
+      namespace: ai-system
+    - name: utils-mcp
+      namespace: ai
+  healthCheckExprs:
+    - apiVersion: api.kagent.dev/v1alpha3
+      kind: Agent
+      current: >-
+        ['Ready', 'EgressPoliciesApplied'].all(t, status.conditions.exists(c,
+          c.type == t && c.status == 'True' && c.observedGeneration == metadata.generation))
+    - apiVersion: ate.dev/v1
+      kind: WorkerPool
+      current: status.readyReplicas == spec.replicas

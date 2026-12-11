@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakprotocolmapper_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakProtocolMapper
+metadata:
+  name: harness-aud-generic-agent
+spec:
+  name: aud-harness-generic-agent
+  clientRef: { name: "${APP}" }
+  definition:
+    protocol: openid-connect
+    protocolMapper: oidc-audience-mapper
+    config:
+      included.client.audience: harness-generic-agent
+      access.token.claim: "true"
+      id.token.claim: "false"
