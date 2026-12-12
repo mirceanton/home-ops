@@ -1,0 +1,55 @@
+---
+# Password of the `harness_usage` ClickHouse user: the Harness API reads the
+# usage rollups with it and creates their schema (database harness_usage).
+# Generated once in the cluster; the PushSecret publishes it to 1Password so the
+# harness ExternalSecret (namespace ai, apps/ai/harness/app/clickhouse.external-secret.yaml)
+# can read the same value.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: telemetry-clickhouse-harness
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: telemetry-clickhouse-harness
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: telemetry-clickhouse-harness
+    creationPolicy: Owner
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: telemetry-clickhouse-harness
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/pushsecret_v1alpha1.json
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: telemetry-clickhouse-harness
+spec:
+  refreshInterval: 1h
+  # Deleting this object must not delete the item harness reads.
+  deletionPolicy: None
+  updatePolicy: Replace
+  secretStoreRefs:
+    - name: onepassword
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: telemetry-clickhouse-harness
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: Harness - ClickHouse
+          property: password

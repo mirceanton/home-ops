@@ -1,0 +1,23 @@
+---
+# Backend config file (HARNESS_CONFIG), api only. Everything else is environment.
+# usage_model_prices: USD per million tokens, keyed by the model alias clients
+# request on the gateway (the AgentgatewayModel name). Applied at query time to
+# Usage on Profile, so a change re-prices history. The models run on subscription
+# "token plan" endpoints, so there is no per-token invoice: 0 means "not priced"
+# (tokens still count, cost shows 0). Put in the rates you want spend estimated at.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: harness-config
+data:
+  harness.yaml: |
+    usage_model_prices:
+      deepseek-v4.1-flash: { input_per_million: 0, output_per_million: 0 }
+      deepseek-v4-pro:     { input_per_million: 0, output_per_million: 0 }
+      glm-5.2:             { input_per_million: 0, output_per_million: 0 }
+      glm-5.3:             { input_per_million: 0, output_per_million: 0 }
+      qwen3.7-plus:        { input_per_million: 0, output_per_million: 0 }
+      qwen3.8-flash:       { input_per_million: 0, output_per_million: 0 }
+      qwen3.8-max:         { input_per_million: 0, output_per_million: 0 }
+      qwen4-max:           { input_per_million: 0, output_per_million: 0 }
+      qwen4-35b-a3b-compact: { input_per_million: 0, output_per_million: 0 }

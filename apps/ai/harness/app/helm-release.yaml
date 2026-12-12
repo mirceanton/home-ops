@@ -85,8 +85,8 @@ spec:
         # env-referenced Secret EXCEPT branding (the backend re-reads it live
         # with a 5s cache — a restart on every edit would defeat that).
         annotations:
-          configmap.reloader.stakater.com/reload: "harness-connected-apps"
-          secret.reloader.stakater.com/reload: "harness-pushover,harness-github-app,harness-postgres-app,harness-credentials-key,harness-extauth,harness-attachments,harness-oidc-secret,harness-session"
+          configmap.reloader.stakater.com/reload: "harness-connected-apps,harness-config"
+          secret.reloader.stakater.com/reload: "harness-clickhouse,harness-pushover,harness-github-app,harness-postgres-app,harness-credentials-key,harness-extauth,harness-attachments,harness-oidc-secret,harness-session"
         serviceAccount:
           identifier: harness
         pod:
@@ -166,6 +166,13 @@ spec:
               HARNESS_BRANDING_DIR: /config/branding
               HARNESS_PUSHOVER_TOKEN_FILE: /config/pushover/token
               HARNESS_PUSHOVER_USER_KEY_FILE: /config/pushover/user-key
+              HARNESS_CONFIG: /config/harness/harness.yaml
+              # Usage rollups (T30): ClickHouse HTTP interface of the telemetry cluster.
+              HARNESS_CLICKHOUSE_URL: "http://clickhouse-telemetry.monitoring-system.svc.cluster.local:8123"
+              HARNESS_CLICKHOUSE_USER: harness_usage
+              HARNESS_CLICKHOUSE_PASSWORD:
+                valueFrom:
+                  secretKeyRef: { name: harness-clickhouse, key: password, optional: true } # usage reports are off until it exists
               OTEL_EXPORTER_OTLP_ENDPOINT: "http://telemetry-collector.monitoring-system.svc.cluster.local:4318"
               OTEL_SERVICE_NAME: harness-api
             ports:
@@ -406,6 +413,14 @@ spec:
           api:
             app:
               - path: /config/branding
+                readOnly: true
+      config:
+        type: configMap
+        name: harness-config
+        advancedMounts:
+          api:
+            app:
+              - path: /config/harness
                 readOnly: true
       connected-apps:
         type: configMap
