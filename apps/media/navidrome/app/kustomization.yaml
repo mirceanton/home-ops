@@ -6,3 +6,4 @@ resources:
   - ./helm-release.yaml
   - ./oci-repository.yaml
   - ./grafana-dashboard.yaml
+  - ./extauth-secret.yaml

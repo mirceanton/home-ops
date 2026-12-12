@@ -1,66 +1,35 @@
 ---
-#? Alias Service matching the name the MCP server's allowedHosts already expects
-#? (settings.json allows navidrome-mcp.media...:3000, but the HelmRelease names
-#? the Service navidrome-mcp-server). Host-validating upstreams reject any other
-#? Host header, so AgentGateway's navidrome target points here.
-apiVersion: v1
-kind: Service
-metadata:
-  name: navidrome-mcp
-spec:
-  selector:
-    app.kubernetes.io/name: navidrome-mcp-server
-  ports:
-    - name: http
-      port: 3000
-      protocol: TCP
-      targetPort: 3000
-
----
+# User-mode Navidrome route (S7): the gateway swaps the caller's Keycloak JWT
+# for that user's own Navidrome API key via the harness credential hook (T25)
+# before every request. Mirrors firefly-user. Replaces the old shared-account
+# blakeem server and its /mcp/navidrome route.
+#
+# The target is named subsonic-user (not navidrome): the harness reads credential
+# modes per target name, and two backends sharing one target would collide.
+# Tools are therefore prefixed subsonic-user_* on this route.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
-  name: navidrome-mcp
+  name: subsonic-user-mcp
 spec:
   mcp:
     prefixMode: Always
     failureMode: FailOpen
     targets:
-      - name: navidrome
+      - name: subsonic-user
         static:
-          host: navidrome-mcp.media.svc.cluster.local
-          port: 3000
+          host: subsonic-mcp.media.svc.cluster.local
+          port: 8080
           path: /mcp
           protocol: StreamableHTTP
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayPolicy
-metadata:
-  name: navidrome-mcp
-spec:
-  targetRefs:
-    - group: agentgateway.dev
-      kind: AgentgatewayBackend
-      name: navidrome-mcp
-  backend:
-    mcp:
-      authorization:
-        action: Allow
-        policy:
-          matchExpressions:
-            - >-
-              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
-              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: navidrome-mcp
+  name: subsonic-user-mcp
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -72,48 +41,74 @@ spec:
     - matches:
         - path:
             type: Exact
-            value: /mcp/navidrome
+            value: /mcp/subsonic-user
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
-          name: navidrome-mcp
+          name: subsonic-user-mcp
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
-  name: navidrome-mcp-host-rewrite
+  name: subsonic-user-mcp
 spec:
   targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: navidrome-mcp
-  traffic:
-    hostRewrite:
-      mode: Auto
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRole
-metadata:
-  name: agentgateway-mcp-navidrome
-spec:
-  clusterRealmRef: { name: homelab-utils }
-  name: mcp.navidrome
-  definition:
-    description: All tools of the navidrome MCP server
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: agentgateway-mcp-navidrome-ai
-spec:
-  roleRef: { name: agentgateway-mcp-navidrome }
-  subject:
-    existingGroup:
-      clusterRealmRef: { name: homelab-utils }
-      path: /media
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: subsonic-user-mcp
+  backend:
+    extAuth:
+      backendRef:
+        group: ""
+        kind: Service
+        name: harness-credentials
+        namespace: ai
+        port: 8082
+      # Never FailOpen: the call would reach Navidrome with no user credential.
+      failureMode: FailClosed
+      cache:
+        # One entry per user; this policy guards exactly one backend and the
+        # hook path is constant, so jwt.sub alone is a safe key.
+        key: ["jwt.sub"]
+        # The hook decides: 30s for grants, 0s for denials.
+        ttl: "duration(extauthz.cache_ttl)"
+      http:
+        path: '"/check/subsonic-user"'
+        addRequestHeaders:
+          # CEL cannot read Secrets; Flux substitutes this from the
+          # navidrome-mcp-extauth Secret (postBuild.substituteFrom in
+          # mcp.ks.yaml).
+          x-secret: '"${HARNESS_EXTAUTH_SECRET}"'
+          x-sub: "jwt.sub"
+          x-azp: "jwt.azp"
+          x-act: 'has(jwt.act) ? jwt.act.sub : ""'
+          x-mcp-method: '"mcp-method" in request.headers ? request.headers["mcp-method"] : ""'
+          x-mcp-tool: 'has(mcp.tool.name) ? mcp.tool.name : ""'
+        responseMetadata:
+          cache_ttl: 'response.headers["x-cache-ttl"]'
+        allowedRequestHeaders: []
+        allowedResponseHeaders: [authorization]
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          # The caller's own mcp.navidrome role (group /media, keycloak.yaml)
+          # gates the route. The generic "mcp.<target>" pattern would demand
+          # mcp.subsonic-user, so the role is named explicitly (as firefly-user
+          # does). The static allowlist is every tool of the server except the
+          # destructive or noisy ones: delete_playlist (whole-playlist delete),
+          # scrobble (play counts / now-playing), set_rating, star, unstar.
+          # Keep in sync with src/tools/*.ts in mirceanton/subsonic-mcp.
+          matchExpressions:
+            - >-
+              "mcp.navidrome" in jwt.realm_access.roles &&
+              mcp.tool.name in [
+                "ping", "get_user", "search", "get_song", "get_album", "get_artist",
+                "get_genres", "get_music_directory", "get_top_songs", "get_similar_songs",
+                "get_now_playing", "get_play_queue", "get_starred", "get_random_songs",
+                "get_songs_by_genre", "get_album_list", "get_music_profile",
+                "recommend_similar_songs", "get_playlists", "get_playlist", "get_song_playlists",
+                "create_playlist", "update_playlist", "reorder_playlist_track"
+              ]
