@@ -1,0 +1,85 @@
+---
+# The limiter only accepts RLS gRPC from the AgentGateway pods (same namespace).
+# Kubelet probes are exempt from NetworkPolicy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ratelimit-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: ratelimit
+      app.kubernetes.io/controller: ratelimit
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+      ports:
+        - protocol: TCP
+          port: 8081
+
+---
+# The limiter only talks to its Dragonfly counter store and cluster DNS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ratelimit-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: ratelimit
+      app.kubernetes.io/controller: ratelimit
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: ratelimit-dragonfly
+      ports:
+        - protocol: TCP
+          port: 6379
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+# Dragonfly accepts Redis traffic from the limiter and metrics scrapes from vmsingle
+# (the dragonfly component's PodMonitor selects the admin port on the pod).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ratelimit-dragonfly
+spec:
+  podSelector:
+    matchLabels:
+      app: ratelimit-dragonfly
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: ratelimit
+      ports:
+        - protocol: TCP
+          port: 6379
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vmsingle
+      ports:
+        - protocol: TCP
+          port: 9999

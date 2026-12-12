@@ -1,0 +1,64 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+# T31: per-user LLM token budgets on the llm listener. Counters live in the ratelimit
+# service (Envoy RLS gRPC) backed by ratelimit-dragonfly; the limits themselves are in
+# apps/ai-system/ratelimit/app/configmap.yaml:
+#   - 2,000,000 tokens per UTC day        (descriptor key jwt.sub)
+#   - 30,000,000 tokens per calendar month (descriptor key jwt.sub.month)
+# Both descriptors key on the user's jwt.sub, so every user — admins included — gets
+# their own budget. Per-user overrides: exact-value descriptors in that ConfigMap.
+#
+# failureMode: FailOpen — budgets are a cost guard, not a security boundary. JWT
+# authentication and authorization still apply independently, and usage is still recorded
+# to ClickHouse, so a Dragonfly or limiter outage must not stop chats; the worst case is
+# unmetered usage during the outage, which telemetry makes visible. Token costs are
+# charged after the response completes, so the cap is soft by at most one request anyway.
+#
+# MERGE GATE: only merge once the Kagent agents' flip to tokenPassthrough ModelConfigs is
+# live. Until then agents call with their own service-account tokens and the budgets
+# would key on agent subs instead of user subs.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: llm-token-budgets
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: llm
+  traffic:
+    rateLimit:
+      global:
+        domain: agentgateway
+        failureMode: FailOpen
+        backendRef:
+          name: ratelimit
+          port: 8081
+        descriptors:
+          - unit: Tokens
+            entries:
+              - name: jwt.sub
+                expression: 'has(jwt.sub) ? jwt.sub : "unknown"'
+          - unit: Tokens
+            entries:
+              - name: jwt.sub.month
+                expression: 'has(jwt.sub) ? jwt.sub : "unknown"'
+
+    # The Envoy reference ratelimit server sends an empty 429 body (it never sets the RLS
+    # raw_body field), and Kagent agents surface model 429s as error text only — so the
+    # harness cannot classify BUDGET_REACHED from headers. Rewrite the limiter's denial
+    # body here: response transformations also run on gateway-local error responses
+    # (agentgateway ResponsePolicies::apply), and a null result leaves the body untouched.
+    # The expression matches only limiter denials: 429 + x-ratelimit-* headers + no
+    # content-type. Upstream provider 429s always carry a content-type, and normal
+    # (incl. streaming) responses fail the first clause, so nothing else is rewritten
+    # and no response body buffering is triggered.
+    transformation:
+      response:
+        body: >-
+          response.code == 429
+          && "x-ratelimit-limit" in response.headers
+          && !("content-type" in response.headers)
+          ? {"error": {"message": "budget_reached: LLM token budget exhausted for this user", "type": "budget_reached", "code": "budget_reached"}}
+          : null
