@@ -33,6 +33,7 @@ spec:
   url: https://github.com/mirceanton/home-ops-agents.git
   ref:
     branch: main
+    commit: b75e039e2eb621df17e7209fa8ab54c1291fd7b2
   provider: github
   secretRef:
     name: home-ops-agents-github-app
@@ -54,7 +55,5 @@ spec:
     kind: GitRepository
     name: home-ops-agents
   dependsOn:
-    - name: flux-system
-      namespace: flux-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
