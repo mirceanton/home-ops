@@ -17,5 +17,5 @@ data:
     backgroundColor: "#0e1116"
     features:
       inbox: true
-      automations: false
+      automations: true
       voice: false
