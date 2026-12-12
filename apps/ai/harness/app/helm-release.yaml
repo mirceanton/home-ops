@@ -282,8 +282,10 @@ spec:
             # Catalog + icons: Agent CRDs in HARNESS_AGENT_NAMESPACES. A Role in
             # ai-agents would be narrower, but app-template creates RBAC in the
             # release namespace only; read-only cluster-wide is the trade-off.
+            # RemoteMCPServers: the connected-apps pre-flight check (0.5.1) reads
+            # spec.tokenPassthrough/url to map agents to user-mode gateway servers.
             - apiGroups: [api.kagent.dev]
-              resources: [agents]
+              resources: [agents, remotemcpservers]
               verbs: [get, list, watch]
             # Access API (T32, wired by T33): lists these cluster-wide.
             - apiGroups: [agentgateway.dev]
