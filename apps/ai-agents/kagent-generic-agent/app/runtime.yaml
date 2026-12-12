@@ -27,7 +27,7 @@ metadata:
 spec:
   byo: {}
   workload:
-    # Substrate resolves the v0.3.0 OCI index for the node architecture.
+    # Substrate resolves the v0.3.1 OCI index for the node architecture.
     image: ghcr.io/mirceanton/a2a-harness/generic-agent:0.3.1@sha256:c0615308b1887ed7427cfd022a800189287cde69edf6ba3652dd80e9799fd65d
     command: [harness-generic-agent, serve, --host, 0.0.0.0, --port, "8080"]
   env:
