@@ -13,27 +13,39 @@ spec:
     baseUrl: https://llm-gw.home.mirceanton.com/v1
     apiFormat: chatCompletions
 ---
+# User-mode Firefly (S7): the runtime forwards the CALLER's user JWT, and the
+# gateway's credential hook swaps it for that user's own Firefly PAT. No static
+# headers (an Authorization entry in headersFrom is rejected with passthrough),
+# and discovery is disabled because the controller has no caller token. The
+# agent's tool.firefly.* roles no longer apply to this route; the gateway's
+# route-level allowlist (finance/firefly/mcp/agentgateway-user.yaml) replaces
+# them. Tools are prefixed firefly-user_* (the gateway target name).
 apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer
-metadata: { name: firefly }
+metadata:
+  name: firefly
+  labels:
+    kagent.dev/discovery: disabled
 spec:
-  description: Firefly III via AgentGateway (per-tool roles; no delete tools)
+  description: Firefly III as the calling user (own PAT; route allowlist, no delete tools)
   protocol: STREAMABLE_HTTP
-  url: https://mcp-gw.home.mirceanton.com/mcp/firefly
-  headersFrom:
-    - name: Authorization
-      valueFrom: { type: Secret, name: kagent-firefly-token, key: authorization }
+  url: https://mcp-gw.home.mirceanton.com/mcp/firefly-user
+  tokenPassthrough: true
 ---
+# Same origin as firefly-user, so it must pass the user token too (Kagent
+# rejects mixing passthrough and static-header servers on one origin). Users
+# already hold mcp.utils through the /ai group.
 apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer
-metadata: { name: utils }
+metadata:
+  name: utils
+  labels:
+    kagent.dev/discovery: disabled
 spec:
   description: Date/time and exact decimal calculator via AgentGateway
   protocol: STREAMABLE_HTTP
   url: https://mcp-gw.home.mirceanton.com/mcp/utils
-  headersFrom:
-    - name: Authorization
-      valueFrom: { type: Secret, name: kagent-firefly-token, key: authorization }
+  tokenPassthrough: true
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
@@ -43,8 +55,9 @@ spec:
   template:
     inline:
       description: >-
-        Personal finance assistant for Firefly III on a local model. Reads freely;
-        every change (categorising, budgets, bills, rules) waits for approval. Never deletes.
+        Personal finance assistant for Firefly III on a local model, acting as the
+        signed-in user with their own Firefly connection. Reads freely; every change
+        (categorising, budgets, bills, rules) waits for approval. Never deletes.
       modelConfig: { name: firefly }
       systemPromptFrom: { name: kagent-firefly-prompt, key: prompt.md }
       tools:
@@ -61,43 +74,43 @@ spec:
         - mcp:
             server: { kind: RemoteMCPServer, name: firefly }
             tools:
-              - firefly_get_summary
-              - firefly_get_net_worth_summary
-              - firefly_get_accounts
-              - firefly_search_accounts
-              - firefly_get_account_transactions
-              - firefly_get_transactions
-              - firefly_get_transaction
-              - firefly_search_transactions
-              - firefly_get_budgets
-              - firefly_get_budget_limits
-              - firefly_get_categories
-              - firefly_get_tags
-              - firefly_get_bills
-              - firefly_get_recurring
-              - firefly_get_piggy_banks
-              - firefly_get_insight_expenses
-              - firefly_get_insight_expenses_by_budget
-              - firefly_get_insight_expenses_no_category
-              - firefly_get_insight_expenses_total
-              - firefly_get_insight_income_total
-              - firefly_get_rules
-              - firefly_test_rule
+              - firefly-user_get_summary
+              - firefly-user_get_net_worth_summary
+              - firefly-user_get_accounts
+              - firefly-user_search_accounts
+              - firefly-user_get_account_transactions
+              - firefly-user_get_transactions
+              - firefly-user_get_transaction
+              - firefly-user_search_transactions
+              - firefly-user_get_budgets
+              - firefly-user_get_budget_limits
+              - firefly-user_get_categories
+              - firefly-user_get_tags
+              - firefly-user_get_bills
+              - firefly-user_get_recurring
+              - firefly-user_get_piggy_banks
+              - firefly-user_get_insight_expenses
+              - firefly-user_get_insight_expenses_by_budget
+              - firefly-user_get_insight_expenses_no_category
+              - firefly-user_get_insight_expenses_total
+              - firefly-user_get_insight_income_total
+              - firefly-user_get_rules
+              - firefly-user_test_rule
         # Anything that alters data pauses for explicit approval of the exact call.
         - mcp:
             server: { kind: RemoteMCPServer, name: firefly }
             requireApproval: true
             tools:
-              - firefly_update_transaction
-              - firefly_bulk_update_transactions
-              - firefly_create_transaction
-              - firefly_create_category
-              - firefly_create_tag
-              - firefly_create_budget
-              - firefly_update_budget
-              - firefly_create_budget_limit
-              - firefly_update_budget_limit
-              - firefly_create_bill
-              - firefly_update_bill
-              - firefly_create_rule
-              - firefly_trigger_rule
+              - firefly-user_update_transaction
+              - firefly-user_bulk_update_transactions
+              - firefly-user_create_transaction
+              - firefly-user_create_category
+              - firefly-user_create_tag
+              - firefly-user_create_budget
+              - firefly-user_update_budget
+              - firefly-user_create_budget_limit
+              - firefly-user_update_budget_limit
+              - firefly-user_create_bill
+              - firefly-user_update_bill
+              - firefly-user_create_rule
+              - firefly-user_trigger_rule

@@ -8,3 +8,4 @@ resources:
   - ./external-secret.yaml
 
   - ./agentgateway.yaml
+  - ./agentgateway-user.yaml

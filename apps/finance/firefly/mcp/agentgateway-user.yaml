@@ -1,0 +1,146 @@
+---
+# User-mode Firefly route (Checkpoint 5, S7): the same fireflyiii-mcp Service as
+# the agent-mode route, but the gateway swaps the caller's Keycloak JWT for that
+# user's own Firefly PAT via the harness credential hook (T25) before every
+# request. The static-PAT route /mcp/firefly above is untouched (Hermes and
+# other bot callers keep using it).
+#
+# The target is named firefly-user (not firefly): the harness reads credential
+# modes per target name, and two backends sharing one target would collide.
+# Tools are therefore prefixed firefly-user_* on this route.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: firefly-user-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    # FailOpen is upstream-error tolerance only; credential lookup below is
+    # FailClosed, so a call never reaches Firefly without the user's PAT.
+    failureMode: FailOpen
+    targets:
+      - name: firefly-user
+        static:
+          host: firefly-mcp-server.finance.svc.cluster.local
+          port: 3000
+          path: /
+          protocol: StreamableHTTP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: firefly-user-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai-system
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/firefly-user
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: firefly-user-mcp
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: firefly-user-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: firefly-user-mcp
+  backend:
+    extAuth:
+      backendRef:
+        group: ""
+        kind: Service
+        name: harness-credentials
+        namespace: ai
+        port: 8082
+      # Never FailOpen: the call would reach Firefly with no user credential.
+      failureMode: FailClosed
+      cache:
+        # One entry per user; this policy guards exactly one backend and the
+        # hook path is constant, so jwt.sub alone is a safe key.
+        key: ["jwt.sub"]
+        # The hook decides: 30s for grants, 0s for denials (a user who just
+        # connected is not stuck on a cached 403).
+        ttl: "duration(extauthz.cache_ttl)"
+      http:
+        path: '"/check/firefly-user"'
+        addRequestHeaders:
+          # CEL cannot read Secrets; Flux substitutes this from the
+          # firefly-mcp-extauth Secret (postBuild.substituteFrom in mcp.ks.yaml).
+          x-secret: '"${HARNESS_EXTAUTH_SECRET}"'
+          x-sub: "jwt.sub"
+          x-azp: "jwt.azp"
+          x-act: 'has(jwt.act) ? jwt.act.sub : ""'
+          x-mcp-method: '"mcp-method" in request.headers ? request.headers["mcp-method"] : ""'
+          x-mcp-tool: 'has(mcp.tool.name) ? mcp.tool.name : ""'
+        responseMetadata:
+          cache_ttl: 'response.headers["x-cache-ttl"]'
+        # Forwards only the caller's Authorization (which the hook ignores and
+        # the grant overwrites); client-sent x-sub/x-secret never pass through.
+        allowedRequestHeaders: []
+        allowedResponseHeaders: [authorization]
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          # The caller's own mcp.firefly-user role (group /ai) gates the route.
+          # With tokenPassthrough the agent's tool.firefly.* roles no longer
+          # apply, so this static allowlist replaces them: exactly the 35 tools
+          # of the firefly agent, no delete_* tools. Keep in sync with
+          # apps/ai-agents/kagent-firefly/app/agent.yaml.
+          matchExpressions:
+            - >-
+              "mcp.firefly-user" in jwt.realm_access.roles &&
+              mcp.tool.name in [
+                "get_summary", "get_net_worth_summary", "get_accounts", "search_accounts",
+                "get_account_transactions", "get_transactions", "get_transaction", "search_transactions",
+                "get_budgets", "get_budget_limits", "get_categories", "get_tags",
+                "get_bills", "get_recurring", "get_piggy_banks",
+                "get_insight_expenses", "get_insight_expenses_by_budget", "get_insight_expenses_no_category",
+                "get_insight_expenses_total", "get_insight_income_total", "get_rules", "test_rule",
+                "update_transaction", "bulk_update_transactions", "create_transaction",
+                "create_category", "create_tag", "create_budget", "update_budget",
+                "create_budget_limit", "update_budget_limit", "create_bill", "update_bill",
+                "create_rule", "trigger_rule"
+              ]
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-firefly-user
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.firefly-user
+  definition:
+    description: Firefly MCP tools as the calling user (own PAT; route allowlist applies)
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-firefly-user-ai
+spec:
+  roleRef: { name: agentgateway-mcp-firefly-user }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /ai

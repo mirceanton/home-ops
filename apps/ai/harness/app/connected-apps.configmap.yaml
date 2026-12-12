@@ -1,0 +1,26 @@
+---
+# Connected-apps catalog (T24): which apps users can connect on Profile ->
+# Connected apps, and which user-mode MCP servers each app serves. Mounted on
+# the api and the worker (HARNESS_CONNECTED_APPS_FILE); the worker needs it for
+# the upstream-401 expiry check. Strict format: unknown keys are startup errors.
+# The credential mode itself is read from the AgentGateway policies in Git; the
+# catalog only says which app serves a user-mode server (CrossCheck at startup).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: harness-connected-apps
+data:
+  connected-apps.yaml: |
+    apps:
+      - id: firefly
+        name: Firefly III
+        description: Your budgets, bills and transactions in Firefly III
+        credentialType: TOKEN
+        mcpServers: [firefly-user]
+        authScheme: Bearer
+        test:
+          # Firefly's /api/* route bypasses the Keycloak OIDC proxy (the mobile
+          # app rule), so a personal access token authenticates directly.
+          url: https://firefly.home.mirceanton.com/api/v1/about/user
+          # No accountField: Firefly nests the account under data.attributes and
+          # accountField only reads top-level string fields.

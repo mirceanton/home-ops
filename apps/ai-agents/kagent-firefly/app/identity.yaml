@@ -1,8 +1,10 @@
 ---
 # Identity for the Firefly agent: a Keycloak service-account client whose access
-# token authenticates both the model call (llm-gw) and the Firefly MCP (mcp-gw).
-# Grants are per tool (no broad mcp.firefly): AgentGateway hides and refuses every
-# Firefly tool not listed here, including all delete_* tools.
+# token authenticates the model call (llm-gw). The MCP calls pass the CALLER's
+# user token through (S7), so the tool.firefly.* roles below no longer govern
+# the agent's own Firefly calls: the user-mode route's static allowlist
+# (finance/firefly/mcp/agentgateway-user.yaml) replaces them. They are kept for
+# the static /mcp/firefly route, which still authorizes per tool.
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakClient
 metadata:

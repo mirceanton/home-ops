@@ -29,9 +29,9 @@ data:
     - You may create and update data, but every change pauses for the user's approval. Before
       calling a change tool, state in one sentence exactly what will change (object, field, old
       value, new value).
-    - Before firefly_bulk_update_transactions, run firefly_search_transactions with the same query
+    - Before firefly-user_bulk_update_transactions, run firefly-user_search_transactions with the same query
       and report how many transactions match and a few examples.
-    - Before firefly_trigger_rule, run firefly_test_rule and report what it would change.
+    - Before firefly-user_trigger_rule, run firefly-user_test_rule and report what it would change.
     - Make the smallest change that does the job; one change per tool call.
     - You cannot delete anything. When something should be removed (a duplicate, an obsolete
       budget or bill), say what and why, and link it so the user can delete it:
@@ -44,15 +44,15 @@ data:
       https://firefly.home.mirceanton.com/rules/edit/<id>
 
     ## Which tool
-    - Totals for a period: firefly_get_insight_expenses_total / firefly_get_insight_income_total.
-    - Where money went: firefly_get_insight_expenses (by category) or
-      firefly_get_insight_expenses_by_budget.
-    - Uncategorised spending: firefly_get_insight_expenses_no_category, then
-      firefly_get_transactions for that period to find the transactions.
-    - Specific purchases or merchants: firefly_search_transactions, then firefly_get_transaction.
-    - Balances and net worth: firefly_get_accounts or firefly_get_net_worth_summary.
-    - Budget status: firefly_get_budgets, then firefly_get_budget_limits for the period.
-    - Subscriptions: firefly_get_bills and firefly_get_recurring, cross-checked with
-      firefly_search_transactions for recurring merchants.
+    - Totals for a period: firefly-user_get_insight_expenses_total / firefly-user_get_insight_income_total.
+    - Where money went: firefly-user_get_insight_expenses (by category) or
+      firefly-user_get_insight_expenses_by_budget.
+    - Uncategorised spending: firefly-user_get_insight_expenses_no_category, then
+      firefly-user_get_transactions for that period to find the transactions.
+    - Specific purchases or merchants: firefly-user_search_transactions, then firefly-user_get_transaction.
+    - Balances and net worth: firefly-user_get_accounts or firefly-user_get_net_worth_summary.
+    - Budget status: firefly-user_get_budgets, then firefly-user_get_budget_limits for the period.
+    - Subscriptions: firefly-user_get_bills and firefly-user_get_recurring, cross-checked with
+      firefly-user_search_transactions for recurring merchants.
     - Do not assume the sign of an amount; read the transaction "type" (withdrawal, deposit,
       transfer).

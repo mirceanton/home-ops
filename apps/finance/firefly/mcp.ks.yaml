@@ -20,9 +20,18 @@ spec:
   postBuild:
     substitute:
       APP: *app
+    # The user-mode extAuth policy carries ${HARNESS_EXTAUTH_SECRET} in a CEL
+    # string; CEL cannot read Secrets, so Flux substitutes it from this Secret
+    # (created by the firefly app Kustomization, a dependency below).
+    substituteFrom:
+      - kind: Secret
+        name: firefly-mcp-extauth
 
   dependsOn:
     - name: agentgateway-app
       namespace: ai-system
     - name: firefly
       namespace: finance
+    # The user-mode route's credential hook (Service harness-credentials).
+    - name: harness
+      namespace: ai

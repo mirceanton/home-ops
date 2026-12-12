@@ -9,8 +9,12 @@ resources:
   - ./attachments.external-secret.yaml
   - ./pushover.external-secret.yaml
   - ./session-secret.yaml
+  - ./credentials-secret.yaml
+  - ./extauth-secret.yaml
+  - ./connected-apps.configmap.yaml
   - ./branding.configmap.yaml
   - ./network-policy.yaml
+  - ./credential-service.yaml
   - ./backend-traffic-policy.yaml
 
 # Patches database resources injected by components/cnpg at the Kustomization
