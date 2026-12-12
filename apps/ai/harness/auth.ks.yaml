@@ -37,7 +37,7 @@ spec:
       KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
 
   dependsOn:
-    - name: kagent-generic-agent-identity
+    - name: agents-repo-kagent-generic-agent-identity
       namespace: ai-agents
     - name: agentgateway-app
       namespace: ai-system
