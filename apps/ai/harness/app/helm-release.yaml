@@ -172,7 +172,7 @@ spec:
               HARNESS_CLICKHOUSE_USER: harness_usage
               HARNESS_CLICKHOUSE_PASSWORD:
                 valueFrom:
-                  secretKeyRef: { name: harness-clickhouse, key: password, optional: true } # usage reports are off until it exists
+                  secretKeyRef: { name: harness-clickhouse, key: password }
               OTEL_EXPORTER_OTLP_ENDPOINT: "http://telemetry-collector.monitoring-system.svc.cluster.local:4318"
               OTEL_SERVICE_NAME: harness-api
             ports:
