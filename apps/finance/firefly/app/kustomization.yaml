@@ -6,4 +6,5 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./external-secret.yaml
+  - ./extauth-secret.yaml
   - ./oidc.yaml

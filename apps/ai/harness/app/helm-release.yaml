@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: 0.4.3@sha256:924a9252028e7b4cc86aeaa6a16cab852ce6d8d79d23089f3ae88d8cd4d26f46
+              tag: 0.5.0@sha256:2b5ccdca20bdae86b6dc9dab70debfb63ea090df429b37d20460135c1ad666c6
             probes:
               liveness: &frontend-probe
                 enabled: true
@@ -92,7 +92,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.4.3@sha256:b55874091908a3a6d5724c92d63a6e1719d3ea1cd4f4bf29fcd8a34e4015315f
+              tag: &backend-tag 0.5.0@sha256:11ccdf9cf79924ba280a60cf29906c813bca88f11218e4e8bafd947133acbf45
             args: ["api"]
             env:
               TZ: Europe/Bucharest
@@ -109,7 +109,22 @@ spec:
               HARNESS_AGENT_NAMESPACES: ai-agents
               HARNESS_GENERIC_AGENT: ai-agents/generic-agent
               HARNESS_GENERIC_MODELS: '[{"id":"deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash"},{"id":"qwen3.8-flash","name":"Qwen 3.8 Flash"}]'
-              HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"}]'
+              HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"},{"id":"firefly-user","name":"Firefly III (as you)","description":"Your Firefly III budgets and transactions","credentialMode":"user"}]'
+              # Connected apps (T24): the KEK encrypts stored tokens; the catalog
+              # lists the connectable apps. Both api and worker need them (the
+              # worker runs the re-wrap job and the upstream-401 expiry check).
+              HARNESS_CREDENTIALS_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-credentials-key, key: CREDENTIALS_KEY }
+              HARNESS_CONNECTED_APPS_FILE: /config/connected-apps/connected-apps.yaml
+              # Credential hook (T25): AgentGateway calls /check/{server} here
+              # before every request to a user-mode MCP server. API pods only;
+              # exposed solely through the harness-credentials Service.
+              HARNESS_EXTAUTH_SECRET:
+                valueFrom:
+                  secretKeyRef: { name: harness-extauth, key: HARNESS_EXTAUTH_SECRET }
+              HARNESS_EXTAUTH_ADDRESS: ":8082"
+              HARNESS_PUBLIC_URL: "https://harness.home.mirceanton.com"
               HARNESS_S3_ENDPOINT: https://s3.eu-central-003.backblazeb2.com
               HARNESS_S3_REGION: eu-central-003
               HARNESS_S3_BUCKET: mirceanton-harness-attachments
@@ -138,6 +153,10 @@ spec:
               HARNESS_PUSHOVER_USER_KEY_FILE: /config/pushover/user-key
               OTEL_EXPORTER_OTLP_ENDPOINT: "http://telemetry-collector.monitoring-system.svc.cluster.local:4318"
               OTEL_SERVICE_NAME: harness-api
+            ports:
+              - name: hook
+                containerPort: 8082
+                protocol: TCP
             probes:
               liveness: &api-probe
                 enabled: true
@@ -210,6 +229,12 @@ spec:
               HARNESS_SESSION_KEY:
                 valueFrom:
                   secretKeyRef: { name: harness-session, key: SESSION_KEY }
+              # The worker runs the credentials re-wrap job and the upstream-401
+              # expiry check, so it needs the KEK and the catalog too (no hook).
+              HARNESS_CREDENTIALS_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-credentials-key, key: CREDENTIALS_KEY }
+              HARNESS_CONNECTED_APPS_FILE: /config/connected-apps/connected-apps.yaml
               HARNESS_PUSHOVER_TOKEN_FILE: /config/pushover/token
               HARNESS_PUSHOVER_USER_KEY_FILE: /config/pushover/user-key
               OTEL_EXPORTER_OTLP_ENDPOINT: "http://telemetry-collector.monitoring-system.svc.cluster.local:4318"
@@ -337,6 +362,18 @@ spec:
           api:
             app:
               - path: /config/branding
+                readOnly: true
+      connected-apps:
+        type: configMap
+        name: harness-connected-apps
+        advancedMounts:
+          api:
+            app:
+              - path: /config/connected-apps
+                readOnly: true
+          worker:
+            app:
+              - path: /config/connected-apps
                 readOnly: true
       nginx-cache:
         type: emptyDir

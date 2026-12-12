@@ -7,3 +7,7 @@ spec:
   definition:
     attributes:
       post.logout.redirect.uris: https://harness.home.mirceanton.com/
+      # User JWTs are forwarded to MCP gateways (tokenPassthrough agents) and
+      # kept for the whole turn; the realm default of 300s expires mid-turn on
+      # slow local models. 15 minutes client-level, not realm-wide (S7).
+      access.token.lifespan: "900"

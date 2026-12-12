@@ -3,6 +3,9 @@
 # the per-app machine clients, tokens minted through this client carry the
 # logged-in user's identity and group roles, so gateway audit/RBAC see the
 # person, not a service account.
+# Two flows: device flow (model-call plugins) and authorization code + PKCE
+# (opencode's MCP OAuth against mcp-gw user-mode routes, S7 F2). The fixed
+# loopback redirect must match opencode's callback_port exactly.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakClient
@@ -13,14 +16,18 @@ spec:
   clientId: agentgateway-cli
   definition:
     name: AgentGateway CLI
-    description: Device-flow user login for local AI clients (OpenCode, Claude Code)
+    description: User login for local AI clients (OpenCode, Claude Code) device flow and MCP OAuth
     protocol: openid-connect
     publicClient: true
-    standardFlowEnabled: false
+    standardFlowEnabled: true
+    redirectUris: ["http://127.0.0.1:19876/callback"]
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: false
     #? basic/profile carry sub/preferred_username; offline_access makes refresh
     #? tokens offline tokens, surviving SSO idle/max expiry without re-login.
+    #? agentgateway-audience adds aud=agentgateway, which the gateway requires.
     defaultClientScopes: ["basic", "profile", "roles", "agentgateway-audience", "offline_access"]
     attributes:
       oauth2.device.authorization.grant.enabled: "true"
+      # Refuse authorization-code requests without PKCE (opencode sends S256).
+      pkce.code.challenge.method: "S256"

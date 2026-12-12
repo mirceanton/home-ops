@@ -35,7 +35,7 @@ spec:
     - { name: GENERIC_AGENT_MCP_BASE_URL, value: "https://mcp-gw.home.mirceanton.com/mcp" }
     # Keep these in sync with the Harness API model and MCP picker.
     - { name: GENERIC_AGENT_ALLOWED_MODELS, value: "deepseek-v4.1-flash,qwen3.8-flash" }
-    - { name: GENERIC_AGENT_ALLOWED_MCP_SERVERS, value: "utils,exa" }
+    - { name: GENERIC_AGENT_ALLOWED_MCP_SERVERS, value: "utils,exa,firefly-user" }
     - {
         name: GENERIC_AGENT_TOKEN_URL,
         value: "https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token"
