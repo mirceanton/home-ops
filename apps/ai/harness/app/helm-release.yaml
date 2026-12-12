@@ -175,6 +175,7 @@ spec:
 
       worker:
         replicas: 2
+        strategy: RollingUpdate # chart default is Recreate, which would stop both workers on every rollout
         serviceAccount:
           identifier: harness
         pod:
