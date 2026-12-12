@@ -7,6 +7,7 @@ resources:
   - ./helm-release.yaml
   - ./external-secret.yaml
   - ./attachments.external-secret.yaml
+  - ./pushover.external-secret.yaml
   - ./session-secret.yaml
   - ./branding.configmap.yaml
   - ./network-policy.yaml

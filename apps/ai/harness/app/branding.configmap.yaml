@@ -16,6 +16,6 @@ data:
     themeColor: "#0e1116"
     backgroundColor: "#0e1116"
     features:
-      inbox: false        # enable as the later checkpoints land
+      inbox: true
       automations: false
       voice: false
