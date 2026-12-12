@@ -16,8 +16,8 @@ spec:
     global:
       createDefaultServiceAccount: false
 
-    # The api pod reads Agent CRDs (catalog, icons) and, once T33 wires the
-    # access API, gateway policies/backends/models + HTTPRoutes cluster-wide.
+    # The api reads Agent CRDs for the catalog and icons; workers use the
+    # same catalog to resolve automation targets.
     serviceAccount:
       harness: {}
 
@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: 0.3.1@sha256:0beac0e166b8497f91eb33878151ecc37c9eeb24d2e273f603db0dd0c5e48d56
+              tag: 0.4.0@sha256:ce7a86f00abd320aedf032c4f319dd06e4bda27bc11a6f4dd368e8884c42b94a
             probes:
               liveness: &frontend-probe
                 enabled: true
@@ -92,7 +92,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.3.1@sha256:5487f38e4e3084effd836d5b1ae607fb7ea0d6567e5a8ad38d15c2a95985fa81
+              tag: &backend-tag 0.4.0@sha256:20c039beed70d35b36cfcba68f634c353d0a99606fd91ff9acec6af36793ec6b
             args: ["api"]
             env:
               TZ: Europe/Bucharest
@@ -174,8 +174,11 @@ spec:
               capabilities: { drop: ["ALL"] }
 
       worker:
-        # River delivers notifications and expires approvals; separate runners
-        # handle session cleanup and A2A reconciliation.
+        replicas: 2
+        serviceAccount:
+          identifier: harness
+        pod:
+          automountServiceAccountToken: true # Resolve automation targets using the in-cluster catalog.
         containers:
           app:
             image:
@@ -191,6 +194,7 @@ spec:
                   secretKeyRef: { name: harness-postgres-app, key: uri }
               HARNESS_GATEWAY_A2A_URL: "https://a2a-gw.home.mirceanton.com"
               HARNESS_A2A_PUSH_BASE_URL: "https://harness.home.mirceanton.com"
+              HARNESS_AGENT_NAMESPACES: ai-agents
               # OIDC is optional for a cleanup-only worker, but with it the A2A
               # resume/sweeper work can refresh user tokens. If OIDC_ISSUER is
               # set, all four OIDC settings are required.
