@@ -81,9 +81,12 @@ spec:
               capabilities: { drop: ["ALL"] }
 
       api:
-        # No reloader annotation on purpose: branding is a mounted ConfigMap the
-        # backend re-reads live (5s cache) — a restart on every branding edit
-        # would defeat that. Roll the pod manually after rotating secrets.
+        # Targeted reloader annotations: every mounted ConfigMap/Secret and
+        # env-referenced Secret EXCEPT branding (the backend re-reads it live
+        # with a 5s cache — a restart on every edit would defeat that).
+        annotations:
+          configmap.reloader.stakater.com/reload: "harness-connected-apps"
+          secret.reloader.stakater.com/reload: "harness-pushover,harness-github-app,harness-postgres-app,harness-credentials-key,harness-extauth,harness-attachments,harness-oidc-secret,harness-session"
         serviceAccount:
           identifier: harness
         pod:
@@ -207,6 +210,9 @@ spec:
       worker:
         replicas: 2
         strategy: RollingUpdate # chart default is Recreate, which would stop both workers on every rollout
+        annotations:
+          configmap.reloader.stakater.com/reload: "harness-connected-apps"
+          secret.reloader.stakater.com/reload: "harness-pushover,harness-github-app,harness-postgres-app,harness-credentials-key,harness-oidc-secret,harness-session"
         serviceAccount:
           identifier: harness
         pod:
