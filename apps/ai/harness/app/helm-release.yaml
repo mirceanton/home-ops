@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: 0.5.1@sha256:b96633021fbdc5fb5efbeedfdd8502b16b755a6ec021a084b179e9e2ae3e9787
+              tag: 0.6.0@sha256:699a24a288faefb95c00c92829a7be877288709423a7790af7693b07da621c28
             probes:
               liveness: &frontend-probe
                 enabled: true
@@ -92,7 +92,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.5.1@sha256:59c47cd8cfb43062467c99d7626996545c6a05dd5a7e241ca28b61e4bdc5cca5
+              tag: &backend-tag 0.6.0@sha256:1d225e193be7aa22bf0b9e753635e5f51a14f83ae5340a65a8388ad0250915bb
             args: ["api"]
             env:
               TZ: Europe/Bucharest
@@ -110,6 +110,18 @@ spec:
               HARNESS_GENERIC_AGENT: ai-agents/generic-agent
               HARNESS_GENERIC_MODELS: '[{"id":"deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash"},{"id":"qwen3.8-flash","name":"Qwen 3.8 Flash"}]'
               HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"},{"id":"firefly-user","name":"Firefly III (as you)","description":"Your Firefly III budgets and transactions","credentialMode":"user"}]'
+              # Agent changes (checkpoint 6): the api previews and opens PRs on
+              # the gitops repo; the worker tracks them (same settings below).
+              # The PEM mounts from harness-github-app, which reads the existing
+              # "Renovate Operator - GitHub App PEM" 1Password item. Known gap:
+              # the first token of a new agent can be minted before Keycloak
+              # applies the client roles — after the Keycloak CRs are Ready run
+              # gitops/scripts/resync-token.sh <name> from the a2a-harness repo.
+              HARNESS_GITOPS_REPO: mirceanton/home-ops-agents
+              HARNESS_GITOPS_BRANCH: main
+              HARNESS_GITHUB_APP_ID: "900136"
+              HARNESS_GITHUB_APP_INSTALLATION_ID: "53131225"
+              HARNESS_GITHUB_APP_PRIVATE_KEY_FILE: /config/github-app/private-key
               # Connected apps (T24): the KEK encrypts stored tokens; the catalog
               # lists the connectable apps. Both api and worker need them (the
               # worker runs the re-wrap job and the upstream-401 expiry check).
@@ -215,6 +227,14 @@ spec:
               HARNESS_GATEWAY_A2A_URL: "https://a2a-gw.home.mirceanton.com"
               HARNESS_A2A_PUSH_BASE_URL: "https://harness.home.mirceanton.com"
               HARNESS_AGENT_NAMESPACES: ai-agents
+              # Agent changes (checkpoint 6): the worker's River job polls open
+              # PRs and merged changes on the gitops repo, so it needs the same
+              # GitHub App credentials as the api (PEM mounted below).
+              HARNESS_GITOPS_REPO: mirceanton/home-ops-agents
+              HARNESS_GITOPS_BRANCH: main
+              HARNESS_GITHUB_APP_ID: "900136"
+              HARNESS_GITHUB_APP_INSTALLATION_ID: "53131225"
+              HARNESS_GITHUB_APP_PRIVATE_KEY_FILE: /config/github-app/private-key
               # OIDC is optional for a cleanup-only worker, but with it the A2A
               # resume/sweeper work can refresh user tokens. If OIDC_ISSUER is
               # set, all four OIDC settings are required.
@@ -283,9 +303,11 @@ spec:
             # ai-agents would be narrower, but app-template creates RBAC in the
             # release namespace only; read-only cluster-wide is the trade-off.
             # RemoteMCPServers: the connected-apps pre-flight check (0.5.1) reads
-            # spec.tokenPassthrough/url to map agents to user-mode gateway servers.
+            # spec.tokenPassthrough/url to map agents to user-mode gateway servers;
+            # checkpoint 6 also lists them as the MCP catalog for the New agent
+            # form. ModelConfigs: the model shown for each agent (checkpoint 6).
             - apiGroups: [api.kagent.dev]
-              resources: [agents, remotemcpservers]
+              resources: [agents, remotemcpservers, modelconfigs]
               verbs: [get, list, watch]
             # Access API (T32, wired by T33): lists these cluster-wide.
             - apiGroups: [agentgateway.dev]
@@ -356,6 +378,20 @@ spec:
           worker:
             app:
               - path: /config/pushover
+                readOnly: true
+      github-app:
+        # mr-borboto PEM for the agent-change PRs (checkpoint 6); api and worker.
+        type: secret
+        name: harness-github-app
+        defaultMode: 0440
+        advancedMounts:
+          api:
+            app:
+              - path: /config/github-app
+                readOnly: true
+          worker:
+            app:
+              - path: /config/github-app
                 readOnly: true
       branding:
         type: configMap
