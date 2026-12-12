@@ -7,6 +7,8 @@ metadata:
 spec:
   interval: 10m
   prune: true
+  suspend: true
+  deletionPolicy: Orphan
   wait: true
   timeout: 15m
   targetNamespace: ai-agents
