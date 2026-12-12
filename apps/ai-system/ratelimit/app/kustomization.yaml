@@ -7,3 +7,4 @@ resources:
   - ./configmap.yaml
   - ./helm-release.yaml
   - ./network-policy.yaml
+  - ./pod-monitor.yaml

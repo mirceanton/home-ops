@@ -35,11 +35,18 @@ spec:
               REDIS_SOCKET_TYPE: tcp
               REDIS_URL: ratelimit-dragonfly:6379
               USE_STATSD: "false"
+              # /metrics on :9090, scraped by the PodMonitor.
+              USE_PROMETHEUS: "true"
               LOG_LEVEL: info
-              # True calendar-month windows for the jwt.sub.month budget (UTC).
+              # True calendar-month windows for the user.month budget (UTC).
               USE_CALENDAR_MONTH_RATE_LIMIT: "true"
               GRPC_PORT: "8081"
               PORT: "8080"
+
+            ports:
+              - name: metrics
+                containerPort: 9090
+                protocol: TCP
 
             probes:
               liveness:

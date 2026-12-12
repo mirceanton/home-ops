@@ -3,10 +3,25 @@
 # T31: per-user LLM token budgets on the llm listener. Counters live in the ratelimit
 # service (Envoy RLS gRPC) backed by ratelimit-dragonfly; the limits themselves are in
 # apps/ai-system/ratelimit/app/configmap.yaml:
-#   - 2,000,000 tokens per UTC day        (descriptor key jwt.sub)
-#   - 30,000,000 tokens per calendar month (descriptor key jwt.sub.month)
-# Both descriptors key on the user's jwt.sub, so every user — admins included — gets
-# their own budget. Per-user overrides: exact-value descriptors in that ConfigMap.
+#   - 2,000,000 tokens per UTC day        (descriptor key user)
+#   - 30,000,000 tokens per calendar month (descriptor key user.month)
+#
+# Keyed on jwt.preferred_username, NOT jwt.sub. Verified against live Keycloak tokens
+# (utils instance, Homelab realm): the user-facing clients (harness, ...) carry the
+# profile scope but not the Keycloak-26 `basic` scope that holds the oidc-sub-mapper,
+# so a tokenPassthrough user token has NO `sub` claim — keying on jwt.sub would collapse
+# every Kagent-agent call onto one shared "unknown" budget. `preferred_username` is the
+# stable, unique per-user claim present in BOTH user token shapes (the tokenPassthrough
+# user token and the generic agent's exchanged token). Per-user overrides: exact-value
+# descriptors in that ConfigMap, keyed by username.
+#
+# Service-account exemption (hermes, karakeep, sparkyfitness, suchi, kagent-firefly):
+# their clients have only `agentgateway-audience + roles`, so their client-credentials
+# tokens carry no `sid` (no user session) and no `preferred_username`. The entry
+# expression returns null for them; agentgateway drops a descriptor whose value is not a
+# string (eval_descriptor), so SA tokens are neither checked nor charged. `sid` is the
+# guard because it is structural — a client-credentials token never has a session, even
+# for an SA client that happens to carry the profile scope.
 #
 # failureMode: FailOpen — budgets are a cost guard, not a security boundary. JWT
 # authentication and authorization still apply independently, and usage is still recorded
@@ -15,8 +30,8 @@
 # charged after the response completes, so the cap is soft by at most one request anyway.
 #
 # MERGE GATE: only merge once the Kagent agents' flip to tokenPassthrough ModelConfigs is
-# live. Until then agents call with their own service-account tokens and the budgets
-# would key on agent subs instead of user subs.
+# live. Until then agents call with their own service-account tokens, which this policy
+# exempts (no sid), so their usage would go unbudgeted rather than keyed to a user.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -36,24 +51,30 @@ spec:
           name: ratelimit
           port: 8081
         descriptors:
+          # A user session (sid) plus a username means a real user; budget by username.
+          # Service-account tokens have no sid, so the expression yields null and the
+          # descriptor is dropped (neither checked nor charged). Admins are not exempt.
           - unit: Tokens
             entries:
-              - name: jwt.sub
-                expression: 'has(jwt.sub) ? jwt.sub : "unknown"'
+              - name: user
+                expression: "has(jwt.sid) && has(jwt.preferred_username) ? jwt.preferred_username : null"
           - unit: Tokens
             entries:
-              - name: jwt.sub.month
-                expression: 'has(jwt.sub) ? jwt.sub : "unknown"'
+              - name: user.month
+                expression: "has(jwt.sid) && has(jwt.preferred_username) ? jwt.preferred_username : null"
 
     # The Envoy reference ratelimit server sends an empty 429 body (it never sets the RLS
     # raw_body field), and Kagent agents surface model 429s as error text only — so the
     # harness cannot classify BUDGET_REACHED from headers. Rewrite the limiter's denial
     # body here: response transformations also run on gateway-local error responses
     # (agentgateway ResponsePolicies::apply), and a null result leaves the body untouched.
-    # The expression matches only limiter denials: 429 + x-ratelimit-* headers + no
-    # content-type. Upstream provider 429s always carry a content-type, and normal
-    # (incl. streaming) responses fail the first clause, so nothing else is rewritten
-    # and no response body buffering is triggered.
+    # The expression targets limiter denials: 429 + x-ratelimit-* headers + no content-type.
+    # Upstream provider 429s normally carry a content-type, and normal (incl. streaming)
+    # responses fail the first clause, so nothing else is rewritten. Only headers/code are
+    # read — referencing response.body would buffer streaming responses, so it is avoided.
+    # Rare edge: a provider 429 that omits content-type while the limiter is deployed
+    # (advisory x-ratelimit-* present) would also be rewritten to budget_reached; providers
+    # send content-type in practice, so this is not expected.
     transformation:
       response:
         body: >-

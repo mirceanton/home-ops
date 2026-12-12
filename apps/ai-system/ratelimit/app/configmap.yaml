@@ -2,7 +2,10 @@
 # Envoy rate-limit service configuration (T31 token budgets). The domain and descriptor
 # keys must match the llm-token-budgets AgentgatewayPolicy in the agentgateway app.
 # Descriptors arrive with unit: Tokens, so requests_per_unit counts LLM tokens
-# (prompt + completion, charged after the response completes), per distinct jwt.sub.
+# (prompt + completion, charged after the response completes), per distinct user.
+# The descriptor value is jwt.preferred_username (the Keycloak username): user tokens
+# carry it, service-account tokens do not and are skipped by the policy. See the policy
+# for why the key is the username and not jwt.sub.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -12,7 +15,7 @@ data:
     domain: agentgateway
     descriptors:
       # Default per-user budget: 2,000,000 tokens per UTC day.
-      - key: jwt.sub
+      - key: user
         rate_limit:
           unit: day
           requests_per_unit: 2000000
@@ -20,21 +23,21 @@ data:
       # Calendar alignment (1st .. last day of month) comes from
       # USE_CALENDAR_MONTH_RATE_LIMIT=true on the server; without it the reference
       # server uses a fixed 30-day window counted from the Unix epoch.
-      - key: jwt.sub.month
+      - key: user.month
         rate_limit:
           unit: month
           requests_per_unit: 30000000
       # Per-user override: the server matches an exact key+value descriptor before the
       # key-only defaults above, so a specific user's budget can be raised or lowered by
-      # uncommenting these and setting their Keycloak user sub (the jwt.sub UUID).
+      # uncommenting these and setting their Keycloak username (jwt.preferred_username).
       # Override both windows for the user; admins get no implicit exemption.
-      # - key: jwt.sub
-      #   value: "00000000-0000-0000-0000-000000000000"
+      # - key: user
+      #   value: "someusername"
       #   rate_limit:
       #     unit: day
       #     requests_per_unit: 10000000
-      # - key: jwt.sub.month
-      #   value: "00000000-0000-0000-0000-000000000000"
+      # - key: user.month
+      #   value: "someusername"
       #   rate_limit:
       #     unit: month
       #     requests_per_unit: 100000000
