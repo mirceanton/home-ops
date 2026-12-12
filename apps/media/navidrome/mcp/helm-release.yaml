@@ -25,8 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/subsonic-mcp
-              # PLACEHOLDER digest: replace with the v0.2.0 manifest digest once released.
-              tag: 0.2.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+              tag: 0.2.0@sha256:f3831ce729d1824bb265ed5cf3ad8d3a63c2f723409ecd6c255f6176a9265c93
             env:
               MCP_TRANSPORT: http
               NAVIDROME_URL: http://navidrome.media.svc.cluster.local:4533
