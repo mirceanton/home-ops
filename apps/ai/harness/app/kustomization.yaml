@@ -8,6 +8,7 @@ resources:
   - ./external-secret.yaml
   - ./attachments.external-secret.yaml
   - ./pushover.external-secret.yaml
+  - ./github-app.external-secret.yaml
   - ./session-secret.yaml
   - ./credentials-secret.yaml
   - ./extauth-secret.yaml
