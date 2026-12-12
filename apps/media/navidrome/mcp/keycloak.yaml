@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-navidrome
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.navidrome
+  definition:
+    description: Navidrome music library tools via subsonic-mcp (caller's own API key; route allowlist applies)
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-navidrome-ai
+spec:
+  roleRef: { name: agentgateway-mcp-navidrome }
+  subject:
+    existingGroup:
+      clusterRealmRef: { name: homelab-utils }
+      path: /media

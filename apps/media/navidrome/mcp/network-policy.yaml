@@ -1,0 +1,39 @@
+---
+# Ingress only: the gateway (MCP calls) and the harness api/worker (the
+# Connected apps key probe, GET /whoami). Egress to Navidrome needs no policy:
+# neither namespace `media` nor the navidrome pods carry any NetworkPolicy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: subsonic-mcp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: subsonic-mcp
+      app.kubernetes.io/controller: subsonic-mcp
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-system
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: harness
+              app.kubernetes.io/controller: api
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: harness
+              app.kubernetes.io/controller: worker
+      ports:
+        - protocol: TCP
+          port: 8080

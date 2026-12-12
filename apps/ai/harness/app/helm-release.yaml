@@ -109,7 +109,7 @@ spec:
               HARNESS_AGENT_NAMESPACES: ai-agents
               HARNESS_GENERIC_AGENT: ai-agents/generic-agent
               HARNESS_GENERIC_MODELS: '[{"id":"deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash"},{"id":"qwen3.8-flash","name":"Qwen 3.8 Flash"}]'
-              HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"},{"id":"firefly-user","name":"Firefly III (as you)","description":"Your Firefly III budgets and transactions","credentialMode":"user"}]'
+              HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"},{"id":"firefly-user","name":"Firefly III (as you)","description":"Your Firefly III budgets and transactions","credentialMode":"user"},{"id":"subsonic-user","name":"Navidrome (as you)","description":"Your Navidrome library and playlists","credentialMode":"user"}]'
               # Agent changes (checkpoint 6): the api previews and opens PRs on
               # the gitops repo; the worker tracks them (same settings below).
               # The PEM mounts from harness-github-app, which reads the existing

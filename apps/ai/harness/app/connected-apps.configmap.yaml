@@ -24,3 +24,16 @@ data:
           url: https://firefly.home.mirceanton.com/api/v1/about/user
           # No accountField: Firefly nests the account under data.attributes and
           # accountField only reads top-level string fields.
+      - id: navidrome
+        name: Navidrome
+        description: >-
+          Your Navidrome music library and playlists. To get a key: in Navidrome
+          open Settings, then Players, create a player and copy its API key.
+        credentialType: TOKEN
+        mcpServers: [subsonic-user]
+        authScheme: Bearer
+        test:
+          # subsonic-mcp's authenticated probe: 200 {"username"} for a valid
+          # key, 401 for a bad one (Navidrome's own ping answers 200 either way).
+          url: http://subsonic-mcp.media.svc.cluster.local:8080/whoami
+          accountField: username
