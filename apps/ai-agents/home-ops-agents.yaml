@@ -33,7 +33,7 @@ spec:
   url: https://github.com/mirceanton/home-ops-agents.git
   ref:
     branch: main
-    commit: b75e039e2eb621df17e7209fa8ab54c1291fd7b2
+    commit: 5c52b60501f9636dad355a2847c288ff616795a5
   provider: github
   secretRef:
     name: home-ops-agents-github-app
