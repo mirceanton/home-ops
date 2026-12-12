@@ -37,8 +37,12 @@ spec:
       KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
 
   dependsOn:
-    - name: agents-repo-kagent-generic-agent-identity
-      namespace: ai-agents
+    # No agents-repo dependency. The generic-agent identity (Keycloak client
+    # harness-generic-agent) is applied by the single home-ops-agents Kustomization
+    # in the agents repo; the audience mapper below references it by clientId string,
+    # which Keycloak resolves at token issuance, so no cross-repo dependsOn is needed.
+    # Depending on home-ops-agents here would cycle:
+    #   harness -> harness-auth -> home-ops-agents -> firefly-mcp -> harness.
     - name: agentgateway-app
       namespace: ai-system
     - name: keycloak-operator-config

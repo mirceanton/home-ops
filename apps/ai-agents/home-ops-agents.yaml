@@ -33,7 +33,6 @@ spec:
   url: https://github.com/mirceanton/home-ops-agents.git
   ref:
     branch: main
-    commit: 5c52b60501f9636dad355a2847c288ff616795a5
   provider: github
   secretRef:
     name: home-ops-agents-github-app
@@ -46,14 +45,37 @@ metadata:
 spec:
   interval: 10m
   prune: true
-  # On a rollback, leave the child Kustomizations in place until the original
-  # home-ops Kustomizations have reclaimed their workloads.
+  # Single Kustomization for the whole agents repo. wait: false (no healthChecks)
+  # so one broken agent cannot block the rest. Orphan so a rollback never prunes
+  # the live agents. dependsOn is the union of the platform dependencies the
+  # per-agent Kustomizations used to carry.
   deletionPolicy: Orphan
+  wait: false
   targetNamespace: ai-agents
   path: ./
   sourceRef:
     kind: GitRepository
     name: home-ops-agents
   dependsOn:
+    - name: kagent
+      namespace: ai-system
+    - name: substrate
+      namespace: substrate-system
+    - name: agentgateway-app
+      namespace: ai-system
+    - name: agentgateway-models
+      namespace: ai-system
+    - name: agentgateway-mcps
+      namespace: ai-system
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
+    - name: keycloak-homelab
+      namespace: security-system
+    - name: keycloak-operator-config
+      namespace: security-system
+    - name: firefly-mcp
+      namespace: finance
+    - name: utils-mcp
+      namespace: ai
+    - name: navidrome-mcp
+      namespace: media
