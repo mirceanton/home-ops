@@ -12,6 +12,7 @@ spec:
         secretKeyRef: { name: harness-generic-agent-oidc, key: basic }
     - origin: https://llm-gw.home.mirceanton.com
     - origin: https://mcp-gw.home.mirceanton.com
+    - origin: https://s3.eu-central-003.backblazeb2.com
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent

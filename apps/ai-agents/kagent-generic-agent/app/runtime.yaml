@@ -27,8 +27,8 @@ metadata:
 spec:
   byo: {}
   workload:
-    # Substrate resolves the v0.2.0 OCI index for the node architecture.
-    image: ghcr.io/mirceanton/a2a-harness/generic-agent@sha256:3a6f0b2e89a63d2b7c970ebfe42c174cfcd7e0a847625d6bbb7468a27dd68445
+    # Substrate resolves the v0.3.0 OCI index for the node architecture.
+    image: ghcr.io/mirceanton/a2a-harness/generic-agent@sha256:7694d756f680b570a09e677c705dcb744ef0c38bd8e818478d35547759ed6758
     command: [harness-generic-agent, serve, --host, 0.0.0.0, --port, "8080"]
   env:
     - { name: GENERIC_AGENT_LLM_BASE_URL, value: "https://llm-gw.home.mirceanton.com/v1" }
