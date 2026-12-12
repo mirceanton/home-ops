@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: 0.4.0@sha256:ce7a86f00abd320aedf032c4f319dd06e4bda27bc11a6f4dd368e8884c42b94a
+              tag: 0.4.2@sha256:1faadc0d7572873fa14e2833c0f5523cc06665f5cb8dd48f0fd1cd1527dee842
             probes:
               liveness: &frontend-probe
                 enabled: true
@@ -92,7 +92,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.4.1@sha256:7a6eb127b60efac2b7c428491453f549ad420963243322890ae0fad519660da5
+              tag: &backend-tag 0.4.2@sha256:761601f14658017cb42aaf798f11d77661fc26d0ea52428554d283ed4d643e4b
             args: ["api"]
             env:
               TZ: Europe/Bucharest
@@ -309,6 +309,14 @@ spec:
                 port: http
 
     persistence:
+      api-tmp:
+        # Multipart uploads larger than 1 MiB spill to disk.
+        type: emptyDir
+        sizeLimit: 256Mi
+        advancedMounts:
+          api:
+            app:
+              - path: /tmp
       pushover:
         type: secret
         name: harness-pushover
