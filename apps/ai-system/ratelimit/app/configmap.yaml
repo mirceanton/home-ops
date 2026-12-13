@@ -32,18 +32,6 @@ data:
       # uncommenting these and setting their Keycloak user UUID (jwt.sub — the user's ID
       # in the Keycloak admin UI, stored as keycloak_subject in the harness DB).
       # Override both windows for the user; admins get no implicit exemption.
-      # TEMPORARY (live verification of budget_reached; revert right after): user mirk
-      # gets 50 tokens/day, so a single short chat pushes the counter past the cap and the
-      # NEXT request is refused with 429 budget_reached. The first request is always
-      # allowed (the check is made before the tokens are known and charged afterwards),
-      # so two requests are needed. Only the daily window is overridden: it is the
-      # binding one, and the monthly default (30M) is left alone so nothing else changes
-      # for this user once the override is reverted.
-      - key: user
-        value: "ab49552a-0419-45b6-9f64-a8f9bf4b6313"
-        rate_limit:
-          unit: day
-          requests_per_unit: 50
       # - key: user
       #   value: "00000000-0000-0000-0000-000000000000"
       #   rate_limit:
