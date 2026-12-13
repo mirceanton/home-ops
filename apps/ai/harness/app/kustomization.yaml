@@ -7,7 +7,8 @@ resources:
   - ./helm-release.yaml
   - ./external-secret.yaml
   - ./attachments.external-secret.yaml
-  - ./pushover.external-secret.yaml
+  - ./smtp.external-secret.yaml
+  - ./vapid.yaml
   - ./github-app.external-secret.yaml
   - ./session-secret.yaml
   - ./credentials-secret.yaml

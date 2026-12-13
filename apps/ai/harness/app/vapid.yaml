@@ -1,0 +1,149 @@
+---
+# Web Push VAPID key pair (P-256), generated ONCE in the cluster.
+#
+# ESO has no generator for raw EC keys (its SSHKey generator emits OpenSSH
+# format, and the harness wants unpadded URL-safe base64 of the raw public point
+# and private scalar), so a one-shot Job creates the Secret `harness-vapid` with
+# openssl. The script is idempotent: if the Secret exists it exits without
+# touching it, so re-runs (Flux re-applies the Job) never rotate the keys.
+# Rotating them would invalidate every browser subscription.
+#
+# Persistence: the Secret is created by the Job, not by Flux, so Flux never
+# prunes it; the PushSecret below mirrors it to the 1Password item
+# "Harness - VAPID" (fields vapid_public_key / vapid_private_key) as an off-cluster
+# backup, with deletionPolicy None so deleting the PushSecret keeps the item.
+# To restore after losing the Secret, recreate `harness-vapid` from that item
+# BEFORE the Job runs, otherwise a new pair is generated and the PushSecret
+# overwrites the backup (updatePolicy Replace).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: harness-vapid-generator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: harness-vapid-generator
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [harness-vapid]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: harness-vapid-generator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: harness-vapid-generator
+subjects:
+  - kind: ServiceAccount
+    name: harness-vapid-generator
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: harness-vapid-generator
+  annotations:
+    # Job specs are immutable: recreate on change. Safe, the script is idempotent.
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: harness-vapid-generator
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        # Generates a candidate pair (cheap; discarded if the Secret already exists).
+        - name: keygen
+          image: docker.io/alpine/openssl:3.5.10@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              b64url() { base64 | tr -d '\n=' | tr '+/' '-_'; }
+              openssl ecparam -name prime256v1 -genkey -noout -out /keys/key.pem
+              # SEC1 DER: 7-byte header, then the 32-byte private scalar.
+              openssl ec -in /keys/key.pem -outform DER 2>/dev/null | tail -c +8 | head -c 32 | b64url > /keys/private-key
+              # SubjectPublicKeyInfo DER ends with the 65-byte uncompressed point.
+              openssl ec -in /keys/key.pem -pubout -outform DER 2>/dev/null | tail -c 65 | b64url > /keys/public-key
+              rm /keys/key.pem
+              [ "$(wc -c < /keys/private-key)" -eq 43 ] && [ "$(wc -c < /keys/public-key)" -eq 87 ]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: keys, mountPath: /keys }
+      containers:
+        - name: store
+          image: docker.io/alpine/k8s:1.36.8@sha256:b8b23ddaa464e75889d71fcd8581d19bcad4d0b84d42ee7532afe2806031c034
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              if [ -n "$(kubectl get secret harness-vapid -o name --ignore-not-found)" ]; then
+                echo "harness-vapid already exists; keeping it"
+                exit 0
+              fi
+              kubectl create secret generic harness-vapid \
+                --from-file=public-key=/keys/public-key \
+                --from-file=private-key=/keys/private-key
+              echo "created harness-vapid"
+          env:
+            - { name: HOME, value: /tmp } # kubectl cache with a read-only root filesystem
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: keys, mountPath: /keys, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: keys
+          emptyDir: { medium: Memory }
+        - name: tmp
+          emptyDir: {}
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/pushsecret_v1alpha1.json
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: harness-vapid
+spec:
+  refreshInterval: 1h
+  # Deleting this object must not delete the backup item.
+  deletionPolicy: None
+  updatePolicy: Replace
+  secretStoreRefs:
+    - name: onepassword
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: harness-vapid
+  data:
+    - match:
+        secretKey: public-key
+        remoteRef:
+          remoteKey: Harness - VAPID
+          property: vapid_public_key
+    - match:
+        secretKey: private-key
+        remoteRef:
+          remoteKey: Harness - VAPID
+          property: vapid_private_key

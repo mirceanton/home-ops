@@ -86,7 +86,7 @@ spec:
         # with a 5s cache — a restart on every edit would defeat that).
         annotations:
           configmap.reloader.stakater.com/reload: "harness-connected-apps,harness-config"
-          secret.reloader.stakater.com/reload: "harness-clickhouse,harness-pushover,harness-github-app,harness-postgres-app,harness-credentials-key,harness-extauth,harness-attachments,harness-oidc-secret,harness-session"
+          secret.reloader.stakater.com/reload: "harness-clickhouse,harness-smtp,harness-vapid,harness-github-app,harness-postgres-app,harness-credentials-key,harness-extauth,harness-attachments,harness-oidc-secret,harness-session"
         serviceAccount:
           identifier: harness
         pod:
@@ -164,8 +164,19 @@ spec:
                 valueFrom:
                   secretKeyRef: { name: harness-session, key: SESSION_KEY }
               HARNESS_BRANDING_DIR: /config/branding
-              HARNESS_PUSHOVER_TOKEN_FILE: /config/pushover/token
-              HARNESS_PUSHOVER_USER_KEY_FILE: /config/pushover/user-key
+              # Notifications. Pushover needs nothing here: each user supplies their
+              # own application token and user key in Settings.
+              HARNESS_SMTP_HOST: smtp.migadu.com
+              HARNESS_SMTP_PORT: "465"
+              HARNESS_SMTP_TLS_MODE: implicit
+              HARNESS_SMTP_FROM: agents@mirceanton.com
+              HARNESS_SMTP_USERNAME:
+                valueFrom:
+                  secretKeyRef: { name: harness-smtp, key: username }
+              HARNESS_SMTP_PASSWORD_FILE: /config/smtp/password
+              HARNESS_VAPID_PUBLIC_KEY_FILE: /config/vapid/public-key
+              HARNESS_VAPID_PRIVATE_KEY_FILE: /config/vapid/private-key
+              HARNESS_VAPID_SUBJECT: "mailto:agents@mirceanton.com"
               HARNESS_CONFIG: /config/harness/harness.yaml
               # Usage rollups (T30): ClickHouse HTTP interface of the telemetry cluster.
               HARNESS_CLICKHOUSE_URL: "http://clickhouse-telemetry.monitoring-system.svc.cluster.local:8123"
@@ -219,7 +230,7 @@ spec:
         strategy: RollingUpdate # chart default is Recreate, which would stop both workers on every rollout
         annotations:
           configmap.reloader.stakater.com/reload: "harness-connected-apps"
-          secret.reloader.stakater.com/reload: "harness-pushover,harness-github-app,harness-postgres-app,harness-credentials-key,harness-oidc-secret,harness-session"
+          secret.reloader.stakater.com/reload: "harness-smtp,harness-vapid,harness-github-app,harness-postgres-app,harness-credentials-key,harness-oidc-secret,harness-session"
         serviceAccount:
           identifier: harness
         pod:
@@ -268,8 +279,19 @@ spec:
                 valueFrom:
                   secretKeyRef: { name: harness-credentials-key, key: CREDENTIALS_KEY }
               HARNESS_CONNECTED_APPS_FILE: /config/connected-apps/connected-apps.yaml
-              HARNESS_PUSHOVER_TOKEN_FILE: /config/pushover/token
-              HARNESS_PUSHOVER_USER_KEY_FILE: /config/pushover/user-key
+              # Notifications. Pushover needs nothing here: each user supplies their
+              # own application token and user key in Settings.
+              HARNESS_SMTP_HOST: smtp.migadu.com
+              HARNESS_SMTP_PORT: "465"
+              HARNESS_SMTP_TLS_MODE: implicit
+              HARNESS_SMTP_FROM: agents@mirceanton.com
+              HARNESS_SMTP_USERNAME:
+                valueFrom:
+                  secretKeyRef: { name: harness-smtp, key: username }
+              HARNESS_SMTP_PASSWORD_FILE: /config/smtp/password
+              HARNESS_VAPID_PUBLIC_KEY_FILE: /config/vapid/public-key
+              HARNESS_VAPID_PRIVATE_KEY_FILE: /config/vapid/private-key
+              HARNESS_VAPID_SUBJECT: "mailto:agents@mirceanton.com"
               OTEL_EXPORTER_OTLP_ENDPOINT: "http://telemetry-collector.monitoring-system.svc.cluster.local:4318"
               OTEL_SERVICE_NAME: harness-worker
             probes:
@@ -379,18 +401,32 @@ spec:
           api:
             app:
               - path: /tmp
-      pushover:
+      smtp:
         type: secret
-        name: harness-pushover
+        name: harness-smtp
         defaultMode: 0440
         advancedMounts:
           api:
             app:
-              - path: /config/pushover
+              - path: /config/smtp
                 readOnly: true
           worker:
             app:
-              - path: /config/pushover
+              - path: /config/smtp
+                readOnly: true
+      vapid:
+        # Generated once by the harness-vapid-generator Job (vapid.yaml); never rotate.
+        type: secret
+        name: harness-vapid
+        defaultMode: 0440
+        advancedMounts:
+          api:
+            app:
+              - path: /config/vapid
+                readOnly: true
+          worker:
+            app:
+              - path: /config/vapid
                 readOnly: true
       github-app:
         # mr-borboto PEM for the agent-change PRs (checkpoint 6); api and worker.
