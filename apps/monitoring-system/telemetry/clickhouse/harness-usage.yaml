@@ -1,13 +1,18 @@
 ---
 # Password of the `harness_usage` ClickHouse user: the Harness API reads the
 # usage rollups with it and creates their schema (database harness_usage).
-# Generated once in the cluster; the PushSecret publishes it to 1Password so the
-# harness ExternalSecret (namespace ai, apps/ai/harness/app/clickhouse.external-secret.yaml)
-# can read the same value.
+# Generated once in the cluster (this Secret is the single source: the ClickHouse
+# user reads it here); the PushSecret creates/updates the 1Password item
+# "Harness - ClickHouse" (field harness_usage_password, in the store's first vault)
+# so the harness ExternalSecret (namespace ai,
+# apps/ai/harness/app/clickhouse.external-secret.yaml) reads the very same value.
+# Prune-disabled: a regenerated password would briefly desync the two readers.
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
 metadata:
   name: telemetry-clickhouse-harness
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   length: 64
   digits: 10
@@ -19,6 +24,8 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: telemetry-clickhouse-harness
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   refreshPolicy: CreatedOnce
   target:
@@ -52,4 +59,6 @@ spec:
         secretKey: password
         remoteRef:
           remoteKey: Harness - ClickHouse
-          property: password
+          # A uniquely labelled field: 1Password items can carry a built-in
+          # `password` field too, and the reader needs exactly one match.
+          property: harness_usage_password
