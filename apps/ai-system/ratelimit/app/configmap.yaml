@@ -3,9 +3,9 @@
 # keys must match the llm-token-budgets AgentgatewayPolicy in the agentgateway app.
 # Descriptors arrive with unit: Tokens, so requests_per_unit counts LLM tokens
 # (prompt + completion, charged after the response completes), per distinct user.
-# The descriptor value is jwt.preferred_username (the Keycloak username): user tokens
-# carry it, service-account tokens do not and are skipped by the policy. See the policy
-# for why the key is the username and not jwt.sub.
+# The descriptor value is jwt.sub (the immutable Keycloak user UUID): user tokens carry
+# it once the `basic`-scope fix (home-ops#1621) is live; service-account tokens have no
+# sid and are skipped by the policy. See the policy for the keying rationale.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -29,15 +29,16 @@ data:
           requests_per_unit: 30000000
       # Per-user override: the server matches an exact key+value descriptor before the
       # key-only defaults above, so a specific user's budget can be raised or lowered by
-      # uncommenting these and setting their Keycloak username (jwt.preferred_username).
+      # uncommenting these and setting their Keycloak user UUID (jwt.sub — the user's ID
+      # in the Keycloak admin UI, stored as keycloak_subject in the harness DB).
       # Override both windows for the user; admins get no implicit exemption.
       # - key: user
-      #   value: "someusername"
+      #   value: "00000000-0000-0000-0000-000000000000"
       #   rate_limit:
       #     unit: day
       #     requests_per_unit: 10000000
       # - key: user.month
-      #   value: "someusername"
+      #   value: "00000000-0000-0000-0000-000000000000"
       #   rate_limit:
       #     unit: month
       #     requests_per_unit: 100000000

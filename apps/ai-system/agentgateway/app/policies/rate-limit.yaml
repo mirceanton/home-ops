@@ -6,22 +6,25 @@
 #   - 2,000,000 tokens per UTC day        (descriptor key user)
 #   - 30,000,000 tokens per calendar month (descriptor key user.month)
 #
-# Keyed on jwt.preferred_username, NOT jwt.sub. Verified against live Keycloak tokens
-# (utils instance, Homelab realm): the user-facing clients (harness, ...) carry the
-# profile scope but not the Keycloak-26 `basic` scope that holds the oidc-sub-mapper,
-# so a tokenPassthrough user token has NO `sub` claim — keying on jwt.sub would collapse
-# every Kagent-agent call onto one shared "unknown" budget. `preferred_username` is the
-# stable, unique per-user claim present in BOTH user token shapes (the tokenPassthrough
-# user token and the generic agent's exchanged token). Per-user overrides: exact-value
-# descriptors in that ConfigMap, keyed by username.
+# Keyed on jwt.sub — the immutable Keycloak user UUID. Requires the `basic`-scope fix
+# (home-ops#1621): Keycloak 26 only emits `sub` on access tokens when the client has the
+# `basic` scope (oidc-sub-mapper), and harness/agentgateway were created without it. Once
+# that fix is live and users hold fresh tokens, every user token shape carries `sub`:
+# direct harness/CLI tokens and the generic agent's exchanged token (whose sub is the
+# creating user's UUID). Usernames (preferred_username) are renameable — a rename would
+# split/reset counters and silently break overrides — so the immutable sub is the key,
+# consistent with the T25 credential hook and the harness DB (keycloak_subject).
+# Transition: a user token that still lacks `sub` (fix not live, or a stale token) makes
+# the expression error; eval_descriptor drops the descriptor, so the call goes unbudgeted
+# (FailOpen) — never collapsed onto a shared key. Per-user overrides: exact-value
+# descriptors in that ConfigMap, keyed by user UUID.
 #
 # Service-account exemption (hermes, karakeep, sparkyfitness, suchi, kagent-firefly):
-# their clients have only `agentgateway-audience + roles`, so their client-credentials
-# tokens carry no `sid` (no user session) and no `preferred_username`. The entry
-# expression returns null for them; agentgateway drops a descriptor whose value is not a
-# string (eval_descriptor), so SA tokens are neither checked nor charged. `sid` is the
-# guard because it is structural — a client-credentials token never has a session, even
-# for an SA client that happens to carry the profile scope.
+# client-credentials tokens carry `sub` (the SA's own ID) but never `sid` (no user
+# session). The entry expression returns null for them; agentgateway drops a descriptor
+# whose value is not a string (eval_descriptor), so SA tokens are neither checked nor
+# charged. `sid` is the guard because it is structural — a client-credentials token never
+# has a session, even for an SA client that happens to carry the profile scope.
 #
 # failureMode: FailOpen — budgets are a cost guard, not a security boundary. JWT
 # authentication and authorization still apply independently, and usage is still recorded
@@ -29,9 +32,11 @@
 # unmetered usage during the outage, which telemetry makes visible. Token costs are
 # charged after the response completes, so the cap is soft by at most one request anyway.
 #
-# MERGE GATE: only merge once the Kagent agents' flip to tokenPassthrough ModelConfigs is
-# live. Until then agents call with their own service-account tokens, which this policy
-# exempts (no sid), so their usage would go unbudgeted rather than keyed to a user.
+# MERGE GATE: merge only once (1) the Kagent agents' flip to tokenPassthrough ModelConfigs
+# is live (home-ops-agents#16) and (2) the `basic`-scope fix (home-ops#1621) is live with
+# users on fresh tokens. Until then, agents call with service-account tokens (exempt, no
+# sid) and sub-less user tokens drop the descriptor — usage goes unbudgeted rather than
+# keyed to a user.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -51,17 +56,17 @@ spec:
           name: ratelimit
           port: 8081
         descriptors:
-          # A user session (sid) plus a username means a real user; budget by username.
+          # A user session (sid) means a real user; budget by the immutable subject.
           # Service-account tokens have no sid, so the expression yields null and the
           # descriptor is dropped (neither checked nor charged). Admins are not exempt.
           - unit: Tokens
             entries:
               - name: user
-                expression: "has(jwt.sid) && has(jwt.preferred_username) ? jwt.preferred_username : null"
+                expression: "has(jwt.sid) ? jwt.sub : null"
           - unit: Tokens
             entries:
               - name: user.month
-                expression: "has(jwt.sid) && has(jwt.preferred_username) ? jwt.preferred_username : null"
+                expression: "has(jwt.sid) ? jwt.sub : null"
 
     # The Envoy reference ratelimit server sends an empty 429 body (it never sets the RLS
     # raw_body field), and Kagent agents surface model 429s as error text only — so the
