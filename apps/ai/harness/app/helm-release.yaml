@@ -172,7 +172,9 @@ spec:
               HARNESS_SMTP_HOST: smtp.migadu.com
               HARNESS_SMTP_PORT: "465"
               HARNESS_SMTP_TLS_MODE: implicit
-              HARNESS_SMTP_FROM: agents@mirceanton.com
+              # TEMPORARY: agents@ is only an alias; Migadu rejects it as MAIL FROM (550 5.7.1) until the
+              # identity exists (cloud-terraform). Switch back to agents@mirceanton.com afterwards.
+              HARNESS_SMTP_FROM: agents.bot@mirceanton.com
               HARNESS_SMTP_USERNAME:
                 valueFrom:
                   secretKeyRef: { name: harness-smtp, key: username }
@@ -287,7 +289,9 @@ spec:
               HARNESS_SMTP_HOST: smtp.migadu.com
               HARNESS_SMTP_PORT: "465"
               HARNESS_SMTP_TLS_MODE: implicit
-              HARNESS_SMTP_FROM: agents@mirceanton.com
+              # TEMPORARY: agents@ is only an alias; Migadu rejects it as MAIL FROM (550 5.7.1) until the
+              # identity exists (cloud-terraform). Switch back to agents@mirceanton.com afterwards.
+              HARNESS_SMTP_FROM: agents.bot@mirceanton.com
               HARNESS_SMTP_USERNAME:
                 valueFrom:
                   secretKeyRef: { name: harness-smtp, key: username }
