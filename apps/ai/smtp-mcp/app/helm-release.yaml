@@ -27,7 +27,9 @@ spec:
             envFrom:
               - secretRef: { name: smtp-mcp-credentials }
             env:
-              SMTP_FROM: agents@mirceanton.com
+              # TEMPORARY: agents@ is only an alias; Migadu rejects it as MAIL FROM (550 5.7.1) until the
+              # identity exists (cloud-terraform). Switch back to agents@mirceanton.com afterwards.
+              SMTP_FROM: agents.bot@mirceanton.com
               SMTP_FROM_NAME: Homelab Agents
               # Server-side recipient allowlist: exact addresses or "re:" regexes
               # (case-insensitive fullmatch). Enforced on every to/cc/bcc address.
