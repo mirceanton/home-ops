@@ -32,7 +32,13 @@ spec:
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://harness.home.mirceanton.com/api/auth/callback"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://harness.home.mirceanton.com"]'
       # The existing audience scope supplies aud=agentgateway on user access tokens.
-      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["profile", "email", "roles", "web-origins", "acr", "groups", "agentgateway-audience"]'
+      # `basic` carries the oidc-sub-mapper, so access tokens get a `sub` claim. Without
+      # it Keycloak 26 omits `sub` from access tokens (it lives in the ID token only).
+      # These user tokens are forwarded to the gateway (A2A/MCP and tokenPassthrough
+      # model calls), and `sub` must be present there: the T25 credential hook keys the
+      # user on x-sub=jwt.sub and fail-closed refuses the call without it, and the T31
+      # per-user budgets key on jwt.sub. See home-ops#1620.
+      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["basic", "profile", "email", "roles", "web-origins", "acr", "groups", "agentgateway-audience"]'
       KEYCLOAK_CLIENT_DIRECT_ACCESS_GRANTS: "false"
       KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
 

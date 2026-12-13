@@ -27,7 +27,13 @@ spec:
       KEYCLOAK_CLIENT_HOME_URL: "https://llm-gw.home.mirceanton.com"
       KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://llm-gw.home.mirceanton.com/*", "https://mcp-gw.home.mirceanton.com/*", "https://a2a-gw.home.mirceanton.com/*"]'
       KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://llm-gw.home.mirceanton.com", "https://mcp-gw.home.mirceanton.com", "https://a2a-gw.home.mirceanton.com"]'
-      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["profile", "email", "roles", "web-origins", "acr", "groups", "agentgateway-audience"]'
+      # `basic` carries the oidc-sub-mapper, so user access tokens get a `sub` claim.
+      # Without it Keycloak 26 omits `sub` from access tokens (ID token only), which
+      # breaks anything keyed on jwt.sub: the T25 credential hook (x-sub, fail-closed)
+      # and the T31 per-user budgets. This client's direct-grant user tokens reach the
+      # gateway, so `sub` must be present. Service-account tokens already carry `sub`
+      # regardless. See home-ops#1620.
+      KEYCLOAK_CLIENT_DEFAULT_SCOPES: '["basic", "profile", "email", "roles", "web-origins", "acr", "groups", "agentgateway-audience"]'
 
   dependsOn:
     - name: agentgateway-operator
