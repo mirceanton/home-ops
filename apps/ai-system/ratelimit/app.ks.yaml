@@ -22,10 +22,14 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      #? Counter store only: a handful of per-user token counters, tiny working set.
+      #? Counter store only (a handful of per-user token counters), but Dragonfly refuses
+      #? to start below 256MiB per proactor thread ("There are 1 threads, so 256.00MiB are
+      #? required") and derives --maxmemory from this limit, so 256Mi is the floor. The
+      #? component also feeds this value to the snapshot PVC request; see the patch in
+      #? app/kustomization.yaml, which keeps the PVC at 128Mi.
       DRAGONFLY_CPU_REQUEST: 10m
-      DRAGONFLY_MEMORY_REQUEST: 64Mi
-      DRAGONFLY_MEMORY_LIMIT: 128Mi
+      DRAGONFLY_MEMORY_REQUEST: 128Mi
+      DRAGONFLY_MEMORY_LIMIT: 256Mi
 
   dependsOn:
     - name: dragonfly-operator
