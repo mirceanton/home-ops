@@ -8,3 +8,12 @@ resources:
   - ./helm-release.yaml
   - ./network-policy.yaml
   - ./pod-monitor.yaml
+
+# The dragonfly component sizes the snapshot PVC from DRAGONFLY_MEMORY_LIMIT, which had to
+# go from 128Mi to 256Mi (Dragonfly's per-thread floor). A StatefulSet's volumeClaimTemplates
+# are immutable, so the operator could not apply a 256Mi claim to the existing 128Mi one and
+# the store would stay broken. The snapshot of a few counters is kilobytes, so the claim is
+# pinned at its current size instead. Applied at the app root so the pre-substitution
+# ${APP} name matches the component's rendered resource.
+patches:
+  - path: ./dragonfly-patch.yaml

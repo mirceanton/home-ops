@@ -1,0 +1,13 @@
+---
+# Pin the snapshot PVC request at its current 128Mi (see kustomization.yaml). The name
+# uses the pre-substitution ${APP} form so it matches the dragonfly component's resource.
+apiVersion: dragonflydb.io/v1alpha1
+kind: Dragonfly
+metadata:
+  name: ${APP}-dragonfly
+spec:
+  snapshot:
+    persistentVolumeClaimSpec:
+      resources:
+        requests:
+          storage: 128Mi
