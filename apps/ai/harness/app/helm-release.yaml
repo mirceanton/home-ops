@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: 0.7.0@sha256:8aad6c8b85de1d7c59ada96ee759a119cf5c533d690a03b7289a492804a30c32
+              tag: 0.8.0@sha256:2defbe798f2ac180cddb13edbed3e45db0c21df7f664daa1d2f0d13cfcea24ce
             probes:
               liveness: &frontend-probe
                 enabled: true
@@ -95,7 +95,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.7.0@sha256:a1d58f72071ff800327dbafcaa72f231fa1285d021a8efe95be6abcf0263cf69
+              tag: &backend-tag 0.8.0@sha256:b4f2a16537acc8d919fdc35593a644ccb6900bd772c19916c6cccab54c3ca6c7
             args: ["api"]
             env:
               TZ: Europe/Bucharest
@@ -105,6 +105,9 @@ spec:
                 valueFrom:
                   secretKeyRef: { name: harness-postgres-app, key: uri }
               HARNESS_GATEWAY_A2A_URL: "https://a2a-gw.home.mirceanton.com"
+              # Speaches (STT + TTS) behind the gateway's audio listener. Models and voices are
+              # discovered from GET /v1/models with the caller's token; nothing else is needed.
+              HARNESS_GATEWAY_AUDIO_URL: "https://audio-gw.home.mirceanton.com/v1"
               # Public origin Kagent calls back on (push notifications for long
               # runs). Requires the push-callback decision in the deploy guide
               # (Kagent config.push.allowPrivateNetworks for this LAN name).
