@@ -17,6 +17,10 @@ spec:
         port: 4318
       protocol: HTTP
       randomSampling: "0.1"
+      # Harness usage (T30) reads gateway spans by this service name.
+      resources:
+        - name: service.name
+          expression: '"agentgateway"'
       attributes:
         remove:
           - url.query

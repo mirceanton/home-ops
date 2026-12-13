@@ -12,6 +12,8 @@ resources:
   - ./session-secret.yaml
   - ./credentials-secret.yaml
   - ./extauth-secret.yaml
+  - ./clickhouse.external-secret.yaml
+  - ./config.configmap.yaml
   - ./connected-apps.configmap.yaml
   - ./branding.configmap.yaml
   - ./network-policy.yaml

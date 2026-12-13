@@ -34,3 +34,6 @@ spec:
       namespace: database-system
     - name: cloudnative-pg-plugins
       namespace: database-system
+    # Publishes the harness_usage password (1Password) that harness-clickhouse reads.
+    - name: telemetry-clickhouse
+      namespace: monitoring-system
