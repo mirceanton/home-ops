@@ -8,3 +8,4 @@ resources:
   - ./keycloak-group.yaml
   - ./agentgateway
   - ./kagent
+  - ./ratelimit

@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app ratelimit
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: ai-system
+
+  path: ./apps/ai-system/ratelimit/app
+  components:
+    - ../../../../components/dragonfly/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: *app
+      #? Counter store only: a handful of per-user token counters, tiny working set.
+      DRAGONFLY_CPU_REQUEST: 10m
+      DRAGONFLY_MEMORY_REQUEST: 64Mi
+      DRAGONFLY_MEMORY_LIMIT: 128Mi
+
+  dependsOn:
+    - name: dragonfly-operator
+      namespace: database-system

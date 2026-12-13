@@ -4,4 +4,5 @@ kind: Kustomization
 resources:
   - ./jwt.yaml
   - ./keycloak-audience.yaml
+  - ./rate-limit.yaml
   - ./tracing.yaml
