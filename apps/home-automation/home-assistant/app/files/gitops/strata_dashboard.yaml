@@ -12,3 +12,5 @@ views:
           - entity: binary_sensor.embeddings_ready
           - entity: switch.reranker
           - entity: binary_sensor.reranker_ready
+          - entity: switch.speaches
+          - entity: binary_sensor.speaches_ready

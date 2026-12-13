@@ -54,3 +54,12 @@ spec:
       protocol: HTTP
       allowedRoutes:
         namespaces: { from: All }
+
+    - name: audio
+      port: 3002
+      protocol: HTTP
+      allowedRoutes:
+        namespaces: { from: Same }
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute

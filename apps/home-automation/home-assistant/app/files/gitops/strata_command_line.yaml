@@ -55,3 +55,22 @@
     availability: "{{ value in ['on', 'off'] }}"
     scan_interval: 15
     command_timeout: 15
+- switch:
+    name: Speaches
+    unique_id: gaming_pc_speaches_service
+    command_on: python /config/bin/strata-control.py start speaches
+    command_off: python /config/bin/strata-control.py stop speaches
+    command_state: python /config/bin/strata-control.py state speaches
+    availability: "{{ value in ['on', 'off'] }}"
+    value_template: "{{ value == 'on' }}"
+    scan_interval: 15
+    command_timeout: 15
+- binary_sensor:
+    name: Speaches Ready
+    unique_id: gaming_pc_speaches_ready
+    command: python /config/bin/strata-control.py ready speaches
+    payload_on: "on"
+    payload_off: "off"
+    availability: "{{ value in ['on', 'off'] }}"
+    scan_interval: 15
+    command_timeout: 15

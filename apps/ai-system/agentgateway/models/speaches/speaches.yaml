@@ -1,0 +1,55 @@
+---
+# Speech-to-text and text-to-speech (Speaches: faster-whisper + Kokoro) on the
+# gaming PC. AgentgatewayModel has no audio formats, so this is a plain HTTP
+# route on the dedicated "audio" listener, with the same JWT policy as the rest.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: speaches
+spec:
+  static:
+    host: 192.168.42.201
+    port: 8084
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: speaches
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: speaches
+  backend:
+    auth:
+      secretRef:
+        name: speaches-token
+        key: SPEACHES_API_KEY
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: speaches
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: audio
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /v1/audio
+        - path:
+            type: Exact
+            value: /v1/models
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: speaches
