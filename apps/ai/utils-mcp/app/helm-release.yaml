@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/utils-mcp
-              tag: 0.1.0
+              tag: 0.1.1
             env:
               DEFAULT_TIMEZONE: Europe/Bucharest
               LOG_LEVEL: INFO
