@@ -32,6 +32,11 @@ spec:
               RUNTIME_ROOT: /data
               RUNTIME_SUBDIRECTORY: ratelimit
               RUNTIME_WATCH_ROOT: "false"
+              # The ConfigMap mount is Kubernetes' atomic-symlink layout (config.yaml ->
+              # ..data/config.yaml plus a timestamped hidden dir). By default the loader
+              # follows dot-prefixed entries too, loads config.yaml a second time via
+              # ..data/ and rejects everything with "duplicate domain 'agentgateway'".
+              RUNTIME_IGNOREDOTFILES: "true"
               REDIS_SOCKET_TYPE: tcp
               REDIS_URL: ratelimit-dragonfly:6379
               USE_STATSD: "false"
