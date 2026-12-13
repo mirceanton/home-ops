@@ -90,7 +90,7 @@ spec:
             - { name: keys, mountPath: /keys }
       containers:
         - name: store
-          image: docker.io/alpine/k8s:1.36.8@sha256:b8b23ddaa464e75889d71fcd8581d19bcad4d0b84d42ee7532afe2806031c034
+          image: docker.io/alpine/k8s:1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
           command: ["/bin/sh", "-ec"]
           args:
             - |
