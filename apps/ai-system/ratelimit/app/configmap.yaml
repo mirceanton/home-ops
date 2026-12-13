@@ -42,3 +42,17 @@ data:
       #   rate_limit:
       #     unit: month
       #     requests_per_unit: 100000000
+      #? Owner (mirk): the coding-agent fleet that builds this platform reaches the
+      #? gateway models with the owner's identity (user-cli client), so it shares this
+      #? user's budget and blew through the 2M/day default. Raised, not exempted, so
+      #? usage stays metered and a runaway loop still hits a ceiling.
+      - key: user
+        value: "ab49552a-0419-45b6-9f64-a8f9bf4b6313"
+        rate_limit:
+          unit: day
+          requests_per_unit: 25000000
+      - key: user.month
+        value: "ab49552a-0419-45b6-9f64-a8f9bf4b6313"
+        rate_limit:
+          unit: month
+          requests_per_unit: 300000000
