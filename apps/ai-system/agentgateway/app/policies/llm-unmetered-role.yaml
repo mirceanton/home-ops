@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+# Exempts a user from the per-user LLM token budgets (llm-token-budgets in
+# rate-limit.yaml). Assigned by hand in Keycloak (Users → <user> → Role mapping → assign
+# agentgateway client role), like harness-admin: users are not managed in Git, and
+# keeping the assignment out of Git keeps personal data out of the repo. Exempt traffic
+# is neither checked nor charged by the limiter but is still recorded as usage in
+# ClickHouse (attribution comes from traces). There is no ceiling for exempt users.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-llm-unmetered
+spec:
+  clientRef: { name: agentgateway }
+  name: llm.unmetered
+  definition:
+    description: Exempt from the per-user LLM token budgets (usage is still recorded)

@@ -59,14 +59,26 @@ spec:
           # A user session (sid) means a real user; budget by the immutable subject.
           # Service-account tokens have no sid, so the expression yields null and the
           # descriptor is dropped (neither checked nor charged). Admins are not exempt.
+          # Users holding the agentgateway client role `llm.unmetered`
+          # (llm-unmetered-role.yaml, assigned in Keycloak) are skipped the same way;
+          # their usage is still recorded in ClickHouse. The has()/`in` guards keep the
+          # expression from erroring on tokens without client roles.
           - unit: Tokens
             entries:
               - name: user
-                expression: "has(jwt.sid) ? jwt.sub : null"
+                expression: >-
+                  has(jwt.sid)
+                  && !(has(jwt.resource_access) && "agentgateway" in jwt.resource_access
+                  && "llm.unmetered" in jwt.resource_access["agentgateway"].roles)
+                  ? jwt.sub : null
           - unit: Tokens
             entries:
               - name: user.month
-                expression: "has(jwt.sid) ? jwt.sub : null"
+                expression: >-
+                  has(jwt.sid)
+                  && !(has(jwt.resource_access) && "agentgateway" in jwt.resource_access
+                  && "llm.unmetered" in jwt.resource_access["agentgateway"].roles)
+                  ? jwt.sub : null
 
     # The Envoy reference ratelimit server sends an empty 429 body (it never sets the RLS
     # raw_body field), and Kagent agents surface model 429s as error text only — so the
