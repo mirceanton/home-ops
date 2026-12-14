@@ -10,6 +10,7 @@ resources:
 
   - ./harness
   - ./hermes
+  - ./codex-proxy
   - ./qwen-media-mcp
   - ./smtp-mcp
   - ./utils-mcp

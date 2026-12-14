@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaymodel_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: provider
+spec:
+  # codex-proxy (apps/ai/codex-proxy) fronts the ChatGPT subscription; it holds
+  # the login itself, so no auth secret is injected here.
+  baseURL: http://codex-proxy.ai.svc.cluster.local:18080/v1
+
+  policies:
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - request.path == "/v1/models"
+          - ("model." + llmRequest.model) in jwt.resource_access["agentgateway"].roles

@@ -161,6 +161,14 @@ spec:
           - SYS_RESOURCE
 
     # -----------------------------------------------------------------------------
+    # L7 PROXY
+    # -----------------------------------------------------------------------------
+    # Required for the DNS proxy that backs FQDN-based egress policies
+    # (apps/ai/codex-proxy's CiliumNetworkPolicy). Envoy stays embedded in the
+    # agent; the standalone DaemonSet below remains disabled.
+    l7Proxy: true
+
+    # -----------------------------------------------------------------------------
     # DISABLED FEATURES
     # -----------------------------------------------------------------------------
     bgpControlPlane:
@@ -194,4 +202,3 @@ spec:
       secretsNamespace:
         create: false
         name: kube-system
-    l7Proxy: false
