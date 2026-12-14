@@ -10,6 +10,16 @@ spec:
     kind: OCIRepository
     name: codex-proxy
 
+  # The pod only becomes Ready after the ChatGPT login is seeded by hand into
+  # its PVC, so a first install can time out waiting for the Deployment; retry
+  # instead of stalling the release until a spec change.
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+
   values:
     fullnameOverride: *app
     global:
