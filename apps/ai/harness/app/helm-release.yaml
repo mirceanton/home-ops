@@ -237,7 +237,7 @@ spec:
         strategy: RollingUpdate # chart default is Recreate, which would stop both workers on every rollout
         annotations:
           configmap.reloader.stakater.com/reload: "harness-connected-apps"
-          secret.reloader.stakater.com/reload: "harness-smtp,harness-vapid,harness-github-app,harness-postgres-app,harness-credentials-key,harness-oidc-secret,harness-session"
+          secret.reloader.stakater.com/reload: "harness-smtp,harness-vapid,harness-github-app,harness-postgres-app,harness-credentials-key,harness-oidc-secret,harness-session,harness-attachments"
         serviceAccount:
           identifier: harness
         pod:
@@ -252,6 +252,17 @@ spec:
               TZ: Europe/Bucharest
               HARNESS_ENVIRONMENT: production
               HARNESS_WORKER_ADDRESS: ":8081"
+              # Match the API store so the worker can persist agent-generated attachments.
+              HARNESS_S3_ENDPOINT: https://s3.eu-central-003.backblazeb2.com
+              HARNESS_S3_REGION: eu-central-003
+              HARNESS_S3_BUCKET: mirceanton-harness-attachments
+              HARNESS_S3_PATH_STYLE: "true"
+              HARNESS_S3_ACCESS_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-attachments, key: access-key }
+              HARNESS_S3_SECRET_KEY:
+                valueFrom:
+                  secretKeyRef: { name: harness-attachments, key: secret-key }
               HARNESS_DATABASE_URL:
                 valueFrom:
                   secretKeyRef: { name: harness-postgres-app, key: uri }
