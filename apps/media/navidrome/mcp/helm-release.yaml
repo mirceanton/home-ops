@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/subsonic-mcp
-              tag: 0.2.1@sha256:6f7c6d14d5399abf438bb5894be56f6c2446d2d5a1648ee9d31f811fc1ff2820
+              tag: 0.2.2@sha256:d3c213e1a0ce8782746659eab352b5a914b5667f7015db70e18c6d99432fe06e
             env:
               MCP_TRANSPORT: http
               NAVIDROME_URL: http://navidrome.media.svc.cluster.local:4533
