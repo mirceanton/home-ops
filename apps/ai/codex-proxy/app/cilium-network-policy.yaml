@@ -31,9 +31,11 @@ spec:
     # DNS to kube-dns only. The query allowlist mirrors the FQDN rule below:
     # the DNS proxy REFUSES every other name, so a compromised pod cannot
     # tunnel stolen data out in queries for attacker-controlled domains.
-    # *.cluster.local covers ndots:5 search-list probes (CoreDNS answers those
+    # **.cluster.local covers ndots:5 search-list probes (CoreDNS answers those
     # authoritatively and never forwards them upstream); the cloudflare name
-    # is the CNAME target of auth.openai.com.
+    # is the CNAME target of auth.openai.com. Note: **. matches multiple
+    # labels (search probes look like chatgpt.com.ai.svc.cluster.local);
+    # a single * would only match one label.
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system
@@ -49,7 +51,7 @@ spec:
               - matchName: chatgpt.com
               - matchName: auth.openai.com
               - matchName: auth.openai.com.cdn.cloudflare.net
-              - matchPattern: "*.cluster.local"
+              - matchPattern: "**.cluster.local"
     - toFQDNs:
         - matchName: chatgpt.com
         - matchName: auth.openai.com
