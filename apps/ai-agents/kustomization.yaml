@@ -7,3 +7,4 @@ resources:
   - ./namespace.yaml
   - ./a2a-access.ks.yaml
   - ./home-ops-agents.yaml
+  - ./worker-pool.ks.yaml

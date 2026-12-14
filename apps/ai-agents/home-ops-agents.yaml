@@ -61,6 +61,8 @@ spec:
       namespace: ai-system
     - name: substrate
       namespace: substrate-system
+    - name: kagent-worker-pool
+      namespace: ai-agents
     - name: agentgateway-app
       namespace: ai-system
     - name: agentgateway-models
