@@ -27,7 +27,7 @@ spec:
       - name: 'null'
       - name: hermano
         webhook_configs:
-          - url: http://hermano.ai.svc.cluster.local:8080/api/webhook
+          - url: http://hermano.monitoring-system.svc.cluster.local:8080/api/webhook
             send_resolved: true
   storage:
     volumeClaimTemplate:
