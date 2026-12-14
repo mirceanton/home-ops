@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/qwen-media-mcp
-              tag: 0.1.1
+              tag: 0.1.2
             # No API key here: AgentGateway injects the QwenCloud Token Plan key as
             # `Authorization: Bearer` on every request (see agentgateway.yaml), and
             # the server forwards it to DashScope. The pod holds no secret.
