@@ -1,0 +1,59 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/cilium.io/ciliumnetworkpolicy_v2.json
+# The server has no incoming API key and holds a ChatGPT login, so only
+# AgentGateway (which authenticates callers and enforces model.* roles) may
+# reach it. Kubelet probes are covered by Cilium's implicit host allow.
+#
+# Egress is default-deny except for cluster DNS and TCP 443 to the only two
+# hosts the upstream server talks to (hotchpotch/openai-api-server-via-codex
+# v0.3.0): chatgpt.com (backend-api/codex) and auth.openai.com (OAuth token
+# refresh). FQDN matching requires Cilium's DNS proxy, i.e. l7Proxy in the
+# Cilium HelmRelease.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: codex-proxy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: codex-proxy
+      app.kubernetes.io/controller: codex-proxy
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ai-system
+            gateway.networking.k8s.io/gateway-name: agentgateway
+      toPorts:
+        - ports:
+            - port: "18080"
+              protocol: TCP
+  egress:
+    # DNS to kube-dns only. The query allowlist mirrors the FQDN rule below:
+    # the DNS proxy REFUSES every other name, so a compromised pod cannot
+    # tunnel stolen data out in queries for attacker-controlled domains.
+    # *.cluster.local covers ndots:5 search-list probes (CoreDNS answers those
+    # authoritatively and never forwards them upstream); the cloudflare name
+    # is the CNAME target of auth.openai.com.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchName: chatgpt.com
+              - matchName: auth.openai.com
+              - matchName: auth.openai.com.cdn.cloudflare.net
+              - matchPattern: "*.cluster.local"
+    - toFQDNs:
+        - matchName: chatgpt.com
+        - matchName: auth.openai.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

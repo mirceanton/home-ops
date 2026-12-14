@@ -5,4 +5,4 @@ kind: Kustomization
 resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
-  - ./network-policy.yaml
+  - ./cilium-network-policy.yaml

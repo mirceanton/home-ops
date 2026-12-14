@@ -32,7 +32,7 @@ spec:
             # the login in /home/app/.codex/auth.json, which is seeded by hand:
             #   codex login --device-auth
             #   kubectl -n ai cp ~/.codex/auth.json <pod>:/home/app/.codex/auth.json
-            # No incoming API key: the NetworkPolicy only admits AgentGateway.
+            # No incoming API key: the CiliumNetworkPolicy only admits AgentGateway.
             args: ["serve", "--host", "0.0.0.0", "--port", "18080"]
 
             probes:
