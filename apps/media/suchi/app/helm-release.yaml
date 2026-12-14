@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/johnnybravo-xyz/suchi
-              tag: v0.6.0-full@sha256:1908b389f56a057d1f64a1ede0aa3a0a81f7ebb224a15b1c24d598a5b0fefadd
+              tag: v0.7.0-full@sha256:65c1db4297d623b1693427796ddcb78a1ad01f93b83bbef2f12a100d62412683
 
             env:
               PUBLIC_URL: "https://${SUCHI_HOSTNAME}"
