@@ -105,6 +105,8 @@ spec:
                 valueFrom:
                   secretKeyRef: { name: harness-postgres-app, key: uri }
               HARNESS_GATEWAY_A2A_URL: "https://a2a-gw.home.mirceanton.com"
+              HARNESS_TITLE_MODEL: "qwen3.8-flash"
+              HARNESS_GATEWAY_LLM_URL: "https://llm-gw.home.mirceanton.com/v1"
               # Speaches (STT + TTS) behind the gateway's audio listener. Models and voices are
               # discovered from GET /v1/models with the caller's token; nothing else is needed.
               HARNESS_GATEWAY_AUDIO_URL: "https://audio-gw.home.mirceanton.com/v1"
