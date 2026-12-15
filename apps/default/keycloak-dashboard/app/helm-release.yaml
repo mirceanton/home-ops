@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/keycloak-dashboard
-              tag: v0.3.6@sha256:939ec15934663446f10b9f7a1472d2c37b7ed8964cd06be7195be2f4fc4f10f4
+              tag: v0.3.7@sha256:37888f21e67fc0049d601d5a61bca411f2be98eb469e92798dbde17a3b1a90d7
             env:
               NODE_ENV: production
               PORT: &port 4000
