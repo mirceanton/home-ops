@@ -51,6 +51,22 @@ spec:
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole
+metadata: { name: agent-ai-agents-helmsman }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.helmsman
+  definition: { description: Call the helmsman platform-management assistant }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-helmsman-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-helmsman }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
 metadata: { name: agent-ai-agents-home-assistant }
 spec:
   clusterRealmRef: { name: homelab-utils }
