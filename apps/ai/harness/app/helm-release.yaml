@@ -95,7 +95,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.10.0@sha256:0eb0f592b6dbe58b27f47b0c1ed6f50f36bdd6f789858fe52c10092b9acb1086
+              tag: &backend-tag 0.11.0@sha256:8d88be01c0c9092d0f7298696e213159a6dce7d20f77deb63d484e08059523ab
             args: ["api"]
             env:
               TZ: Europe/Bucharest
@@ -117,7 +117,7 @@ spec:
               HARNESS_AGENT_NAMESPACES: ai-agents
               HARNESS_GENERIC_AGENT: ai-agents/generic-agent
               HARNESS_GENERIC_MODELS: '[{"id":"deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash"},{"id":"qwen3.8-flash","name":"Qwen 3.8 Flash"}]'
-              HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"},{"id":"firefly-user","name":"Firefly III (as you)","description":"Your Firefly III budgets and transactions","credentialMode":"user"},{"id":"subsonic-user","name":"Navidrome (as you)","description":"Your Navidrome library and playlists","credentialMode":"user"}]'
+              HARNESS_GENERIC_MCP_SERVERS: '[{"id":"utils","name":"Utilities","description":"Clock and calculator","credentialMode":"agent"},{"id":"exa","name":"Exa","description":"Web search","credentialMode":"agent"},{"id":"firefly-user","name":"Firefly III (as you)","description":"Your Firefly III budgets and transactions","credentialMode":"user"},{"id":"subsonic-user","name":"Navidrome (as you)","description":"Your Navidrome library and playlists","credentialMode":"user"},{"id":"harness","name":"Harness","description":"Manage the platform as you: agents, automations, access and usage"}]'
               # Agent changes (checkpoint 6): the api previews and opens PRs on
               # the gitops repo; the worker tracks them (same settings below).
               # The PEM mounts from harness-github-app, which reads the existing
@@ -144,6 +144,11 @@ spec:
                 valueFrom:
                   secretKeyRef: { name: harness-extauth, key: HARNESS_EXTAUTH_SECRET }
               HARNESS_EXTAUTH_ADDRESS: ":8082"
+              # Platform-management MCP endpoint (S9): AgentGateway's mcp listener
+              # calls /mcp/harness here in caller-token passthrough mode; the api
+              # verifies the caller's Keycloak token itself. API pods only; exposed
+              # solely through the harness-mcp Service.
+              HARNESS_MCP_ADDRESS: ":8083"
               HARNESS_PUBLIC_URL: "https://harness.home.mirceanton.com"
               HARNESS_S3_ENDPOINT: https://s3.eu-central-003.backblazeb2.com
               HARNESS_S3_REGION: eu-central-003
@@ -196,6 +201,9 @@ spec:
             ports:
               - name: hook
                 containerPort: 8082
+                protocol: TCP
+              - name: mcp
+                containerPort: 8083
                 protocol: TCP
             probes:
               liveness: &api-probe

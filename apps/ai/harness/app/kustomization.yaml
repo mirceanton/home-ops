@@ -19,6 +19,7 @@ resources:
   - ./branding.configmap.yaml
   - ./network-policy.yaml
   - ./credential-service.yaml
+  - ./mcp-service.yaml
   - ./backend-traffic-policy.yaml
 
 # Patches database resources injected by components/cnpg at the Kustomization
