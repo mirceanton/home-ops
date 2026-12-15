@@ -1,0 +1,43 @@
+---
+# The harness MCP endpoint (S9) as AgentGateway sees it: a Service exposing only
+# the MCP port (8083) of the API pods. The public HTTPRoute (/api/* ->
+# harness-api:8080) cannot reach it; the worker never serves it. The gateway
+# wiring (backend, route, passthrough policy, roles) lives in
+# apps/ai-system/agentgateway/mcps/harness.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: harness-mcp
+spec:
+  selector:
+    app.kubernetes.io/instance: harness
+    app.kubernetes.io/controller: api
+  ports:
+    - name: mcp
+      port: 8083
+      targetPort: mcp
+---
+# Additive to harness-web (which admits only the public gateway on 8080): only
+# the agentgateway data-plane pods may call the endpoint. The caller's validated
+# Keycloak token is the credential; this policy keeps everyone else out.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: harness-mcp-endpoint
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: harness
+      app.kubernetes.io/controller: api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-system
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+      ports:
+        - protocol: TCP
+          port: 8083
