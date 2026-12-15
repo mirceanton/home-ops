@@ -117,6 +117,19 @@ spec:
   name: tool.qwen-media.edit_image
   definition: { description: Edit images with QwenCloud }
 ---
+# Vision analysis (image URL + question -> text critique). Read-only; used by the
+# maker agent to self-review CAD renders. Granted per identity (maker), not to
+# the /ai group by default.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-tool-qwen-media-inspect-image
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: tool.qwen-media.inspect_image
+  definition: { description: Analyze an image with a QwenCloud vision model }
+---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata:
