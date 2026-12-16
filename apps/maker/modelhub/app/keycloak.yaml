@@ -47,6 +47,23 @@ spec:
       name: maker
 
 ---
+# The ModelHub MCP gateway backend authenticates with a PAT owned by the instance
+# owner (group maker). Milestone uploads need editor, and upsertOidcUser re-derives
+# the role from the modelhub_roles claim on every login, so grant editor to the group
+# to keep the owner (and thus the backend PAT) at editor across logins. editor
+# outranks readonly; agent writes stay gated by requireApproval.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: modelhub-editor-maker
+spec:
+  roleRef: { name: modelhub-editor }
+  subject:
+    groupRef:
+      name: maker
+
+---
 # ModelHub reads a flat claim from the ID token. Keep standard resource_access roles
 # for other clients (including the dashboard) and also expose this app's roles here.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakprotocolmapper_v1beta1.json
