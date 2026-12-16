@@ -95,7 +95,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/backend
-              tag: &backend-tag 0.13.0@sha256:848424d13a921d895946157591ad7db2726c68fccb9a66b6a072d7b533187032
+              tag: &backend-tag 0.13.1@sha256:a2b4982fbdebec145f7210e3ce3dc04f6beb585c75480a03f72a0e3cebc55b8a
             args: ["api"]
             env:
               TZ: Europe/Bucharest
