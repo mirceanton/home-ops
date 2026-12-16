@@ -83,6 +83,22 @@ spec:
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole
+metadata: { name: agent-ai-agents-maker }
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: agent.ai-agents.maker
+  definition: { description: Call the maker agent }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata: { name: agent-ai-agents-maker-ai }
+spec:
+  subject:
+    existingGroup: { path: /ai, clusterRealmRef: { name: homelab-utils } }
+  roleRef: { name: agent-ai-agents-maker }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
 metadata: { name: agent-ai-agents-mikrotik }
 spec:
   clusterRealmRef: { name: homelab-utils }
