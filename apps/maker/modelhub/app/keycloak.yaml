@@ -47,6 +47,20 @@ spec:
       name: maker
 
 ---
+# Milestone uploads (create_model_upload_url / create_upload_url) require ModelHub
+# editor, not readonly. The agent-level requireApproval gate still guards every write.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: modelhub-editor-maker
+spec:
+  roleRef: { name: modelhub-editor }
+  subject:
+    groupRef:
+      name: maker
+
+---
 # ModelHub reads a flat claim from the ID token. Keep standard resource_access roles
 # for other clients (including the dashboard) and also expose this app's roles here.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakprotocolmapper_v1beta1.json
