@@ -173,6 +173,18 @@ spec:
               - identifier: firefly
                 port: http
 
+    configMaps:
+      nginx-headers:
+        data:
+          #? Envoy Gateway forwards the Keycloak access token as an Authorization: Bearer
+          #? header on every request (forwardAccessToken in oidc.yaml), and the browser adds
+          #? Firefly's session cookies on top. The token outgrows nginx's default 8k
+          #? per-header limit, which rejects every request with "400 Request Header Or
+          #? Cookie Too Large"; match Envoy's ~60k limit. Same fix as the office apps.
+          headers.conf: |
+            client_header_buffer_size 16k;
+            large_client_header_buffers 4 64k;
+
     persistence:
       data:
         existingClaim: ${APP}
@@ -183,3 +195,12 @@ spec:
                 path: /var/www/html/storage
               - subPath: upload
                 path: /var/www/html/storage/upload
+      nginx-headers:
+        type: configMap
+        identifier: nginx-headers
+        advancedMounts:
+          firefly:
+            app:
+              - path: /etc/nginx/conf.d/00-large-headers.conf
+                subPath: headers.conf
+                readOnly: true
