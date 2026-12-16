@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/cilium.io/ciliumnetworkpolicy_v2.json
+# The MCP holds per-tenant GitHub write tokens, so only AgentGateway (which
+# authenticates callers and enforces mcp.skills / tool.skills.* roles) may
+# reach it. Kubelet probes are covered by Cilium's implicit host allow.
+#
+# Egress is default-deny except cluster DNS and TCP 443 to the only two hosts
+# it talks to: github.com (clone/fetch/push) and auth.home.mirceanton.com
+# (Keycloak JWKS for verifying the forwarded caller JWT). FQDN matching
+# requires Cilium's DNS proxy (l7Proxy in the Cilium HelmRelease), same as
+# codex-proxy.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: skills-mcp
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: skills-mcp
+      app.kubernetes.io/controller: skills-mcp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ai-system
+            gateway.networking.k8s.io/gateway-name: agentgateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # DNS to kube-dns only; the query allowlist mirrors the FQDN rule below so
+    # a compromised pod cannot tunnel data out in queries for other names.
+    # **.cluster.local covers ndots:5 search-list probes.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchName: github.com
+              - matchName: auth.home.mirceanton.com
+              - matchPattern: "**.cluster.local"
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: auth.home.mirceanton.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
