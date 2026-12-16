@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/a2a-harness/frontend
-              tag: 0.12.1@sha256:b97e7418c7f1b8b5a5ad1ff7577000203fbdf774a81af22f40a5f04c47f18b81
+              tag: 0.12.3@sha256:b7b9f2bff529eb1e8f8bc585a8fc6a46281adb5aa073f6fbe25913ae374cb701
             probes:
               liveness: &frontend-probe
                 enabled: true
