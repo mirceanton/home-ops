@@ -10,7 +10,7 @@ secrets: ./talsecret.yaml
 talosVersion: v1.14.7
 
 # renovate: depName=ghcr.io/siderolabs/kubelet datasource=docker
-kubernetesVersion: v1.37.4
+kubernetesVersion: v1.38.0
 
 additionalSubjectAltNames:
   - pn64.svc.h.mirceanton.com
