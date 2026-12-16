@@ -9,5 +9,7 @@ spec:
       post.logout.redirect.uris: https://harness.home.mirceanton.com/
       # User JWTs are forwarded to MCP gateways (tokenPassthrough agents) and
       # kept for the whole turn; the realm default of 300s expires mid-turn on
-      # slow local models. 15 minutes client-level, not realm-wide (S7).
-      access.token.lifespan: "900"
+      # slow local models. Client-level, not realm-wide (S7). 2h backs the 90m
+      # turn cap: the tracker hands out tokens with >=100m validity
+      # (HARNESS_TOKEN_MIN_REMAINING), so a fresh token must outlive that.
+      access.token.lifespan: "7200"
