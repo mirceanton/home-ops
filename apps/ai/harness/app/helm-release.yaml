@@ -114,6 +114,14 @@ spec:
               # runs). Requires the push-callback decision in the deploy guide
               # (Kagent config.push.allowPrivateNetworks for this LAN name).
               HARNESS_A2A_PUSH_BASE_URL: "https://harness.home.mirceanton.com"
+              # One turn (chat or automation) is capped at 90m; past it the
+              # tracker cancels the task. The agent keeps the user's access
+              # token for the whole turn, so the cap must stay below the
+              # validity guaranteed at handoff (TOKEN_MIN_REMAINING, 100m),
+              # which must stay below the harness client's token lifespan
+              # (auth/keycloak-client-patch.yaml, 2h).
+              HARNESS_A2A_MAX_RUN_DURATION: "90m"
+              HARNESS_TOKEN_MIN_REMAINING: "100m"
               HARNESS_AGENT_NAMESPACES: ai-agents
               HARNESS_GENERIC_AGENT: ai-agents/generic-agent
               HARNESS_GENERIC_MODELS: '[{"id":"deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash"},{"id":"qwen3.8-flash","name":"Qwen 3.8 Flash"}]'
@@ -276,6 +284,11 @@ spec:
                   secretKeyRef: { name: harness-postgres-app, key: uri }
               HARNESS_GATEWAY_A2A_URL: "https://a2a-gw.home.mirceanton.com"
               HARNESS_A2A_PUSH_BASE_URL: "https://harness.home.mirceanton.com"
+              # Same turn cap / token-validity invariant as the api (see its
+              # env comment); the worker's resume/sweeper work refreshes tokens
+              # and enforces the same deadline.
+              HARNESS_A2A_MAX_RUN_DURATION: "90m"
+              HARNESS_TOKEN_MIN_REMAINING: "100m"
               HARNESS_AGENT_NAMESPACES: ai-agents
               # Agent changes (checkpoint 6): the worker's River job polls open
               # PRs and merged changes on the gitops repo, so it needs the same
