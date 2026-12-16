@@ -8,7 +8,7 @@ spec:
   interval: 15m
   url: oci://ghcr.io/open-telemetry/opentelemetry-helm-charts/opentelemetry-operator
   ref:
-    tag: 0.131.0
+    tag: 0.132.0
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
