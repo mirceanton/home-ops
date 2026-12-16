@@ -53,3 +53,17 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # auth.home.mirceanton.com is the envoy-internal LoadBalancer VIP. Cilium
+    # service-DNATs pod traffic to that VIP to the proxy pods (targetPort
+    # 10443) BEFORE egress policy, so neither the FQDN rule above nor
+    # toServices matches it (verdicts show the envoy pod identity, denied).
+    # Allow the post-DNAT destination: the envoy-internal proxy pods on their
+    # HTTPS targetPort.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network-system
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
