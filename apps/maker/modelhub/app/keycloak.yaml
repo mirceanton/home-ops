@@ -43,8 +43,8 @@ metadata:
 spec:
   roleRef: { name: modelhub-readonly }
   subject:
-    groupRef:
-      name: maker
+    serviceAccountRef:
+      name: kagent-maker
 
 ---
 # Milestone uploads (create_model_upload_url / create_upload_url) require ModelHub
@@ -57,8 +57,8 @@ metadata:
 spec:
   roleRef: { name: modelhub-editor }
   subject:
-    groupRef:
-      name: maker
+    serviceAccountRef:
+      name: kagent-maker
 
 ---
 # ModelHub reads a flat claim from the ID token. Keep standard resource_access roles
