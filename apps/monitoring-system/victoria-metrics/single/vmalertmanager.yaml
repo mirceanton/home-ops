@@ -8,7 +8,7 @@ spec:
   externalURL: https://alertmanager.home.mirceanton.com
   logFormat: json
   # Mounted at /etc/vm/secrets/<name>/<key>
-  secrets: [alertmanager-harness, alertmanager-pushover]
+  secrets: [alertmanager-harness-cluster-doctor, alertmanager-harness-streamarr, alertmanager-pushover]
   configRawYaml: |
     route:
       receiver: pushover
@@ -22,8 +22,12 @@ spec:
         - receiver: 'null'
           matchers: ['alertname="Watchdog"']
         # Harness investigates in parallel; Pushover still fires for every alert.
-        - receiver: harness
-          matchers: ['severity=~"warning|critical"']
+        # Streamarr alerts go to the streamarr agent, other warning/critical ones to cluster-doctor.
+        - receiver: harness-streamarr
+          matchers: ['alertname=~"Streamarr.*"']
+          continue: true
+        - receiver: harness-cluster-doctor
+          matchers: ['severity=~"warning|critical"', 'alertname!~"Streamarr.*"']
           continue: true
     inhibit_rules:
       - source_matchers: ['alertname="InfoInhibitor"']
@@ -36,14 +40,22 @@ spec:
           - token_file: /etc/vm/secrets/alertmanager-pushover/token
             user_key_file: /etc/vm/secrets/alertmanager-pushover/user_key
             send_resolved: true
-      - name: harness
+      - name: harness-cluster-doctor
         webhook_configs:
-          - url_file: /etc/vm/secrets/alertmanager-harness/url
+          - url_file: /etc/vm/secrets/alertmanager-harness-cluster-doctor/url
             send_resolved: false
             http_config:
               authorization:
                 type: Bearer
-                credentials_file: /etc/vm/secrets/alertmanager-harness/secret
+                credentials_file: /etc/vm/secrets/alertmanager-harness-cluster-doctor/secret
+      - name: harness-streamarr
+        webhook_configs:
+          - url_file: /etc/vm/secrets/alertmanager-harness-streamarr/url
+            send_resolved: false
+            http_config:
+              authorization:
+                type: Bearer
+                credentials_file: /etc/vm/secrets/alertmanager-harness-streamarr/secret
   storage:
     volumeClaimTemplate:
       spec:
