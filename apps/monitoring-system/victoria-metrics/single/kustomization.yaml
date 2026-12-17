@@ -6,5 +6,6 @@ resources:
   - ./control-plane-auth.yaml
   - ./vmsingle.yaml
   - ./vmalert.yaml
+  - ./alertmanager-secrets.yaml
   - ./vmalertmanager.yaml
   - ./routes.yaml
