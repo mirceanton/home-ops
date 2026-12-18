@@ -21,7 +21,7 @@ spec:
           generic-device-plugin:
             image:
               repository: ghcr.io/squat/generic-device-plugin
-              tag: 0.2.0
+              tag: 0.3.0
             args:
               - --config=/config/config.yaml
             resources:
