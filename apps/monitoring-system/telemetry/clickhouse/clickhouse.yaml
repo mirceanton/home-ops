@@ -69,7 +69,7 @@ spec:
             seccompProfile: { type: RuntimeDefault }
           containers:
             - name: clickhouse
-              image: clickhouse/clickhouse-server:26.11.20.21
+              image: clickhouse/clickhouse-server:26.11.21.36
               resources:
                 requests:
                   cpu: 100m
