@@ -181,6 +181,24 @@ spec:
               - path: /etc/hermes-secrets/agentgateway
                 readOnly: true
 
+      # Hermes' own Firefly PAT and Navidrome API key. The finance and media
+      # profiles read them through their `secrets.command` helper and send them
+      # in x-upstream-authorization on /mcp/firefly and /mcp/navidrome; the
+      # gateway forwards them to the MCP servers. Optional, so a missing
+      # 1Password item never stops Hermes from starting (only those two MCPs
+      # fail until it syncs).
+      tokens:
+        type: custom
+        volumeSpec:
+          secret:
+            secretName: hermes-tokens
+            optional: true
+        advancedMounts:
+          hermes:
+            app:
+              - path: /etc/hermes-secrets/tokens
+                readOnly: true
+
       media-music:
         type: nfs
         server: nas.stor.h.mirceanton.com

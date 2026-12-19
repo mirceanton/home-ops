@@ -85,7 +85,7 @@ spec:
         enabled: true
 
     # Agent identities and workers are provisioned per agent in ai-agents
-    # (see apps/ai-agents/kagent-streamarr). Do not provision default runtimes.
+    # (see any agent bundle in mirceanton/home-ops-agents, e.g. agents/truenas). Do not provision default runtimes.
     substrateWorkerPool:
       create: false
     harnesses:

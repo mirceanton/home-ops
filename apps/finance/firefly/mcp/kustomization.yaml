@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./helm-release.yaml
   - ./oci-repository.yaml
-  - ./external-secret.yaml
 
   - ./agentgateway.yaml
   - ./agentgateway-user.yaml

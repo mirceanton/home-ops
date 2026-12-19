@@ -1,23 +1,23 @@
 ---
-# User-mode Navidrome route (S7): the gateway swaps the caller's Keycloak JWT
-# for that user's own Navidrome API key via the harness credential hook (T25)
-# before every request. Mirrors firefly-user. Replaces the old shared-account
-# blakeem server and its /mcp/navidrome route.
+# Service-account route (Hermes): the caller authenticates to the gateway with
+# its Keycloak JWT as usual and sends its own Navidrome API key (nds_...) in
+# x-upstream-authorization; the transformation below moves that key into
+# Authorization for subsonic-mcp. There is no shared key: a call without the
+# header reaches subsonic-mcp with no credential and is refused there (401).
 #
-# The target is named subsonic-user (not navidrome): the harness reads credential
-# modes per target name, and two backends sharing one target would collide.
-# Tools are therefore prefixed subsonic-user_* on this route.
+# Same subsonic-mcp Service as the user-mode route (agentgateway-user.yaml);
+# the target is named navidrome, so tools are prefixed navidrome_* here.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
-  name: subsonic-user-mcp
+  name: navidrome-mcp
 spec:
   mcp:
     prefixMode: Always
     failureMode: FailOpen
     targets:
-      - name: subsonic-user
+      - name: navidrome
         static:
           host: subsonic-mcp.media.svc.cluster.local
           port: 8080
@@ -29,7 +29,7 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: subsonic-user-mcp
+  name: navidrome-mcp
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -41,66 +41,52 @@ spec:
     - matches:
         - path:
             type: Exact
-            value: /mcp/subsonic-user
+            value: /mcp/navidrome
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
-          name: subsonic-user-mcp
+          name: navidrome-mcp
+
+---
+# Runs after the gateway's JWT authentication, which has already validated the
+# caller's Keycloak token from Authorization.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: navidrome-mcp-forward-token
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: navidrome-mcp
+  traffic:
+    transformation:
+      request:
+        set:
+          - name: authorization
+            value: '"Bearer " + request.headers["x-upstream-authorization"]'
+        remove: [x-upstream-authorization]
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
-  name: subsonic-user-mcp
+  name: navidrome-mcp
 spec:
   targetRefs:
     - group: agentgateway.dev
       kind: AgentgatewayBackend
-      name: subsonic-user-mcp
+      name: navidrome-mcp
   backend:
-    extAuth:
-      backendRef:
-        group: ""
-        kind: Service
-        name: harness-credentials
-        namespace: ai
-        port: 8082
-      # Never FailOpen: the call would reach Navidrome with no user credential.
-      failureMode: FailClosed
-      cache:
-        # One entry per user; this policy guards exactly one backend and the
-        # hook path is constant, so jwt.sub alone is a safe key.
-        key: ["jwt.sub"]
-        # The hook decides: 30s for grants, 0s for denials.
-        ttl: "duration(extauthz.cache_ttl)"
-      http:
-        path: '"/check/subsonic-user"'
-        addRequestHeaders:
-          # CEL cannot read Secrets; Flux substitutes this from the
-          # navidrome-mcp-extauth Secret (postBuild.substituteFrom in
-          # mcp.ks.yaml).
-          x-secret: '"${HARNESS_EXTAUTH_SECRET}"'
-          x-sub: "jwt.sub"
-          x-azp: "jwt.azp"
-          x-act: 'has(jwt.act) ? jwt.act.sub : ""'
-          x-mcp-method: '"mcp-method" in request.headers ? request.headers["mcp-method"] : ""'
-          x-mcp-tool: 'has(mcp.tool.name) ? mcp.tool.name : ""'
-        responseMetadata:
-          cache_ttl: 'response.headers["x-cache-ttl"]'
-        allowedRequestHeaders: []
-        allowedResponseHeaders: [authorization]
     mcp:
       authorization:
         action: Allow
         policy:
-          # The caller's own mcp.navidrome role (group /media, keycloak.yaml)
-          # gates the route. The generic "mcp.<target>" pattern would demand
-          # mcp.subsonic-user, so the role is named explicitly (as firefly-user
-          # does). The static allowlist is every tool of the server except the
-          # destructive or noisy ones: delete_playlist (whole-playlist delete),
-          # scrobble (play counts / now-playing), set_rating, star, unstar.
-          # Keep in sync with src/tools/*.ts in mirceanton/subsonic-mcp.
+          # Same role and allowlist as the user-mode route: every tool except
+          # delete_playlist, scrobble, set_rating, star and unstar. Keep in sync
+          # with agentgateway-user.yaml.
           matchExpressions:
             - >-
               "mcp.navidrome" in jwt.realm_access.roles &&

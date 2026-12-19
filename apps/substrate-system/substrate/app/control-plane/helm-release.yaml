@@ -15,7 +15,7 @@ spec:
   # Upstream gap, verified against the 1.0.1 chart templates: the credential
   # provider's cluster-wide Secret-reader ClusterRoleBinding is rendered
   # unconditionally; delete it and grant namespaced get-only access per agent
-  # instead (see the kagent-streamarr app in ai-agents).
+  # instead (see credential-access.yaml in each agent bundle of mirceanton/home-ops-agents).
   postRenderers:
     - kustomize:
         patches:

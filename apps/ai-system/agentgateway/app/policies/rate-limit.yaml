@@ -19,7 +19,7 @@
 # (FailOpen) — never collapsed onto a shared key. Per-user overrides: exact-value
 # descriptors in that ConfigMap, keyed by user UUID.
 #
-# Service-account exemption (hermes, karakeep, sparkyfitness, suchi, kagent-firefly):
+# Service-account exemption (hermes, karakeep, sparkyfitness, suchi):
 # client-credentials tokens carry `sub` (the SA's own ID) but never `sid` (no user
 # session). The entry expression returns null for them; agentgateway drops a descriptor
 # whose value is not a string (eval_descriptor), so SA tokens are neither checked nor

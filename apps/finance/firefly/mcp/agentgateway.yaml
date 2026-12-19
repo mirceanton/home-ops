@@ -1,4 +1,9 @@
 ---
+# Service-account route (Hermes): the caller authenticates to the gateway with
+# its Keycloak JWT as usual and sends its own Firefly PAT in
+# x-upstream-authorization; the transformation below moves that PAT into
+# Authorization for fireflyiii-mcp. There is no shared token: a call without
+# the header reaches Firefly with no credential and is refused there.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
@@ -28,10 +33,6 @@ spec:
       kind: AgentgatewayBackend
       name: firefly-mcp
   backend:
-    auth:
-      secretRef:
-        name: firefly-mcp-secret
-        key: FIREFLY_MCP_TOKEN
     mcp:
       authorization:
         action: Allow
@@ -63,6 +64,27 @@ spec:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: firefly-mcp
+
+---
+# Runs after the gateway's JWT authentication, which has already validated the
+# caller's Keycloak token from Authorization.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: firefly-mcp-forward-token
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: firefly-mcp
+  traffic:
+    transformation:
+      request:
+        set:
+          - name: authorization
+            value: '"Bearer " + request.headers["x-upstream-authorization"]'
+        remove: [x-upstream-authorization]
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
