@@ -79,5 +79,3 @@ spec:
       namespace: finance
     - name: utils-mcp
       namespace: ai
-    - name: navidrome-mcp
-      namespace: media

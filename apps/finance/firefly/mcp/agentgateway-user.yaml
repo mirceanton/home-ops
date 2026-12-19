@@ -2,8 +2,8 @@
 # User-mode Firefly route (Checkpoint 5, S7): the same fireflyiii-mcp Service as
 # the agent-mode route, but the gateway swaps the caller's Keycloak JWT for that
 # user's own Firefly PAT via the harness credential hook (T25) before every
-# request. The static-PAT route /mcp/firefly above is untouched (Hermes and
-# other bot callers keep using it).
+# request. Hermes uses /mcp/firefly instead (agentgateway.yaml), forwarding
+# its own PAT.
 #
 # The target is named firefly-user (not firefly): the harness reads credential
 # modes per target name, and two backends sharing one target would collide.
@@ -102,8 +102,7 @@ spec:
           # The caller's own mcp.firefly-user role (group /ai) gates the route.
           # With tokenPassthrough the agent's tool.firefly.* roles no longer
           # apply, so this static allowlist replaces them: exactly the 35 tools
-          # of the firefly agent, no delete_* tools. Keep in sync with
-          # apps/ai-agents/kagent-firefly/app/agent.yaml.
+          # of the retired Kagent firefly agent, no delete_* tools.
           matchExpressions:
             - >-
               "mcp.firefly-user" in jwt.realm_access.roles &&

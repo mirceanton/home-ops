@@ -8,7 +8,7 @@ spec:
   clusterRealmRef: { name: homelab-utils }
   name: mcp.navidrome
   definition:
-    description: Navidrome music library tools via subsonic-mcp (caller's own API key; route allowlist applies)
+    description: Navidrome music library tools via subsonic-mcp (/mcp/subsonic-user and /mcp/navidrome; caller's own API key; route allowlist applies)
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
