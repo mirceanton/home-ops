@@ -13,5 +13,4 @@ resources:
   - ./codex-proxy
   - ./qwen-media-mcp
   - ./smtp-mcp
-  - ./skills-mcp
   - ./utils-mcp

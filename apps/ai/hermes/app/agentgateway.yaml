@@ -103,6 +103,21 @@ spec:
     clientId: agentgateway
 
 ---
+# ChatGPT subscription model for the maker profile (role defined in
+# apps/ai-system/agentgateway/models/chatgpt).
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-gpt-6-2-sol
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.gpt-6.2-sol
+    clientId: agentgateway
+
+---
 # MCP access: realm roles checked by the gateway's per-backend CEL policies.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
@@ -140,7 +155,7 @@ spec:
     name: mcp.tavily
 
 ---
-# Profile MCPs (gitops-engineer, homelab, youtube-assistant).
+# Profile MCPs (gitops-engineer, homelab, maker, youtube-assistant).
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
