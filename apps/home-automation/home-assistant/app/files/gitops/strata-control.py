@@ -4,7 +4,7 @@ import paramiko
 
 operation = sys.argv[1]
 service = sys.argv[2] if len(sys.argv) > 2 else 'strata'
-if service not in {'strata', 'embeddings', 'reranker', 'speaches', 'unsloth'}:
+if service not in {'strata', 'embeddings', 'reranker', 'speaches'}:
     raise SystemExit('Unknown Local AI service')
 if operation not in {'start', 'stop', 'state', 'ready'}:
     raise SystemExit('Unknown Local AI operation')

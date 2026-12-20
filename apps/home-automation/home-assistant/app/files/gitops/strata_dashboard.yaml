@@ -14,5 +14,3 @@ views:
           - entity: binary_sensor.reranker_ready
           - entity: switch.speaches
           - entity: binary_sensor.speaches_ready
-          - entity: switch.unsloth_studio
-          - entity: binary_sensor.unsloth_studio_ready
