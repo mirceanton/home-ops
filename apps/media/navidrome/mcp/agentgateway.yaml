@@ -85,8 +85,8 @@ spec:
         action: Allow
         policy:
           # Same role and allowlist as the user-mode route: every tool except
-          # delete_playlist, scrobble, set_rating, star and unstar. Keep in sync
-          # with agentgateway-user.yaml.
+          # scrobble, set_rating, star and unstar. Keep in sync with
+          # agentgateway-user.yaml.
           matchExpressions:
             - >-
               "mcp.navidrome" in jwt.realm_access.roles &&
@@ -96,5 +96,6 @@ spec:
                 "get_now_playing", "get_play_queue", "get_starred", "get_random_songs",
                 "get_songs_by_genre", "get_album_list", "get_music_profile",
                 "recommend_similar_songs", "get_playlists", "get_playlist", "get_song_playlists",
-                "create_playlist", "update_playlist", "reorder_playlist_track"
+                "create_playlist", "update_playlist", "reorder_playlist_track",
+                "delete_playlist"
               ]

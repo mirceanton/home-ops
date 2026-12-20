@@ -98,8 +98,8 @@ spec:
           # gates the route. The generic "mcp.<target>" pattern would demand
           # mcp.subsonic-user, so the role is named explicitly (as firefly-user
           # does). The static allowlist is every tool of the server except the
-          # destructive or noisy ones: delete_playlist (whole-playlist delete),
-          # scrobble (play counts / now-playing), set_rating, star, unstar.
+          # noisy ones: scrobble (play counts / now-playing), set_rating, star,
+          # unstar.
           # Keep in sync with src/tools/*.ts in mirceanton/subsonic-mcp and with
           # the /mcp/navidrome route in agentgateway.yaml.
           matchExpressions:
@@ -111,5 +111,6 @@ spec:
                 "get_now_playing", "get_play_queue", "get_starred", "get_random_songs",
                 "get_songs_by_genre", "get_album_list", "get_music_profile",
                 "recommend_similar_songs", "get_playlists", "get_playlist", "get_song_playlists",
-                "create_playlist", "update_playlist", "reorder_playlist_track"
+                "create_playlist", "update_playlist", "reorder_playlist_track",
+                "delete_playlist"
               ]
