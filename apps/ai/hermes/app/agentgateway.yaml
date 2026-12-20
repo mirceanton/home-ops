@@ -103,6 +103,21 @@ spec:
     clientId: agentgateway
 
 ---
+# Local Qwen4 on the gaming PC for the home and finance profiles (role defined in
+# apps/ai-system/agentgateway/models/strata).
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermes-agentgateway-qwen4-35b-a3b-compact
+spec:
+  subject:
+    serviceAccountRef: { name: hermes-agentgateway }
+  role:
+    name: model.qwen4-35b-a3b-compact
+    clientId: agentgateway
+
+---
 # ChatGPT subscription model for the maker profile (role defined in
 # apps/ai-system/agentgateway/models/chatgpt).
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
