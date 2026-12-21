@@ -11,6 +11,5 @@ resources:
   - ./atuin
   - ./carbon
   - ./figcraft
-  - ./forgejo
   - ./kubesearch-mcp
   - ./github-mcp
