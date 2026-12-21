@@ -5,8 +5,7 @@
 # Authorization for subsonic-mcp. There is no shared key: a call without the
 # header reaches subsonic-mcp with no credential and is refused there (401).
 #
-# Same subsonic-mcp Service as the user-mode route (agentgateway-user.yaml);
-# the target is named navidrome, so tools are prefixed navidrome_* here.
+# The target is named navidrome, so tools are prefixed navidrome_* here.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
@@ -84,9 +83,7 @@ spec:
       authorization:
         action: Allow
         policy:
-          # Same role and allowlist as the user-mode route: every tool except
-          # scrobble, set_rating, star and unstar. Keep in sync with
-          # agentgateway-user.yaml.
+          # Every tool except scrobble, set_rating, star and unstar.
           matchExpressions:
             - >-
               "mcp.navidrome" in jwt.realm_access.roles &&

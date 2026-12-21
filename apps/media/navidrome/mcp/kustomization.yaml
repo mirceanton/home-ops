@@ -7,5 +7,4 @@ resources:
   - ./helm-release.yaml
   - ./network-policy.yaml
   - ./agentgateway.yaml
-  - ./agentgateway-user.yaml
   - ./keycloak.yaml

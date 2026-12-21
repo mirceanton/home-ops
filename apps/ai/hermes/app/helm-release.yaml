@@ -181,7 +181,8 @@ spec:
               - path: /etc/hermes-secrets/agentgateway
                 readOnly: true
 
-      # Hermes' own Firefly PAT and Navidrome API key. The finance and media
+      # Hermes' own Firefly PAT and Navidrome API key, independent of the retired
+      # Harness credential hook. The finance and media
       # profiles read them through their `secrets.command` helper and send them
       # in x-upstream-authorization on /mcp/firefly and /mcp/navidrome; the
       # gateway forwards them to the MCP servers. Optional, so a missing

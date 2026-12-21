@@ -20,18 +20,9 @@ spec:
   postBuild:
     substitute:
       APP: *app
-    # The extAuth policy carries ${HARNESS_EXTAUTH_SECRET} in a CEL string; CEL
-    # cannot read Secrets, so Flux substitutes it from this Secret (created by
-    # the navidrome app Kustomization, a dependency below).
-    substituteFrom:
-      - kind: Secret
-        name: navidrome-mcp-extauth
 
   dependsOn:
     - name: agentgateway-app
       namespace: ai-system
     - name: navidrome
       namespace: media
-    # The credential hook (Service harness-credentials).
-    - name: harness
-      namespace: ai
