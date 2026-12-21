@@ -40,6 +40,12 @@ spec:
             env:
               #? Delegation agents are configured on Hermano's Settings page (A2A agent card URL + auth).
               #? Optionally set HERMANO_AGENT_URL / HERMANO_AGENT_TOKEN for a read-only env-defined default agent.
+              # Bearer token agents use to call Hermano's MCP server (/mcp, report_outcome)
+              HERMANO_MCP_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-mcp-token
+                    key: token
               HERMANO_PUSHOVER_API_TOKEN:
                 valueFrom:
                   secretKeyRef:
