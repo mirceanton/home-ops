@@ -38,12 +38,8 @@ spec:
               repository: ghcr.io/mirceanton/hermano
               tag: v2.0.13
             env:
-              HERMANO_HERMES_AGENT_URL: http://hermes-api.ai.svc.cluster.local:8642
-              HERMANO_HERMES_AGENT_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: hermano-secret
-                    key: API_SERVER_KEY
+              #? Delegation agents are configured on Hermano's Settings page (A2A agent card URL + auth).
+              #? Optionally set HERMANO_AGENT_URL / HERMANO_AGENT_TOKEN for a read-only env-defined default agent.
               HERMANO_PUSHOVER_API_TOKEN:
                 valueFrom:
                   secretKeyRef:

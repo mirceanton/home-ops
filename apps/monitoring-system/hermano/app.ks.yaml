@@ -37,8 +37,6 @@ spec:
   dependsOn:
     - name: external-secrets-operator
       namespace: security-system
-    - name: hermes
-      namespace: ai
     - name: volsync
       namespace: storage-system
     - name: keycloak-operator-config
