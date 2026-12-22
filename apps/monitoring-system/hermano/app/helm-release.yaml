@@ -36,10 +36,23 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/hermano
-              tag: v3.0.0
+              tag: v3.1.0
             env:
-              #? Delegation agents are configured on Hermano's Settings page (A2A agent card URL + auth).
-              #? Optionally set HERMANO_AGENT_URL / HERMANO_AGENT_TOKEN for a read-only env-defined default agent.
+              # Default agent: Kagent's cluster-doctor, reached through the AgentGateway A2A listener
+              # (apps/ai-system/agentgateway/a2a). Hermano fetches short-lived JWTs for the
+              # hermano-agentgateway Keycloak client (./agentgateway.yaml) and refreshes them itself.
+              HERMANO_AGENT_URL: https://a2a-gw.home.mirceanton.com/agents/ai-agents/cluster-doctor/.well-known/agent-card.json
+              HERMANO_AGENT_OAUTH_TOKEN_URL: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+              HERMANO_AGENT_OAUTH_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-agentgateway-oidc-secret
+                    key: client-id
+              HERMANO_AGENT_OAUTH_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-agentgateway-oidc-secret
+                    key: client-secret
               # Bearer token agents use to call Hermano's MCP server (/mcp, report_outcome)
               HERMANO_MCP_TOKEN:
                 valueFrom:

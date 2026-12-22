@@ -8,3 +8,4 @@ resources:
   - ./external-secret.yaml
   - ./session-secret.yaml
   - ./mcp-token.yaml
+  - ./agentgateway.yaml
