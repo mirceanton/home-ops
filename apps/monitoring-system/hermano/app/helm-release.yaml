@@ -99,6 +99,13 @@ spec:
                     name: hermano-session-secret
                     key: password
 
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: 8080 }
+
             resources:
               requests:
                 cpu: 10m
@@ -127,3 +134,9 @@ spec:
         existingClaim: *app
         globalMounts:
           - path: /data
+
+      # SQLite needs a writable temp dir for large statements (e.g. migrations)
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
