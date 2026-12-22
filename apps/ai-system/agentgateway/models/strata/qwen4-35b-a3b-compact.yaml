@@ -26,6 +26,7 @@ spec:
         matchExpressions:
           - request.path == "/v1/models"
           - ("model." + llmRequest.model) in jwt.resource_access["agentgateway"].roles
+          - llmRequest.model in apiKey.models
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json

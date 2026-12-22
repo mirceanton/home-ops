@@ -37,7 +37,7 @@ spec:
               OPENAI_API_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: karakeep-agentgateway-key
+                    name: karakeep-llm-key
                     key: key
               INFERENCE_TEXT_MODEL: qwen3.8-flash
               INFERENCE_IMAGE_MODEL: qwen3.8-flash

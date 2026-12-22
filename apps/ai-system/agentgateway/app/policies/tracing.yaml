@@ -22,6 +22,10 @@ spec:
         - name: service.name
           expression: '"agentgateway"'
       attributes:
+        add:
+          # Which static-key client made the call; absent for JWT callers.
+          - name: api_key.name
+            expression: apiKey.name
         remove:
           - url.query
           - client.address

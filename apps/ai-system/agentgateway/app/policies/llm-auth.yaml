@@ -1,0 +1,49 @@
+---
+# The llm listener accepts either a Keycloak JWT (people, and apps that can refresh a
+# token) or a static API key (apps that only support a fixed key). This overrides the
+# Strict, JWT-only policy in jwt.yaml for this listener; mcp, a2a and audio stay JWT-only.
+#
+# Both credentials arrive as `Authorization: Bearer`. JWT runs first and is Permissive so
+# that it lets a static key through to the API key check. A valid JWT is removed from the
+# header once accepted, so the API key check is Optional and skips it. Anything that is
+# neither (including an expired JWT) is rejected there with a 401.
+#
+# A request without any credential passes both checks, so the authorization rule below is
+# what rejects it. It must stay `Require`: `Allow` rules are OR'd with the per-model ones,
+# so an `Allow` here could grant every caller every model.
+#
+# Keys are the Secrets in this namespace labelled agentgateway/llm-api-key (../clients).
+# Every entry in such a Secret is a key, so never put anything else in them.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: llm-auth
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: llm
+
+  traffic:
+    jwtAuthentication:
+      mode: Permissive
+      providers:
+        - issuer: https://auth.home.mirceanton.com/realms/Homelab
+          audiences: [agentgateway]
+          jwks:
+            remote:
+              url: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/certs
+
+    apiKeyAuthentication:
+      mode: Optional
+      secretSelector:
+        matchLabels:
+          agentgateway/llm-api-key: "true"
+
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - has(jwt.iss) || has(apiKey.name)
