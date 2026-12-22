@@ -7,4 +7,3 @@ resources:
   - ./oci-repository.yaml
 
   - ./agentgateway.yaml
-  - ./agentgateway-user.yaml

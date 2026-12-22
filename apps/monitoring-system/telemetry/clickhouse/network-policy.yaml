@@ -28,14 +28,3 @@ spec:
               app.kubernetes.io/instance: clickhouse-operator
       ports:
         - { protocol: TCP, port: 8123 }
-    # Harness API: usage queries and its schema migration (HTTP interface).
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: ai
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/instance: harness
-              app.kubernetes.io/controller: api
-      ports:
-        - { protocol: TCP, port: 8123 }
