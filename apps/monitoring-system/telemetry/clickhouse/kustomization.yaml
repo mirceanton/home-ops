@@ -4,7 +4,6 @@ kind: Kustomization
 
 resources:
   - ./external-secret.yaml
-  - ./harness-usage.yaml
   - ./clickhouse.yaml
   - ./network-policy.yaml
   - ./grafana

@@ -30,17 +30,13 @@ spec:
         - GRANT CREATE DATABASE, CREATE TABLE, CREATE VIEW, INSERT, SHOW COLUMNS ON telemetry.*
         - GRANT SELECT ON telemetry.otel_traces
         - GRANT SELECT ON telemetry.otel_traces_trace_id_ts
-      # Harness usage (T30): the API creates the harness_usage database, views and
-      # rollups itself (backend/clickhouse/*.sql) and reads them back. The views are
-      # SQL SECURITY DEFINER, so the collector's own user needs nothing extra to
-      # feed them. Exactly the grants the schema needs, verified against 26.11.
-      harness_usage/password:
-        valueFrom:
-          secretKeyRef:
-            name: telemetry-clickhouse-harness
-            key: password
-          hotReload: true
-      harness_usage/networks/ip: [10.244.0.0/16]
+      # Retired Harness (T30). The user stays only as the definer of the
+      # harness_usage materialized views, some of which hang off
+      # telemetry.otel_traces: removing it risks failing the collector's inserts.
+      # Nobody can log in: the hash is of a discarded random value, and only
+      # loopback is allowed.
+      harness_usage/password_sha256_hex: 4a41e3575ffdd7d7bd5d94e7d1298e58fc8f2d8b266695077a1347a9a50aa67e
+      harness_usage/networks/ip: [127.0.0.1]
       harness_usage/grants/query:
         - GRANT SELECT, INSERT, CREATE DATABASE, CREATE TABLE, CREATE VIEW, DROP TABLE ON harness_usage.*
         - GRANT SELECT ON telemetry.otel_traces
