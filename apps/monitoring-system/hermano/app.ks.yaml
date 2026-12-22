@@ -43,3 +43,5 @@ spec:
       namespace: security-system
     - name: keycloak-homelab
       namespace: security-system
+    - name: kagent-a2a-access
+      namespace: ai-agents
