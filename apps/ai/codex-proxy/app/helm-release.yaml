@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hotchpotch/openai-api-server-via-codex
-              tag: v0.3.0
+              tag: v0.3.1
             # Unofficial server that exposes the Codex backend behind a ChatGPT
             # subscription as an OpenAI-compatible API. It reads (and refreshes)
             # the login in /home/app/.codex/auth.json, which is seeded by hand:
