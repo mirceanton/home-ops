@@ -1,21 +1,76 @@
 ---
-# Static API key for the AgentGateway llm listener. The key and the models it may call are
-# defined in apps/ai-system/agentgateway/app/clients/karakeep.yaml.
+# Static API key for the AgentGateway llm listener. Generated here once, used by Karakeep
+# directly, and pushed to ai-system so the gateway accepts it.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: karakeep-llm-key
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+
+---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: &name karakeep-llm-key
 spec:
-  refreshInterval: 1h
-  secretStoreRef:
-    name: onepassword
-    kind: ClusterSecretStore
+  refreshInterval: "0"
   target:
     name: *name
     creationPolicy: Owner
+    template:
+      data:
+        key: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: *name
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/pushsecret_v1alpha1.json
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: karakeep-llm-key
+spec:
+  refreshInterval: 1h
+  deletionPolicy: Delete
+  updatePolicy: Replace
+  secretStoreRefs:
+    - name: agentgateway-llm-keys
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: karakeep-llm-key
+  template:
+    data:
+      #? `models` is what this key may call, checked by the gateway's model policies.
+      karakeep: |
+        {
+          "key": "{{ .key }}",
+          "metadata": {
+            "name": "karakeep",
+            "models": ["qwen3.8-flash"]
+          }
+        }
   data:
-    - secretKey: key
-      remoteRef:
-        key: Karakeep AgentGateway LLM Key
-        property: password
+    - match:
+        secretKey: karakeep
+        remoteRef:
+          remoteKey: karakeep-llm-key
+          property: karakeep
+      metadata:
+        apiVersion: kubernetes.external-secrets.io/v1alpha1
+        kind: PushSecretMetadata
+        spec:
+          #? Replace: don't copy External Secrets' own labels from the source Secret.
+          sourceMergePolicy: Replace
+          labels:
+            agentgateway/llm-api-key: "true"

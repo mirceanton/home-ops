@@ -12,7 +12,8 @@
 # what rejects it. It must stay `Require`: `Allow` rules are OR'd with the per-model ones,
 # so an `Allow` here could grant every caller every model.
 #
-# Keys are the Secrets in this namespace labelled agentgateway/llm-api-key (../clients).
+# Keys are the Secrets in this namespace labelled agentgateway/llm-api-key. Apps
+# push them here from their own namespace (llm-key-store.yaml).
 # Every entry in such a Secret is a key, so never put anything else in them.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 apiVersion: agentgateway.dev/v1alpha1

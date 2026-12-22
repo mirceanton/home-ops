@@ -1,0 +1,60 @@
+---
+# Lets apps in other namespaces register their own LLM API key: AgentGateway only reads key
+# Secrets from its own namespace, so an app generates its key next to itself and pushes a
+# copy here through this store (example: apps/media/karakeep/app/agentgateway.yaml).
+#
+# RBAC cannot limit `create` by name, so the store can reach every Secret in ai-system,
+# provider tokens included. Keep the namespace list down to those that need it.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/clustersecretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: agentgateway-llm-keys
+spec:
+  conditions:
+    - namespaces: [media]
+  provider:
+    kubernetes:
+      remoteNamespace: ai-system
+      server:
+        url: https://kubernetes.default.svc
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          namespace: ai-system
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: agentgateway-llm-keys
+          namespace: ai-system
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agentgateway-llm-keys
+automountServiceAccountToken: false
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: agentgateway-llm-keys
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, create, update, patch, delete]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agentgateway-llm-keys
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: agentgateway-llm-keys
+subjects:
+  - kind: ServiceAccount
+    name: agentgateway-llm-keys
+    namespace: ai-system
