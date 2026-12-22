@@ -66,7 +66,7 @@ spec:
       initContainers:
         # Generates a candidate pair (cheap; discarded if the Secret already exists).
         - name: keygen
-          image: docker.io/alpine/openssl:3.5.10@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+          image: docker.io/alpine/openssl:3.5.10@sha256:72ac6c059a033219aa3360ed623af5f77e875f03e8ed652c6a122b40c940e272
           command: ["/bin/sh", "-ec"]
           args:
             - |
