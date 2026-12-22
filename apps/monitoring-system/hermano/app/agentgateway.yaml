@@ -1,0 +1,40 @@
+---
+# Machine identity Hermano uses to call agents through the AgentGateway A2A listener.
+# Hermano exchanges this client's credentials for short-lived JWTs (OAuth2 client
+# credentials) and refreshes them itself.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakclient_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: hermano-agentgateway
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  clientId: hermano-agentgateway
+  clientSecretRef:
+    create: true
+    name: hermano-agentgateway-oidc-secret
+    clientIdKey: client-id
+    clientSecretKey: client-secret
+  definition:
+    name: Hermano AgentGateway
+    description: Machine identity for Hermano's A2A delegations via AgentGateway
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    defaultClientScopes: ["roles", "agentgateway-audience"]
+
+---
+# Alert triage goes to the cluster-doctor agent only. The gateway's A2A authz policy
+# requires the matching `agent.<namespace>.<name>` realm role.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: hermano-agentgateway-cluster-doctor
+spec:
+  subject:
+    serviceAccountRef: { name: hermano-agentgateway }
+  role:
+    name: agent.ai-agents.cluster-doctor

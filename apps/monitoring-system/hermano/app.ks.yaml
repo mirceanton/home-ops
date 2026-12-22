@@ -37,11 +37,11 @@ spec:
   dependsOn:
     - name: external-secrets-operator
       namespace: security-system
-    - name: hermes
-      namespace: ai
     - name: volsync
       namespace: storage-system
     - name: keycloak-operator-config
       namespace: security-system
     - name: keycloak-homelab
       namespace: security-system
+    - name: kagent-a2a-access
+      namespace: ai-agents
