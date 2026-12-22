@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/hermano
-              tag: v3.0.0
+              tag: v3.1.0
             env:
               # Default agent: Kagent's cluster-doctor, reached through the AgentGateway A2A listener
               # (apps/ai-system/agentgateway/a2a). Hermano fetches short-lived JWTs for the
