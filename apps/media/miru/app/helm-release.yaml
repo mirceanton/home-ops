@@ -37,12 +37,14 @@ spec:
           app:
             image:
               repository: ghcr.io/hononeko/miru
-              tag: 2.10.0
+              tag: 2.11.0-rc.7
             envFrom:
               - secretRef:
                   name: miru-keys
               - secretRef:
                   name: miru-jellyfin-secret
+              - secretRef:
+                  name: miru-navidrome-secret
             env:
               TZ: Europe/Bucharest
               MIRU_PORT: &port 8080
@@ -53,6 +55,13 @@ spec:
               # removed; the token arrives as MEDIA_SERVER_JELLYFIN_TOKEN via miru-jellyfin-secret.
               MEDIA_SERVER_JELLYFIN_TYPE: jellyfin
               MEDIA_SERVER_JELLYFIN_URL: http://jellyfin.media.svc.cluster.local:8096
+              # Music providers are opt-in; a declared music server fails startup without this.
+              # MEDIA_SERVER_NAVIDROME_USERNAME/_PASSWORD come from miru-navidrome-secret.
+              # An API key (_TOKEN) also works, but only polls: no real-time events.
+              ENABLE_MUSIC_SERVERS: "true"
+              MEDIA_SERVER_NAVIDROME_TYPE: navidrome
+              MEDIA_SERVER_NAVIDROME_URL: http://navidrome.media.svc.cluster.local:4533
+              MEDIA_SERVER_NAVIDROME_EXTERNAL_URL: https://navidrome.home.mirceanton.com
               AUTH_MODE: oidc
               OIDC_ENABLED: "true"
               AUTH_COOKIE_SECURE: "true"
