@@ -56,8 +56,9 @@ spec:
               MEDIA_SERVER_JELLYFIN_TYPE: jellyfin
               MEDIA_SERVER_JELLYFIN_URL: http://jellyfin.media.svc.cluster.local:8096
               # Music providers are opt-in; a declared music server fails startup without this.
-              # MEDIA_SERVER_NAVIDROME_USERNAME/_PASSWORD come from miru-navidrome-secret.
-              # An API key (_TOKEN) also works, but only polls: no real-time events.
+              # MEDIA_SERVER_NAVIDROME_TOKEN (an API key) comes from miru-navidrome-secret.
+              # It only polls. _USERNAME/_PASSWORD adds real-time events, but every sync fails
+              # until https://github.com/hononeko/miru/issues/577 is fixed.
               ENABLE_MUSIC_SERVERS: "true"
               MEDIA_SERVER_NAVIDROME_TYPE: navidrome
               MEDIA_SERVER_NAVIDROME_URL: http://navidrome.media.svc.cluster.local:4533
