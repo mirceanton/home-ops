@@ -46,10 +46,10 @@ spec:
   interval: 10m
   prune: true
   # Single Kustomization for the whole agents repo. wait: false (no healthChecks)
-  # so one broken agent cannot block the rest. Orphan so a rollback never prunes
-  # the live agents. dependsOn is the union of the platform dependencies the
-  # per-agent Kustomizations used to carry.
-  deletionPolicy: Orphan
+  # so one broken agent cannot block the rest. Delete so that retiring this
+  # Kustomization also removes the agents. dependsOn is the union of the platform
+  # dependencies the per-agent Kustomizations used to carry.
+  deletionPolicy: Delete
   wait: false
   targetNamespace: ai-agents
   path: ./
