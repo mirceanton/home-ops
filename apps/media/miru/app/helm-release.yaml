@@ -37,7 +37,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hononeko/miru
-              tag: 2.11.0-rc.10
+              tag: 2.11.0-rc.12
             envFrom:
               - secretRef:
                   name: miru-keys
