@@ -49,12 +49,6 @@ spec:
       allowedRoutes:
         namespaces: { from: All }
 
-    - name: a2a
-      port: 3001
-      protocol: HTTP
-      allowedRoutes:
-        namespaces: { from: All }
-
     - name: audio
       port: 3002
       protocol: HTTP

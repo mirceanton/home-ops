@@ -4,7 +4,6 @@ kind: Kustomization
 namespace: ai-system
 
 resources:
-  - ./a2a.httproute.yaml
   - ./audio.httproute.yaml
   - ./llm.httproute.yaml
   - ./mcp.httproute.yaml

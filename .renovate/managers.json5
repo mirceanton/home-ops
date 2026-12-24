@@ -46,17 +46,6 @@
         "#\\s*renovate:\\s*datasource=docker\\s*\\n\\s*\\S+:\\s*\"?(?<depName>[^\\s\"@]+):(?<currentValue>[^\\s\"@:]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\"?\\s"
       ],
       "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "description": "Track the Substrate worker image in the shared Kagent WorkerPool. Moved here from home-ops-agents when the per-agent pools were consolidated into apps/ai-agents/worker-pool",
-      "managerFilePatterns": ["/^apps/ai-agents/worker-pool/runtime\\.yaml$/"],
-      "matchStrings": [
-        "(?<indentation>(?:^|\\r?\\n)[ \\t]*)workerImage:[ \\t]+[\"']?(?<depName>[^\\s\"'@:]+):(?<currentValue>[\\w.-]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?[\"']?"
-      ],
-      "autoReplaceStringTemplate": "{{{indentation}}}workerImage: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}",
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "docker"
     }
   ]
 }
