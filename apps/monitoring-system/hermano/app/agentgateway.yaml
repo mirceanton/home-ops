@@ -24,17 +24,3 @@ spec:
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: true
     defaultClientScopes: ["roles", "agentgateway-audience"]
-
----
-# Alert triage goes to the cluster-doctor agent only. The gateway's A2A authz policy
-# requires the matching `agent.<namespace>.<name>` realm role.
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: hermano-agentgateway-cluster-doctor
-spec:
-  subject:
-    serviceAccountRef: { name: hermano-agentgateway }
-  role:
-    name: agent.ai-agents.cluster-doctor
