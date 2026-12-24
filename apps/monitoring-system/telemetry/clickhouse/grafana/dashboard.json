@@ -1,7 +1,7 @@
 {
   "uid": "telemetry-traces",
   "title": "OpenTelemetry Traces",
-  "description": "Sampled spans from AgentGateway, kagent, and other OpenTelemetry producers. Click a trace ID to open its waterfall.",
+  "description": "Sampled spans from AgentGateway and other OpenTelemetry producers. Click a trace ID to open its waterfall.",
   "schemaVersion": 41,
   "tags": ["telemetry", "traces"],
   "time": { "from": "now-6h", "to": "now" },
