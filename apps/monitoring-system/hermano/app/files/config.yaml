@@ -107,7 +107,6 @@ profiles:
           github_actions_list: allow
           github_get_job_logs: allow
           github_create_repository: deny
-          github_delete_repository: deny
           github_fork_repository: deny
           github_merge_pull_request: deny
 
