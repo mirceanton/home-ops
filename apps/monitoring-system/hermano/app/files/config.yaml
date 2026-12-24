@@ -141,8 +141,10 @@ profiles:
          reasons never list English subtitles, but those must be removed too.
          Every stream with codec_type subtitle gets a remove_subtitle. Stream
          indices change after a job, so probe again before any further job.
-      4. Poll get_job_status until it is done or failed. Large files take many
-         minutes, so keep polling.
+      4. Poll get_job_status until it is done or failed. You cannot sleep, so call
+         it again and again. Most jobs finish within a minute and large files take
+         about five: a job that is still running after a few checks is normal.
+         Do not report before at least 25 checks.
       5. Verify with get_media_attention_reasons and run_ffprobe. A cleared flag
          is NOT proof. The file is done only when ffprobe shows exactly one audio
          stream and ZERO subtitle streams, English included. If anything is left
