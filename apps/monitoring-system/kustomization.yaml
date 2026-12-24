@@ -14,9 +14,6 @@ resources:
   - ./grafana
   - ./hermano
 
-  # Telemetry
-  - ./opentelemetry-operator
-
   # Exporters
   - ./blackbox-exporter
   - ./kube-state-metrics

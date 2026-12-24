@@ -6,6 +6,5 @@ namespace: database-system
 resources:
   - ./namespace.yaml
   - ./grafana-folder.yaml
-  - ./clickhouse-operator
   - ./cloudnative-pg
   - ./dragonfly-operator
