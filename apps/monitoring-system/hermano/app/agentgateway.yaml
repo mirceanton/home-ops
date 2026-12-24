@@ -58,12 +58,12 @@ spec:
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata:
-  name: hermano-agentgateway-gpt-6-2-luna
+  name: hermano-agentgateway-gpt-6-luna
 spec:
   subject:
     serviceAccountRef: { name: hermano-agentgateway }
   role:
-    name: model.gpt-6.2-luna
+    name: model.gpt-6-luna
     clientId: agentgateway
 
 ---

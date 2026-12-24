@@ -5,6 +5,7 @@ resources:
   - ./gpt-6.1-terra.yaml
   - ./gpt-6.2-sol.yaml
   - ./gpt-6.2-luna.yaml
+  - ./gpt-6-luna.yaml
 
 patches:
   - path: ./patches/provider.yaml
