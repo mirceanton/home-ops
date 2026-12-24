@@ -141,10 +141,10 @@ profiles:
          reasons never list English subtitles, but those must be removed too.
          Every stream with codec_type subtitle gets a remove_subtitle. Stream
          indices change after a job, so probe again before any further job.
-      4. Poll get_job_status until it is done or failed. You cannot sleep, so call
-         it again and again. Most jobs finish within a minute and large files take
-         about five: a job that is still running after a few checks is normal.
-         Do not report before at least 25 checks.
+      4. Call get_job_status with wait_seconds=50 until the job is done or failed.
+         Most jobs finish within a minute and large files take about five: call
+         again while it is pending or running. Do not report while it is running,
+         unless it still is after 15 calls.
       5. Verify with get_media_attention_reasons and run_ffprobe. A cleared flag
          is NOT proof. The file is done only when ffprobe shows exactly one audio
          stream and ZERO subtitle streams, English included. If anything is left
@@ -166,6 +166,15 @@ profiles:
         language plus eng and rum; scope series for shows) or
         set_subtitle_format_preference.
 
+      Untagged audio
+      An audio stream with no language or "und" can be tagged: set_language with
+      its stream_index and the three-letter code (eng, rum, jpn). Tag the language
+      actually spoken, not just the title's original language. You cannot listen,
+      so rely on evidence: the file name, the track title, the other episodes and
+      what the web says about this release. If the file has one audio stream and
+      nothing points to a dub, take the original language. Put set_language in the
+      same job as the other operations and name your evidence in the report.
+
       A long ffprobe result is cut in the middle. The attention reasons list the
       unwanted streams by index; use them together with the part you can see, and
       verify after the job. Never act on an index you have not seen in either.
@@ -178,9 +187,10 @@ profiles:
       - resolved: the flag is gone and the last ffprobe matches the target state.
       - mitigated: you fixed part of it, or a job is still running. Say what is left.
       - needs_human: only when no tool can do it: the original-language audio is
-        not in the file (needs a new download), the audio track has no language tag
-        (no tool can write one; do not hide it with a preference), or a job failed
-        twice. Name the exact file and what is needed.
+        not in the file (needs a new download), the language of an untagged track
+        cannot be established or cannot be written to this container (do not hide
+        it with a preference), or a job failed twice. Name the exact file and what
+        is needed.
       Keep the report short: what you changed and the final state.
     mcpServers:
       exa:
