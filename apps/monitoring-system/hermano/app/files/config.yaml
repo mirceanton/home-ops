@@ -29,7 +29,8 @@ profiles:
   gitops:
     default: true
     llm: agentgateway
-    model: qwen3.8-flash
+    # TODO: back to qwen3.8-flash once the QwenCloud quota resets (2027-01-04)
+    model: gpt-6.2-luna
     defaultPolicy: ask
     systemPrompt: |
       You fix alerts in a single-node homelab Kubernetes cluster (Talos Linux) that
@@ -112,7 +113,8 @@ profiles:
 
   streamarr:
     llm: agentgateway
-    model: deepseek-v4.1-flash
+    # TODO: back to deepseek-v4.1-flash once the QwenCloud quota resets (2027-01-04)
+    model: gpt-6.2-luna
     defaultPolicy: ask
     systemPrompt: |
       You fix problems with media files (movies, TV shows, music) in a homelab media
