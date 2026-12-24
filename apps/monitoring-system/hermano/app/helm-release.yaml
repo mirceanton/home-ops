@@ -37,7 +37,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/hermano
-              tag: v4.0.0
+              tag: v4.1.0
             env:
               # LLMs, MCP servers and agent profiles (./files/config.yaml).
               HERMANO_CONFIG_FILE: /config/config.yaml
