@@ -4,8 +4,7 @@
 # rate-limit.yaml). Assigned by hand in Keycloak (Users → <user> → Role mapping → assign
 # agentgateway client role), like harness-admin: users are not managed in Git, and
 # keeping the assignment out of Git keeps personal data out of the repo. Exempt traffic
-# is neither checked nor charged by the limiter but is still recorded as usage in
-# ClickHouse (attribution comes from traces). There is no ceiling for exempt users.
+# is neither checked nor charged by the limiter. There is no ceiling for exempt users.
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole
 metadata:

@@ -6,4 +6,3 @@ resources:
   - ./keycloak-audience.yaml
   - ./llm-unmetered-role.yaml
   - ./rate-limit.yaml
-  - ./tracing.yaml

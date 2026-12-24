@@ -16,7 +16,6 @@ resources:
 
   # Telemetry
   - ./opentelemetry-operator
-  - ./telemetry
 
   # Exporters
   - ./blackbox-exporter
