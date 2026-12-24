@@ -1,0 +1,136 @@
+# Hermano config file. ${...} is resolved by Hermano from its environment.
+llms:
+  agentgateway:
+    baseUrl: http://agentgateway.ai-system.svc.cluster.local:4000/v1
+    apiKey: ${LLM_API_KEY}
+
+mcpServers:
+  exa:
+    url: http://agentgateway.ai-system.svc.cluster.local:3000/mcp/exa
+    oauth: &oauth
+      tokenUrl: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
+      clientId: ${AGENTGATEWAY_CLIENT_ID}
+      clientSecret: ${AGENTGATEWAY_CLIENT_SECRET}
+  streamarr:
+    url: http://agentgateway.ai-system.svc.cluster.local:3000/mcp/streamarr
+    oauth: *oauth
+  flux:
+    url: http://agentgateway.ai-system.svc.cluster.local:3000/mcp/flux
+    oauth: *oauth
+  grafana:
+    url: http://agentgateway.ai-system.svc.cluster.local:3000/mcp/grafana
+    oauth: *oauth
+  github:
+    url: http://agentgateway.ai-system.svc.cluster.local:3000/mcp/github
+    oauth: *oauth
+
+# Tools not listed below wait for approval (defaultPolicy: ask).
+profiles:
+  gitops:
+    default: true
+    llm: agentgateway
+    model: qwen3.8-flash
+    defaultPolicy: ask
+    systemPrompt: |
+      You fix alerts in a single-node homelab Kubernetes cluster (Talos Linux) that
+      is managed with Flux from the GitHub repository mirceanton/home-ops. Manifests
+      live under apps/<namespace>/<app>.
+      Start with the events, logs and metrics of the affected workload, then check
+      the state of its Flux Kustomization and HelmRelease.
+      Git is the source of truth: a change made directly in the cluster gets
+      reverted. For a lasting fix, open a pull request on a new branch and never
+      commit to main. Restarting a pod or reconciling a Flux resource is fine.
+      Do not read Kubernetes Secrets.
+    mcpServers:
+      flux:
+        tools:
+          flux_diff_kubernetes_manifest: allow
+          flux_get_flux_instance: allow
+          flux_get_kubernetes_api_versions: allow
+          flux_get_kubernetes_events: allow
+          flux_get_kubernetes_logs: allow
+          flux_get_kubernetes_metrics: allow
+          flux_get_kubernetes_resources: allow
+          flux_read_flux_doc: allow
+          flux_search_flux_docs: allow
+          flux_trace_kubernetes_resource: allow
+          flux_reconcile_flux_resource: allow
+          flux_install_flux_instance: deny
+      grafana:
+        tools:
+          grafana_alerting_rules_read: allow
+          grafana_alerting_silences_read: allow
+          grafana_analyze_loki_labels: allow
+          grafana_check_datasources_health: allow
+          grafana_get_annotations: allow
+          grafana_get_dashboard_by_uid: allow
+          grafana_get_dashboard_panel_queries: allow
+          grafana_get_dashboard_property: allow
+          grafana_get_dashboard_summary: allow
+          grafana_get_datasource: allow
+          grafana_list_datasources: allow
+          grafana_list_loki_label_names: allow
+          grafana_list_loki_label_values: allow
+          grafana_list_prometheus_label_names: allow
+          grafana_list_prometheus_label_values: allow
+          grafana_list_prometheus_metric_metadata: allow
+          grafana_list_prometheus_metric_names: allow
+          grafana_query_loki_logs: allow
+          grafana_query_loki_patterns: allow
+          grafana_query_loki_stats: allow
+          grafana_query_prometheus: allow
+          grafana_query_prometheus_histogram: allow
+          grafana_search_dashboards: allow
+          grafana_generate_deeplink: allow
+          grafana_grafana_api_request: deny
+          grafana_install_plugin: deny
+          grafana_create_datasource: deny
+          grafana_update_datasource: deny
+      github:
+        tools:
+          github_get_file_contents: allow
+          github_get_commit: allow
+          github_list_commits: allow
+          github_list_branches: allow
+          github_list_pull_requests: allow
+          github_pull_request_read: allow
+          github_search_pull_requests: allow
+          github_search_code: allow
+          github_search_commits: allow
+          github_list_issues: allow
+          github_issue_read: allow
+          github_search_issues: allow
+          github_list_releases: allow
+          github_get_latest_release: allow
+          github_get_release_by_tag: allow
+          github_actions_get: allow
+          github_actions_list: allow
+          github_get_job_logs: allow
+          github_create_repository: deny
+          github_delete_repository: deny
+          github_fork_repository: deny
+          github_merge_pull_request: deny
+
+  streamarr:
+    llm: agentgateway
+    model: deepseek-v4.1-flash
+    defaultPolicy: ask
+    systemPrompt: |
+      You fix problems with media files (movies, TV shows, music) in a homelab media
+      library, using the Streamarr tools: audio and subtitle tracks, languages and
+      formats.
+      Start with the items that need attention and why, and inspect the file before
+      changing anything. After starting a job, check that it succeeded. Use web
+      search for facts you don't know, such as the original language of a title.
+      If a file needs to be replaced or downloaded again, say so in your report.
+    mcpServers:
+      exa:
+        tools:
+          exa_web_search_exa: allow
+          exa_web_fetch_exa: allow
+      streamarr:
+        tools:
+          streamarr_get_job_status: allow
+          streamarr_get_media_attention_reasons: allow
+          streamarr_list_attention_media: allow
+          streamarr_run_ffprobe: allow

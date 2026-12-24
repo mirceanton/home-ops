@@ -21,7 +21,8 @@ spec:
     controllers:
       hermano:
         replicas: 1
-        strategy: RollingUpdate
+        # One instance per database: a second would continue the same runs.
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
@@ -36,29 +37,28 @@ spec:
           app:
             image:
               repository: ghcr.io/mirceanton/hermano
-              tag: v3.1.0
+              tag: v4.0.0
             env:
-              # Default agent: Kagent's cluster-doctor, reached through the AgentGateway A2A listener
-              # (apps/ai-system/agentgateway/a2a). Hermano fetches short-lived JWTs for the
-              # hermano-agentgateway Keycloak client (./agentgateway.yaml) and refreshes them itself.
-              HERMANO_AGENT_URL: https://a2a-gw.home.mirceanton.com/agents/ai-agents/cluster-doctor/.well-known/agent-card.json
-              HERMANO_AGENT_OAUTH_TOKEN_URL: https://auth.home.mirceanton.com/realms/Homelab/protocol/openid-connect/token
-              HERMANO_AGENT_OAUTH_CLIENT_ID:
+              # LLMs, MCP servers and agent profiles (./files/config.yaml).
+              HERMANO_CONFIG_FILE: /config/config.yaml
+              # Short-lived JWT for the AgentGateway LLM listener. Hermano only takes a
+              # static LLM key, so ESO mints it and reloader restarts on rotation.
+              LLM_API_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: hermano-agentgateway-oidc-secret
+                    name: hermano-agentgateway-key
+                    key: key
+              # OAuth2 client credentials for the MCP servers; Hermano refreshes these itself.
+              AGENTGATEWAY_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-agentgateway-credentials
                     key: client-id
-              HERMANO_AGENT_OAUTH_CLIENT_SECRET:
+              AGENTGATEWAY_CLIENT_SECRET:
                 valueFrom:
                   secretKeyRef:
-                    name: hermano-agentgateway-oidc-secret
+                    name: hermano-agentgateway-credentials
                     key: client-secret
-              # Bearer token agents use to call Hermano's MCP server (/mcp, report_outcome)
-              HERMANO_MCP_TOKEN:
-                valueFrom:
-                  secretKeyRef:
-                    name: hermano-mcp-token
-                    key: token
               HERMANO_PUSHOVER_API_TOKEN:
                 valueFrom:
                   secretKeyRef:
@@ -111,7 +111,7 @@ spec:
                 cpu: 10m
                 memory: 64Mi
               limits:
-                memory: 256Mi
+                memory: 512Mi
 
             securityContext:
               allowPrivilegeEscalation: false
@@ -134,6 +134,13 @@ spec:
         existingClaim: *app
         globalMounts:
           - path: /data
+
+      config:
+        type: configMap
+        name: hermano-config
+        globalMounts:
+          - path: /config
+            readOnly: true
 
       # SQLite needs a writable temp dir for large statements (e.g. migrations)
       tmp:

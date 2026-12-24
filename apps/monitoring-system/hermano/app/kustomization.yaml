@@ -7,5 +7,14 @@ resources:
   - ./helm-release.yaml
   - ./external-secret.yaml
   - ./session-secret.yaml
-  - ./mcp-token.yaml
   - ./agentgateway.yaml
+
+configMapGenerator:
+  - name: hermano-config
+    files:
+      - config.yaml=./files/config.yaml
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        #? the ${...} references are resolved by Hermano, not by Flux
+        kustomize.toolkit.fluxcd.io/substitute: disabled
