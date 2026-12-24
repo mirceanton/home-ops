@@ -26,10 +26,9 @@
 # has a session, even for an SA client that happens to carry the profile scope.
 #
 # failureMode: FailOpen — budgets are a cost guard, not a security boundary. JWT
-# authentication and authorization still apply independently, and usage is still recorded
-# to ClickHouse, so a Dragonfly or limiter outage must not stop chats; the worst case is
-# unmetered usage during the outage, which telemetry makes visible. Token costs are
-# charged after the response completes, so the cap is soft by at most one request anyway.
+# authentication and authorization still apply independently, so a Dragonfly or limiter
+# outage must not stop chats; the worst case is unmetered usage during the outage. Token
+# costs are charged after the response completes, so the cap is soft by at most one request anyway.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -53,8 +52,8 @@ spec:
           # Service-account tokens have no sid, so the expression yields null and the
           # descriptor is dropped (neither checked nor charged). Admins are not exempt.
           # Users holding the agentgateway client role `llm.unmetered`
-          # (llm-unmetered-role.yaml, assigned in Keycloak) are skipped the same way;
-          # their usage is still recorded in ClickHouse. The has()/`in` guards keep the
+          # (llm-unmetered-role.yaml, assigned in Keycloak) are skipped the same way.
+          # The has()/`in` guards keep the
           # expression from erroring on tokens without client roles.
           - unit: Tokens
             entries:
