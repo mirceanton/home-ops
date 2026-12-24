@@ -10,9 +10,8 @@
 # (home-ops#1621): Keycloak 26 only emits `sub` on access tokens when the client has the
 # `basic` scope (oidc-sub-mapper), and harness/agentgateway were created without it. Once
 # that fix is live and users hold fresh tokens, every user token shape carries `sub`:
-# direct harness/CLI tokens and the generic agent's exchanged token (whose sub is the
-# creating user's UUID). Usernames (preferred_username) are renameable — a rename would
-# split/reset counters and silently break overrides — so the immutable sub is the key,
+# direct CLI tokens included. Usernames (preferred_username) are renameable — a rename
+# would split/reset counters and silently break overrides — so the immutable sub is the key,
 # consistent with the T25 credential hook and the harness DB (keycloak_subject).
 # Transition: a user token that still lacks `sub` (fix not live, or a stale token) makes
 # the expression error; eval_descriptor drops the descriptor, so the call goes unbudgeted
@@ -31,12 +30,6 @@
 # to ClickHouse, so a Dragonfly or limiter outage must not stop chats; the worst case is
 # unmetered usage during the outage, which telemetry makes visible. Token costs are
 # charged after the response completes, so the cap is soft by at most one request anyway.
-#
-# MERGE GATE: merge only once (1) the Kagent agents' flip to tokenPassthrough ModelConfigs
-# is live (home-ops-agents#16) and (2) the `basic`-scope fix (home-ops#1621) is live with
-# users on fresh tokens. Until then, agents call with service-account tokens (exempt, no
-# sid) and sub-less user tokens drop the descriptor — usage goes unbudgeted rather than
-# keyed to a user.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -81,10 +74,10 @@ spec:
                   ? jwt.sub : null
 
     # The Envoy reference ratelimit server sends an empty 429 body (it never sets the RLS
-    # raw_body field), and Kagent agents surface model 429s as error text only — so the
-    # harness cannot classify BUDGET_REACHED from headers. Rewrite the limiter's denial
-    # body here: response transformations also run on gateway-local error responses
-    # (agentgateway ResponsePolicies::apply), and a null result leaves the body untouched.
+    # raw_body field), so clients that surface only the error text cannot tell that the
+    # budget was reached. Rewrite the limiter's denial body here: response
+    # transformations also run on gateway-local error responses (agentgateway
+    # ResponsePolicies::apply), and a null result leaves the body untouched.
     # The expression targets limiter denials: 429 + x-ratelimit-* headers + no content-type.
     # Upstream provider 429s normally carry a content-type, and normal (incl. streaming)
     # responses fail the first clause, so nothing else is rewritten. Only headers/code are
