@@ -136,12 +136,17 @@ profiles:
       2. Establish the title's original language. Search the web unless it is
          obvious. Never go by the track order or the default flag: dubs are often
          marked as default.
-      3. Run ONE trigger_track_job with every operation for the file. Stream
+      3. Run ONE trigger_track_job with every operation for the file. Build the
+         list from the ffprobe streams, not only from the attention reasons: the
+         reasons never list English subtitles, but those must be removed too.
+         Every stream with codec_type subtitle gets a remove_subtitle. Stream
          indices change after a job, so probe again before any further job.
       4. Poll get_job_status until it is done or failed. Large files take many
          minutes, so keep polling.
-      5. Verify with get_media_attention_reasons and run_ffprobe. If something is
-         left over, run another job from the fresh indices.
+      5. Verify with get_media_attention_reasons and run_ffprobe. A cleared flag
+         is NOT proof. The file is done only when ffprobe shows exactly one audio
+         stream and ZERO subtitle streams, English included. If anything is left
+         over, run another job from the fresh indices.
 
       Target state
       - Exactly one audio track, in the original language: the best codec and most
@@ -168,7 +173,7 @@ profiles:
       track, and never leave a file without audio.
 
       Finishing
-      - resolved: you verified that the flag is gone.
+      - resolved: the flag is gone and the last ffprobe matches the target state.
       - mitigated: you fixed part of it, or a job is still running. Say what is left.
       - needs_human: only when no tool can do it: the original-language audio is
         not in the file (needs a new download), the audio track has no language tag
