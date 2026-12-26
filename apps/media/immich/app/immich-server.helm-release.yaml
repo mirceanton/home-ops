@@ -30,6 +30,14 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         initContainers:
+          init-server-cache:
+            image:
+              repository: ghcr.io/home-operations/busybox
+              tag: 1.38.0
+            command:
+              - sh
+              - -c
+              - mkdir -p /cache-root/server-cache && test -w /cache-root/server-cache
           init-backups-marker:
             image:
               repository: ghcr.io/home-operations/busybox
@@ -149,11 +157,17 @@ spec:
 
       cache:
         existingClaim: immich-cache
-        globalMounts:
-          - path: /data/thumbs
-            subPath: thumbs
-          - path: /data/encoded-video
-            subPath: encoded-video
+        advancedMounts:
+          immich-server:
+            init-server-cache:
+              - path: /cache-root
+            main:
+              - path: /data/thumbs
+                subPath: thumbs
+              - path: /data/encoded-video
+                subPath: encoded-video
+              - path: /cache
+                subPath: server-cache
 
       backups:
         type: emptyDir
