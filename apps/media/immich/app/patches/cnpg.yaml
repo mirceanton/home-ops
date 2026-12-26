@@ -23,7 +23,7 @@ spec:
         ld_library_path: [system]
         image:
           # renovate: datasource=docker
-          reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.0-18-trixie
+          reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.1-18-trixie
       - name: vchord
         image:
           # renovate: datasource=docker
