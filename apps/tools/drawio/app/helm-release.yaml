@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: docker.io/jgraph/drawio
-              tag: 33.0.7
+              tag: 33.0.8
             probes:
               liveness:
                 enabled: true
