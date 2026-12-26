@@ -37,7 +37,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hononeko/miru
-              tag: 2.11.0-rc.12
+              tag: 2.11.0
             envFrom:
               - secretRef:
                   name: miru-keys
@@ -57,7 +57,7 @@ spec:
               MEDIA_SERVER_JELLYFIN_URL: http://jellyfin.media.svc.cluster.local:8096
               # Music providers are opt-in; a declared music server fails startup without this.
               # MEDIA_SERVER_NAVIDROME_USERNAME/_PASSWORD come from miru-navidrome-secret.
-              ENABLE_MUSIC_SERVERS: "true"
+              ENABLE_MUSIC: "true"
               MEDIA_SERVER_NAVIDROME_TYPE: navidrome
               MEDIA_SERVER_NAVIDROME_URL: http://navidrome.media.svc.cluster.local:4533
               MEDIA_SERVER_NAVIDROME_EXTERNAL_URL: https://navidrome.home.mirceanton.com
