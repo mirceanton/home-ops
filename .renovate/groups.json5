@@ -9,6 +9,13 @@
       "minimumGroupSize": 3
     },
     {
+      "description": "Group Immich server and OpenVINO machine learning updates",
+      "groupName": "immich",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
+      "minimumGroupSize": 2
+    },
+    {
       "description": "Group Firefly III components",
       "groupName": "firefly-iii",
       "matchDatasources": ["docker"],

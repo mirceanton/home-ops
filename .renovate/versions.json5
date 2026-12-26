@@ -33,6 +33,11 @@
     },
     {
       "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/immich-app/immich-machine-learning"],
+      "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-openvino$"
+    },
+    {
+      "matchDatasources": ["docker"],
       "matchPackageNames": [
         "codewithcj/sparkyfitness",
         "codewithcj/sparkyfitness_server",
