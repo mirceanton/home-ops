@@ -53,4 +53,5 @@ spec:
     - name: cube
     - name: earthdistance
     - name: postgis
+      version: "3.7.1"
     - name: timescaledb
