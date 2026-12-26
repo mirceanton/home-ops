@@ -105,7 +105,6 @@
 
   "machineLearning": {
     "enabled": true,
-    "urls": ["http://immich-machine-learning:3003"],
     "availabilityChecks": {
       "enabled": true,
       "interval": 30000,

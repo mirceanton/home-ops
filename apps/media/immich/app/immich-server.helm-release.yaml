@@ -90,6 +90,7 @@ spec:
             env:
               TZ: "Europe/Bucharest"
               REDIS_HOSTNAME: immich-dragonfly
+              IMMICH_CONFIG_MACHINE_LEARNING_URLS: '["http://immich-machine-learning:3003"]'
               IMMICH_TELEMETRY_INCLUDE: all
               IMMICH_CONFIG_FILE: /config/config.yaml
               DB_URL:
