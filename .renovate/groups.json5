@@ -9,13 +9,6 @@
       "minimumGroupSize": 3
     },
     {
-      "description": "Group Immich components",
-      "groupName": "immich",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/immich-app/"],
-      "minimumGroupSize": 2
-    },
-    {
       "description": "Group Firefly III components",
       "groupName": "firefly-iii",
       "matchDatasources": ["docker"],

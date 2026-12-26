@@ -33,6 +33,16 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "Track Immich's shared server and ML version against published OpenVINO images",
+      "managerFilePatterns": ["/^apps/media/immich/app\\.ks\\.yaml$/"],
+      "matchStrings": ["IMMICH_VERSION:\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "ghcr.io/immich-app/immich-machine-learning",
+      "datasourceTemplate": "docker",
+      "extractVersionTemplate": "^(?<version>v\\d+\\.\\d+\\.\\d+)-openvino$",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Track CNPG Cluster spec.imageName - a non-standard CRD field the built-in kubernetes manager doesn't recognize (it only matches image: inside standard workload container specs)",
       "managerFilePatterns": ["/\\.yaml(?:\\.j2)?$/"],
       "matchStrings": ["imageName:\\s*(?<depName>[^:\\s]+):(?<currentValue>\\S+)\\s"],
