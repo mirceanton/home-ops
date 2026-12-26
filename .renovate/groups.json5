@@ -9,10 +9,10 @@
       "minimumGroupSize": 3
     },
     {
-      "description": "Group Immich components",
+      "description": "Group Immich server and OpenVINO machine learning updates",
       "groupName": "immich",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["/immich-app/"],
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
       "minimumGroupSize": 2
     },
     {
