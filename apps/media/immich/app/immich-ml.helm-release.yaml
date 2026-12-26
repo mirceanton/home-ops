@@ -46,7 +46,6 @@ spec:
             env:
               TZ: "Europe/Bucharest"
               REDIS_HOSTNAME: immich-dragonfly
-              IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
               TRANSFORMERS_CACHE: /cache
               MPLCONFIGDIR: /cache/matplotlib-config
               HF_XET_CACHE: /cache/huggingface-xet
