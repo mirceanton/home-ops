@@ -41,6 +41,9 @@ spec:
             env:
               # LLMs, MCP servers and agent profiles (./files/config.yaml).
               HERMANO_CONFIG_FILE: /config/config.yaml
+              # Fixing an alert (diagnose, PR, merge, verify) takes more than the default of
+              # 1M tokens, which counts the whole conversation again on every turn.
+              HERMANO_MAX_TOKENS: "2000000"
               # Short-lived JWT for the AgentGateway LLM listener. Hermano only takes a
               # static LLM key, so ESO mints it and reloader restarts on rotation.
               LLM_API_KEY:
