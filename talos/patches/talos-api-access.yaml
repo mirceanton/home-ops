@@ -1,8 +1,5 @@
 ---
-machine:
-  features:
-    rbac: true
-    kubernetesTalosAPIAccess:
-      enabled: true
-      allowedRoles: ["os:admin"]
-      allowedKubernetesNamespaces: ["jobs", "github-actions"]
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles: ["os:admin"]
+allowedKubernetesNamespaces: ["jobs", "github-actions"]

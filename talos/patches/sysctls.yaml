@@ -1,70 +1,37 @@
 ---
-machine:
-  sysctls:
-    # Inotify limits - essential for file-watching apps
-    fs.inotify.max_user_instances: "8192"
-    fs.inotify.max_user_watches: "1048576"
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  user.max_user_namespaces: "15000"
 
-    # BBR congestion control - Google's algorithm for better throughput & lower latency
-    net.ipv4.tcp_congestion_control: bbr
-    # Socket backlog - max pending connections (useful for services with many clients)
-    net.core.somaxconn: "65535"
+  # Inotify limits - essential for file-watching apps
+  fs.inotify.max_user_instances: "8192"
+  fs.inotify.max_user_watches: "1048576"
 
-    # Fair queue scheduler - required for BBR congestion control
-    net.core.default_qdisc: fq
+  # BBR congestion control - Google's algorithm for better throughput & lower latency
+  net.ipv4.tcp_congestion_control: bbr
+  # Fair queue scheduler - required for BBR congestion control
+  net.core.default_qdisc: fq
 
-    # Socket buffer sizes - increased for better network throughput
-    net.core.rmem_max: "16777216"
-    net.core.wmem_max: "16777216"
-    # Raise the default socket buffer from 208KB so large UDP bursts (e.g. NVENC IDR
-    # keyframes ~1-2MB) don't immediately stall sendmmsg() while the kernel drains the queue.
-    net.core.wmem_default: "4194304"
-    net.core.rmem_default: "4194304"
+  # Socket backlog - max pending connections (useful for services with many clients)
+  net.core.somaxconn: "65535"
 
-    # Allow unprivileged containers to use ping
-    net.ipv4.ping_group_range: 0 2147483647
+  # Socket buffer sizes - increased for better network throughput
+  net.core.rmem_max: "16777216"
+  net.core.wmem_max: "16777216"
 
-    # TCP Fast Open - reduces latency by sending data in SYN packet (3 = enabled for both client & server)
-    net.ipv4.tcp_fastopen: "3"
+  # Allow unprivileged containers to use ping
+  net.ipv4.ping_group_range: 0 2147483647
 
-    # Path MTU discovery - helps avoid fragmentation issues
-    net.ipv4.tcp_mtu_probing: "1"
+  # TCP Fast Open - reduces latency by sending data in SYN packet (3 = enabled for both client & server)
+  net.ipv4.tcp_fastopen: "3"
 
-    # TCP buffer sizes (min, default, max) - tuned for better throughput
-    net.ipv4.tcp_rmem: 4096 87380 16777216
-    net.ipv4.tcp_wmem: 4096 65536 16777216
+  # Path MTU discovery - helps avoid fragmentation issues
+  net.ipv4.tcp_mtu_probing: "1"
 
-    # Disable slow start after idle - better for bursty traffic patterns
-    net.ipv4.tcp_slow_start_after_idle: "0"
+  # TCP buffer sizes (min, default, max) - tuned for better throughput
+  net.ipv4.tcp_rmem: 4096 87380 16777216
+  net.ipv4.tcp_wmem: 4096 65536 16777216
 
-    # User namespaces - required by Steam, Firefox/Chromium sandboxes, etc.
-    # Talos defaults to 0 (disabled). 15000 matches the Ubuntu default.
-    user.max_user_namespaces: "15000"
-
-    # Memory map limit - GameGuard (anti-cheat) and Vulkan require a much higher
-    # limit than the kernel default of 65530; 2097152 is the Steam Deck default.
-    vm.max_map_count: "2097152"
-
-    # Disable proactive background memory compaction. The compaction daemon's default
-    # proactiveness=20 causes constant background scanning (91B pages scanned, 1M+
-    # compact_stall events on this node) which can stall memory allocations for hundreds
-    # of milliseconds — exactly the sendmmsg() latency spikes seen during Sunshine IDR
-    # keyframe bursts. Compaction still runs on-demand when THP or large allocations
-    # actually need it; this only disables the gratuitous background scanning.
-    vm.compaction_proactiveness: "0"
-
-    # Keep filesystem metadata (dentries/inodes) in cache longer - reduces Steam
-    # library scan time on repeated launches. Default 100 evicts aggressively.
-    vm.vfs_cache_pressure: "50"
-
-    # Allow same-UID ptrace without CAP_SYS_PTRACE - GameGuard inspects the game
-    # process via ptrace to verify integrity; scope 2 (require capability) blocks
-    # it entirely since the container runs with no capabilities. Scope 0 allows
-    # any process to ptrace others it owns.
-    kernel.yama.ptrace_scope: "0"
-
-    # Reserve Sunshine/Moonlight streaming ports so the kernel never picks them
-    # as ephemeral source ports for outgoing connections. Without this, a
-    # persistent kube-apiserver→etcd connection can claim port 47984, preventing
-    # Sunshine from binding when the pod runs with hostNetwork=true.
-    net.ipv4.ip_local_reserved_ports: "47984,47989,47990,47998,47999,48000,48010,50000-50001"
+  # Disable slow start after idle - better for bursty traffic patterns
+  net.ipv4.tcp_slow_start_after_idle: "0"

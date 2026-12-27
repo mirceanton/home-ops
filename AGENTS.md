@@ -22,7 +22,7 @@ This repository manages the home cluster.
 - `apps/`: FluxCD resources for that cluster (organized by domain, typically with `kustomization.yaml` and an `app/` sub-directory). This is the cluster's Flux sync path.
 - `bootstrap/`: Cluster bootstrapping (Helmfile).
 - `components/`: Reusable Kustomize components, used by applications.
-- `talos/`: Talos Linux cluster configuration (`home` only, for now).
+- `talos/`: Talos Linux configuration (`talstomize.yaml` + `patches/`).
 - `.scripts/`: Operational scripts (SOPS, VolSync).
 - `.agents/skills/`: Step-by-step skills for common tasks. Read the relevant skill before starting.
 

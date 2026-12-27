@@ -18,10 +18,14 @@ spec:
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/clusterkeycloakrealm_v1beta1.json
+#? The old NAS Keycloak, about to be dropped from here. Without preserve-resource, pruning this resource makes the
+#? operator delete the whole realm in Keycloak.
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: ClusterKeycloakRealm
 metadata:
   name: homelab
+  annotations:
+    keycloak.hostzero.com/preserve-resource: "true"
 spec:
   clusterInstanceRef:
     name: homelab

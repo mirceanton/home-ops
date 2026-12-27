@@ -1,7 +1,7 @@
 ---
 creation_rules:
   # ── home ──────────────────────────────────────────────────────────────────
-  # Talhelper files
+  # Talos secrets
   - path_regex: talos/.*(talsecret|talenv)(\.sops)?\.yaml
     encrypted_regex: ".*"
     key_groups:
