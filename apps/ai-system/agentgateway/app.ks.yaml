@@ -37,5 +37,5 @@ spec:
 
   dependsOn:
     - name: agentgateway-operator
-    - name: keycloak-operator-config
+    - name: keycloak-homelab
       namespace: security-system

@@ -37,7 +37,5 @@ spec:
   dependsOn:
     #? the VMAlertmanager CR and its HTTPRoute live in single.ks.yaml
     - name: victoria-metrics-single
-    - name: keycloak-operator-config
-      namespace: security-system
     - name: keycloak-homelab
       namespace: security-system

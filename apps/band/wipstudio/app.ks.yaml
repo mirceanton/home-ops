@@ -46,5 +46,5 @@ spec:
       namespace: database-system
     - name: cloudnative-pg-plugins
       namespace: database-system
-    - name: keycloak-operator-config
+    - name: keycloak-homelab
       namespace: security-system
