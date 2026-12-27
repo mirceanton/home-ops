@@ -38,7 +38,5 @@ spec:
     - name: victoria-metrics-operator
     - name: openebs
       namespace: storage-system
-    - name: keycloak-operator-config
-      namespace: security-system
     - name: keycloak-homelab
       namespace: security-system

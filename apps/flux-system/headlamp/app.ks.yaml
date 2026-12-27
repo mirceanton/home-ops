@@ -31,5 +31,5 @@ spec:
       KEYCLOAK_CLIENT_HOME_URL: "https://headlamp.home.mirceanton.com"
 
   dependsOn:
-    - name: keycloak-operator-config
+    - name: keycloak-homelab
       namespace: security-system

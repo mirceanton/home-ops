@@ -36,7 +36,5 @@ spec:
 
   decryption: { provider: sops }
   dependsOn:
-    - name: keycloak-operator-config
-      namespace: security-system
     - name: keycloak-homelab
       namespace: security-system

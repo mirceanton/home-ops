@@ -44,7 +44,5 @@ spec:
       namespace: storage-system
     - name: keda
       namespace: kube-system
-    - name: keycloak-operator-config
-      namespace: security-system
     - name: keycloak-homelab
       namespace: security-system

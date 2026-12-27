@@ -35,7 +35,5 @@ spec:
       OIDC_REDIRECT_URL: "https://diagrams.home.mirceanton.com/oauth2/callback"
 
   dependsOn:
-    - name: keycloak-operator-config
-      namespace: security-system
     - name: keycloak-homelab
       namespace: security-system

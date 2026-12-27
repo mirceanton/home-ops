@@ -56,8 +56,6 @@ spec:
       APP: <app> # also names the Keycloak client and its `access` role
       KEYCLOAK_ACCESS_GROUP: <group> # KeycloakGroup CR in the same namespace
   dependsOn:
-    - name: keycloak-operator-config
-      namespace: security-system
     - name: keycloak-homelab
       namespace: security-system
 ```
@@ -128,7 +126,7 @@ next login (and on access-token expiry at the gateway).
 ## Adding access to a new app (checklist)
 
 1. Add the three components to `app.ks.yaml` in order and set `APP` + `KEYCLOAK_ACCESS_GROUP`.
-2. Make the Flux `Kustomization` depend on `keycloak-operator-config` and `keycloak-homelab`.
+2. Make the Flux `Kustomization` depend on `keycloak-homelab`.
 3. Ensure `apps/<namespace>/keycloak-group.yaml` exists, has the prune-disabled annotation, and is listed in the
    namespace-level `kustomization.yaml`.
 4. Gateway: use `components/oidc`, or replicate the `resource_access.<clientId>.roles` check in a hand-written policy.
