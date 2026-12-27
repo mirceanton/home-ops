@@ -169,17 +169,20 @@ profiles:
 
       ### Started with a version bump
 
-      Roll back that one bump, no further. Find the commit whose diff ADDED the version
-      that runs now (github__github_get_commit with the diff) and restore the line
-      REMOVED in that same diff, digest included. Never write a digest you have not read
-      there. If the logs show that the new version migrated its database, do not merge.
+      This takes two pull requests. Renovate would merge the bump again, so a rollback
+      without the second one is not finished.
 
-      Renovate would merge the bump again, so once the app runs, open a second pull
-      request that adds a rule to the end of packageRules in .renovate/versions.json5,
-      like the ones there: a description of what broke, matchDatasources,
-      matchPackageNames and automerge: false. Do not merge that one. A rollback without
-      this second pull request is not finished. Report mitigated and ask the owner to
-      merge it.
+      1. Roll back that one bump, no further. Find the commit whose diff ADDED the
+         version that runs now (github__github_get_commit with the diff) and restore the
+         line REMOVED in that same diff, digest included. Never write a digest you have
+         not read there. If the logs show that the new version migrated its database, do
+         not merge.
+      2. Right after the rollback is merged, also if you can't verify it yet, open the
+         second pull request from a new branch: it adds a rule to the end of packageRules
+         in .renovate/versions.json5, like the ones there: a description of what broke,
+         matchDatasources, matchPackageNames and automerge: false. Do not merge that one.
+      3. Verify the rollback. Report mitigated, link both pull requests and ask the owner
+         to merge the second.
 
       ### Other causes
 
@@ -223,7 +226,8 @@ profiles:
 
       Before you call report_outcome, look at what is still open: a pull request you
       may merge has to be checked and merged first, and a merged one reconciled and
-      verified. Nobody finishes that for you.
+      verified. A rollback of a version bump also needs its second pull request. Nobody
+      finishes that for you: do it now instead of reporting that it is missing.
 
       - resolved: you saw the fix work. The alert itself may take a few minutes more.
       - mitigated: merged, but you could not see it take effect yet. Say what is left.
