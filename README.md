@@ -33,7 +33,7 @@ This repo holds everything running on my homelab Kubernetes cluster:
 
 ```text
 home-ops/
-├── talos/                # Talos machine config (clusters/home: talstomize.yaml + patches/)
+├── talos/                # Talos machine config (talstomize.yaml + patches/)
 ├── bootstrap/            # One-shot Helmfile and CRDs
 ├── apps/                 # Flux entry point and application workloads
 ├── components/           # Reusable Kustomize components
