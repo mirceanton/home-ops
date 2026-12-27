@@ -4,6 +4,8 @@ apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakClientScope
 metadata:
   name: groups
+  annotations:
+    keycloak.hostzero.com/preserve-resource: "true"
 spec:
   name: groups
   clusterRealmRef:
@@ -17,6 +19,8 @@ apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakProtocolMapper
 metadata:
   name: groups
+  annotations:
+    keycloak.hostzero.com/preserve-resource: "true"
 spec:
   name: groups
   clientScopeRef:
