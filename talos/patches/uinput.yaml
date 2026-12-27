@@ -1,7 +1,0 @@
----
-machine:
-  kernel:
-    modules:
-      - name: uinput
-      - name: uhid
-      - name: joydev
