@@ -223,30 +223,6 @@ spec:
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata:
-  name: hermes-agentgateway-mcp-truenas
-spec:
-  subject:
-    serviceAccountRef: { name: hermes-agentgateway }
-  role:
-    name: mcp.truenas
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: hermes-agentgateway-mcp-mikrotik
-spec:
-  subject:
-    serviceAccountRef: { name: hermes-agentgateway }
-  role:
-    name: mcp.mikrotik
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
   name: hermes-agentgateway-mcp-streamarr
 spec:
   subject:
