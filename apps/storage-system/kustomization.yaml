@@ -7,7 +7,6 @@ resources:
   - ./namespace.yaml
   - ./grafana-folder.yaml
 
-  - ./democratic-csi
   - ./openebs
   - ./snapshot-controller
   - ./volsync

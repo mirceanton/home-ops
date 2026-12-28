@@ -11,10 +11,6 @@ spec:
   targets:
     staticConfig:
       static:
-        # - pve01.mgmt.h.mirceanton.com
-        # - pve02.mgmt.h.mirceanton.com
-        # - pve03.mgmt.h.mirceanton.com
-
         - sonoff-dongle-max.mgmt.h.mirceanton.com
 
         - livingroom-pi.utrst.h.mirceanton.com
