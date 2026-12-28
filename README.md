@@ -91,7 +91,6 @@ flowchart TB
 
     subgraph store["storage-system"]
         OpenEBS["OpenEBS"]
-        DCSI["democratic-csi"]
         VolSync["VolSync (backup/restore)"]
         SnapCtrl["snapshot-controller"]
     end
@@ -131,7 +130,7 @@ flowchart TB
 | `kube-system`       | Cilium, KEDA, metrics-server, Reloader, NVIDIA/generic device plugins | CNI (kube-proxy-less), autoscaling, GPU passthrough, config reloads |
 | `network-system`    | Envoy Gateway, cert-manager, external-dns                             | Ingress (Gateway API), TLS certificates, DNS record management      |
 | `security-system`   | External Secrets Operator, 1Password Connect, Keycloak Operator       | Secret injection and cluster-wide SSO/OIDC                          |
-| `storage-system`    | OpenEBS, democratic-csi, snapshot-controller, VolSync                 | Local + NFS/iSCSI (ZFS-backed) storage, snapshots, backup/restore   |
+| `storage-system`    | OpenEBS, snapshot-controller, VolSync                                 | Local ZFS-backed storage, snapshots, backup/restore                 |
 | `database-system`   | CloudNativePG, Dragonfly Operator                                     | Managed Postgres and Redis-compatible instances for apps            |
 | `monitoring-system` | kube-prometheus-stack, Grafana Operator, exporters                    | Metrics, dashboards, alerting for cluster + hardware                |
 
