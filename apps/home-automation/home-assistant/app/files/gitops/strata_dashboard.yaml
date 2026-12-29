@@ -8,9 +8,3 @@ views:
         entities:
           - entity: switch.strata
           - entity: binary_sensor.strata_ready
-          - entity: switch.embeddings
-          - entity: binary_sensor.embeddings_ready
-          - entity: switch.reranker
-          - entity: binary_sensor.reranker_ready
-          - entity: switch.speaches
-          - entity: binary_sensor.speaches_ready

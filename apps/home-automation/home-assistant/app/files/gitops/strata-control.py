@@ -1,26 +1,39 @@
+import socket
 import sys
 
-import paramiko
+HOST = '192.168.42.201'
 
+# Reject extra arguments so a stale `start <service>` call can't act on Strata.
+if len(sys.argv) != 2 or sys.argv[1] not in {'start', 'stop', 'state', 'ready'}:
+    raise SystemExit('Usage: strata-control.py start|stop|state|ready')
 operation = sys.argv[1]
-service = sys.argv[2] if len(sys.argv) > 2 else 'strata'
-if service not in {'strata', 'embeddings', 'reranker', 'speaches'}:
-    raise SystemExit('Unknown Local AI service')
-if operation not in {'start', 'stop', 'state', 'ready'}:
-    raise SystemExit('Unknown Local AI operation')
 
-command = operation if service == 'strata' else f'{service}:{operation}'
+
+def fail(error):
+    if operation in {'state', 'ready'}:
+        print('unavailable')
+        raise SystemExit(0)
+    raise SystemExit(str(error)) from error
+
+
+# Importing paramiko costs ~0.4s of CPU, so only do it once the PC has answered.
+try:
+    sock = socket.create_connection((HOST, 22), timeout=4)
+except OSError as error:
+    fail(error)
+
+import paramiko  # noqa: E402
 
 try:
-    with paramiko.SSHClient() as client:
+    with sock, paramiko.SSHClient() as client:
         client.load_host_keys('/config/.ssh/strata_known_hosts')
         client.connect(
-            '192.168.42.201', username='manton',
+            HOST, username='manton', sock=sock,
             key_filename='/config/.ssh/strata_ed25519',
             look_for_keys=False, allow_agent=False,
             timeout=4, banner_timeout=4, auth_timeout=4,
         )
-        stdin, stdout, stderr = client.exec_command(command, timeout=5)
+        stdin, stdout, stderr = client.exec_command(operation, timeout=5)
         with stdin, stdout, stderr:
             output = stdout.read().decode().strip()
             status = stdout.channel.recv_exit_status()
@@ -32,7 +45,4 @@ try:
         elif output:
             print(output)
 except (OSError, paramiko.SSHException, RuntimeError) as error:
-    if operation in {'state', 'ready'}:
-        print('unavailable')
-    else:
-        raise SystemExit(str(error)) from error
+    fail(error)
