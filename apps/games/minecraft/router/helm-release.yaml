@@ -15,7 +15,7 @@ spec:
 
     image:
       repository: ghcr.io/itzg/mc-router
-      tag: 1.58.11@sha256:1162818ecd5aa5e6bb98a05ee05b93d5082a3ab61e7762aa46cd130abea1ef76
+      tag: 1.59.0@sha256:a981ed3a7bf2cc52c573af1e905dd7b9844a33dfd598e6be32d104cc68a935d8
       pullPolicy: IfNotPresent
     extraArgs: ["--in-kube-cluster"]
 
