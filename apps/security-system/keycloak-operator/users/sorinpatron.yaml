@@ -5,7 +5,7 @@ kind: ExternalSecret
 metadata:
   name: keycloak-user-sorinpatron
 spec:
-  refreshInterval: 1h
+  refreshInterval: 1m
   secretStoreRef: { name: onepassword, kind: ClusterSecretStore }
   target: { name: keycloak-user-sorinpatron, creationPolicy: Owner }
   data:
