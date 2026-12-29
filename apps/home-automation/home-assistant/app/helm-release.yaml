@@ -108,6 +108,12 @@ spec:
         existingClaim: home-assistant-cache
         globalMounts:
           - path: /config/.venv
+      # Home Assistant's local media dir. The Bambu Lab integration keeps its
+      # print and timelapse cache here; it is re-downloadable, so not backed up.
+      media:
+        existingClaim: home-assistant-media
+        globalMounts:
+          - path: /media
       tmp:
         type: emptyDir
         globalMounts:
