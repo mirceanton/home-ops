@@ -59,7 +59,7 @@ spec:
               ZIGBEE2MQTT_CONFIG_MQTT_VERSION: "5"
 
               # Serial Device Configuration
-              ZIGBEE2MQTT_CONFIG_SERIAL_PORT: "tcp://10.0.0.99:6638"
+              ZIGBEE2MQTT_CONFIG_SERIAL_PORT: "tcp://10.0.10.99:6638"
               ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE: "115200"
               ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER: "ember"
               ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS: "false"
