@@ -85,7 +85,7 @@
     "search": { "concurrency": 5 },
     "sidecar": { "concurrency": 5 },
     "smartSearch": { "concurrency": 2 },
-    "thumbnailGeneration": { "concurrency": 4 },
+    "thumbnailGeneration": { "concurrency": 2 },
     "videoConversion": { "concurrency": 1 },
     "workflow": { "concurrency": 1 }
   },
