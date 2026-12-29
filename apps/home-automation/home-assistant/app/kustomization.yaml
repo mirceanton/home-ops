@@ -6,6 +6,7 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./cache.pvc.yaml
+  - ./media.pvc.yaml
 
 configMapGenerator:
   - name: home-assistant-seed-script
