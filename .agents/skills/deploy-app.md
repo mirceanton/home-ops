@@ -283,7 +283,7 @@ kind: ExternalSecret
 metadata:
   name: &name <app-name>-secret
 spec:
-  refreshInterval: 1m
+  refreshInterval: 1h
 
   secretStoreRef:
     name: onepassword

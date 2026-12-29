@@ -5,7 +5,7 @@ kind: ExternalSecret
 metadata:
   name: keycloak-user-vlad
 spec:
-  refreshInterval: 1m
+  refreshInterval: 1h
   secretStoreRef: { name: onepassword, kind: ClusterSecretStore }
   target: { name: keycloak-user-vlad, creationPolicy: Owner }
   data:
