@@ -120,7 +120,7 @@ kind: ExternalSecret
 metadata:
   name: &name tavily-mcp-secret
 spec:
-  refreshInterval: 1h
+  refreshInterval: 1m
 
   secretStoreRef:
     name: onepassword
