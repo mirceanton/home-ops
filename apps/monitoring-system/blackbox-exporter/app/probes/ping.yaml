@@ -12,5 +12,3 @@ spec:
     staticConfig:
       static:
         - sonoff-dongle-max.mgmt.h.mirceanton.com
-
-        - livingroom-pi.utrst.h.mirceanton.com
