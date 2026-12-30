@@ -5,9 +5,9 @@ kind: AgentgatewayModel
 metadata:
   name: provider
 spec:
-  # codex-proxy (apps/ai/codex-proxy) fronts the ChatGPT subscription; it holds
+  # cli-proxy-api (apps/ai-system/cli-proxy-api) fronts the ChatGPT subscription; it holds
   # the login itself, so no auth secret is injected here.
-  baseURL: http://codex-proxy.ai.svc.cluster.local:18080/v1
+  baseURL: http://cli-proxy-api.ai-system.svc.cluster.local:8317/v1
 
   policies:
     authorization:
