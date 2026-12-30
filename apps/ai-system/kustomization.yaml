@@ -6,4 +6,5 @@ namespace: ai-system
 resources:
   - ./namespace.yaml
   - ./agentgateway
+  - ./cli-proxy-api
   - ./ratelimit
