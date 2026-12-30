@@ -66,7 +66,7 @@ spec:
             #? Update together with the Server (../app/helm-release.yaml).
             image:
               repository: ghcr.io/mirceanton/vataf-runner
-              tag: 29346db@sha256:dd33ba54b39136dfd1b9c1bb0fc82b54e4891d7874bc183cfea335906bbcfd5c
+              tag: 7c4a50e@sha256:bd74c62e7f46ee0d86e94cfd4c68a250095d7534727627086bb5e2dfa26e18e8
             env:
               #? The gateway sends /api/runner-connection to the Server's port for Runners.
               VATAF_SERVER_URL: https://vataf.home.mirceanton.com
