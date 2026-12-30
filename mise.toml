@@ -24,7 +24,7 @@ helmfile = "latest"
 
 # Talos Stuff
 "aqua:talosctl" = "1.15.0"
-"github:mirceanton/talstomize" = "v1.0.7"
+"github:mirceanton/talstomize" = "v1.0.8"
 "github:mirceanton/talswitcher" = "latest"
 
 # Misc Tools
