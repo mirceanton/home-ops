@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+# Every model at once, including ones added later. The authorization rule of each AgentgatewayModel
+# (see the provider patches under ../../models) accepts it beside the model's own `model.<name>` role.
+# A new rule has to accept it too.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-llm-all-models
+spec:
+  clientRef: { name: agentgateway }
+  name: llm.all-models
+  definition:
+    description: Use every model via AgentGateway
