@@ -19,9 +19,7 @@ spec:
       cli-proxy-api:
         annotations:
           reloader.stakater.com/auto: "true"
-        # Exactly one replica, and never two pods at once: the ChatGPT refresh
-        # token rotates on every refresh, so two refreshers would invalidate
-        # each other.
+        # Concurrent refreshers can invalidate rotating tokens.
         replicas: 1
         strategy: Recreate
         containers:
@@ -29,20 +27,11 @@ spec:
             image:
               repository: docker.io/eceasy/cli-proxy-api
               tag: v8.1.41@sha256:46474397d01c8c1e982a252e4abda1def7bd07f4f342629dc9d8c4b9a71b1155
-            # Exposes the ChatGPT subscription as an OpenAI-compatible API. The
-            # pod is Ready without a login but serves no models until one is
-            # added by hand (picked up live, no restart needed):
-            #   kubectl -n ai-system exec -it deploy/cli-proxy-api -- \
-            #     ./CLIProxyAPI -config /config/config.yaml -local-model -codex-device-login -no-browser
-            #
-            # -local-model: use the model catalog built into the image. The
-            # default fetches it from GitHub, which the network policy blocks,
-            # so new models arrive with image updates.
             command: ["./CLIProxyAPI"]
             args: ["-config", "/config/config.yaml", "-local-model"]
 
             env:
-              TZ: Europe/Bucharest #? the image defaults to Asia/Shanghai
+              TZ: Europe/Bucharest
 
             probes:
               liveness: &probe
@@ -89,9 +78,7 @@ spec:
         globalMounts:
           - path: /config
             readOnly: true
-      # The login plus the journal of used refresh tokens. Not backed up on
-      # purpose: upstream warns against restoring old credentials, and logging
-      # in again is quick.
+      # Do not restore stale rotating credentials from backup.
       data:
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
