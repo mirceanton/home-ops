@@ -1,0 +1,105 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app cli-proxy-api
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: cli-proxy-api
+
+  values:
+    fullnameOverride: *app
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      cli-proxy-api:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Exactly one replica, and never two pods at once: the ChatGPT refresh
+        # token rotates on every refresh, so two refreshers would invalidate
+        # each other.
+        replicas: 1
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: docker.io/eceasy/cli-proxy-api
+              tag: v8.1.41@sha256:46474397d01c8c1e982a252e4abda1def7bd07f4f342629dc9d8c4b9a71b1155
+            # Exposes the ChatGPT subscription as an OpenAI-compatible API. The
+            # pod is Ready without a login but serves no models until one is
+            # added by hand (picked up live, no restart needed):
+            #   kubectl -n ai-system exec -it deploy/cli-proxy-api -- \
+            #     ./CLIProxyAPI -config /config/config.yaml -local-model -codex-device-login -no-browser
+            #
+            # -local-model: use the model catalog built into the image. The
+            # default fetches it from GitHub, which the network policy blocks,
+            # so new models arrive with image updates.
+            command: ["./CLIProxyAPI"]
+            args: ["-config", "/config/config.yaml", "-local-model"]
+
+            env:
+              TZ: Europe/Bucharest #? the image defaults to Asia/Shanghai
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: 8317 }
+              readiness: *probe
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      app:
+        controller: cli-proxy-api
+        ports:
+          http:
+            port: 8317
+
+    persistence:
+      config:
+        type: configMap
+        name: cli-proxy-api-config
+        globalMounts:
+          - path: /config
+            readOnly: true
+      # The login plus the journal of used refresh tokens. Not backed up on
+      # purpose: upstream warns against restoring old credentials, and logging
+      # in again is quick.
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        retain: true
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
