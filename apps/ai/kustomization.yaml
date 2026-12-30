@@ -9,7 +9,6 @@ resources:
   - ./grafana-folder.yaml
 
   - ./hermes
-  - ./codex-proxy
   - ./qwen-media-mcp
   - ./smtp-mcp
   - ./utils-mcp

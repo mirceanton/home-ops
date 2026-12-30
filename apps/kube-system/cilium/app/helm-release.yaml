@@ -164,7 +164,7 @@ spec:
     # L7 PROXY
     # -----------------------------------------------------------------------------
     # Required for the DNS proxy that backs FQDN-based egress policies
-    # (apps/ai/codex-proxy's CiliumNetworkPolicy). Envoy stays embedded in the
+    # (apps/ai-system/cli-proxy-api's CiliumNetworkPolicy). Envoy stays embedded in the
     # agent; the standalone DaemonSet below remains disabled.
     l7Proxy: true
 
