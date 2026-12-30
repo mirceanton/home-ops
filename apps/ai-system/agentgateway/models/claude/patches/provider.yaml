@@ -1,0 +1,15 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: provider
+spec:
+  baseURL: http://cli-proxy-api.ai-system.svc.cluster.local:8317/v1
+  policies:
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - request.path == "/v1/models"
+          - ("model." + llmRequest.model) in jwt.resource_access["agentgateway"].roles
+          - '"llm.all-models" in jwt.resource_access["agentgateway"].roles'

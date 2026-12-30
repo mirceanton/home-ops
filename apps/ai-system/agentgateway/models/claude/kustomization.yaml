@@ -1,0 +1,13 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./claude-opus-5-6.yaml
+  - ./claude-sonnet-5-6.yaml
+  - ./claude-haiku-5-5.yaml
+  - ./claude-fable-5-2.yaml
+
+patches:
+  - path: ./patches/provider.yaml
+    target:
+      kind: AgentgatewayModel
