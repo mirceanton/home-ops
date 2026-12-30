@@ -25,108 +25,17 @@ spec:
       access.token.lifespan: "86400"
 
 ---
-#? The models that agents may use, the same as Hermes has.
+#? Every model, also ones added later.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRoleMapping
 metadata:
-  name: vataf-agentgateway-qwen4-max
+  name: vataf-agentgateway-all-models
 spec:
   subject:
     serviceAccountRef: { name: vataf-agentgateway }
   role:
-    name: model.qwen4-max
-    clientId: agentgateway
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: vataf-agentgateway-qwen3-8-max
-spec:
-  subject:
-    serviceAccountRef: { name: vataf-agentgateway }
-  role:
-    name: model.qwen3.8-max
-    clientId: agentgateway
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: vataf-agentgateway-qwen3-8-flash
-spec:
-  subject:
-    serviceAccountRef: { name: vataf-agentgateway }
-  role:
-    name: model.qwen3.8-flash
-    clientId: agentgateway
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: vataf-agentgateway-deepseek-v4-pro
-spec:
-  subject:
-    serviceAccountRef: { name: vataf-agentgateway }
-  role:
-    name: model.deepseek-v4-pro
-    clientId: agentgateway
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: vataf-agentgateway-deepseek-v4-1-flash
-spec:
-  subject:
-    serviceAccountRef: { name: vataf-agentgateway }
-  role:
-    name: model.deepseek-v4.1-flash
-    clientId: agentgateway
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: vataf-agentgateway-glm-5-3
-spec:
-  subject:
-    serviceAccountRef: { name: vataf-agentgateway }
-  role:
-    name: model.glm-5.3
-    clientId: agentgateway
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: vataf-agentgateway-qwen4-35b-a3b-compact
-spec:
-  subject:
-    serviceAccountRef: { name: vataf-agentgateway }
-  role:
-    name: model.qwen4-35b-a3b-compact
-    clientId: agentgateway
-
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
-apiVersion: keycloak.hostzero.com/v1beta1
-kind: KeycloakRoleMapping
-metadata:
-  name: vataf-agentgateway-gpt-6-2-sol
-spec:
-  subject:
-    serviceAccountRef: { name: vataf-agentgateway }
-  role:
-    name: model.gpt-6.2-sol
+    name: llm.all-models
     clientId: agentgateway
 
 ---
