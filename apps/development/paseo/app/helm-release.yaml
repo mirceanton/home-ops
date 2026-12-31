@@ -16,7 +16,7 @@ spec:
 
     defaultPodOptions:
       #! Agents run in this pod. Never give it access to the cluster: no service account token, kubeconfig or
-      #! talosconfig.
+      #! talosconfig. They can only look at it, through the read-only roles in agentgateway.yaml.
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:

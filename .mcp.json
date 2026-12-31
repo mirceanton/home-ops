@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "flux": {
+      "type": "http",
+      "url": "${MCP_BASE_URL:-https://mcp-gw.home.mirceanton.com/mcp}/flux"
+    },
+    "grafana": {
+      "type": "http",
+      "url": "${MCP_BASE_URL:-https://mcp-gw.home.mirceanton.com/mcp}/grafana"
+    }
+  }
+}

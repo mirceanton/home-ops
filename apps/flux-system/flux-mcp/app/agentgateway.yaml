@@ -35,7 +35,12 @@ spec:
           matchExpressions:
             - >-
               ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
-              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles ||
+              ("mcp.flux.readonly" in jwt.realm_access.roles && mcp.tool.name in [
+                "get_flux_instance", "get_kubernetes_api_versions", "get_kubernetes_resources", "get_kubernetes_events",
+                "get_kubernetes_logs", "get_kubernetes_metrics", "trace_kubernetes_resource",
+                "list_flux_artifact_files", "read_flux_artifact_files", "search_flux_docs", "read_flux_doc"
+              ])
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
@@ -84,3 +89,17 @@ spec:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
       path: /kube-admins
+
+---
+#? For AI agents that may look but not touch: the tools listed in the policy above. The server masks the values of Secrets,
+#? but not what logs, ConfigMaps or pod specs hold. A new tool is not in it until it is listed.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-flux-readonly
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.flux.readonly
+  definition:
+    description: The flux MCP server without the tools that change the cluster
