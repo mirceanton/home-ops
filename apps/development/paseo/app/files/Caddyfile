@@ -20,7 +20,7 @@
 	}
 
 	#! By name, not /mcp/*: every agent in the pod can use what is listed here.
-	@mcp path /mcp/modelhub /mcp/youtube-analytics /mcp/youtube-public
+	@mcp path /mcp/flux /mcp/grafana /mcp/modelhub /mcp/youtube-analytics /mcp/youtube-public
 	handle @mcp {
 		reverse_proxy agentgateway.ai-system.svc.cluster.local:3000 {
 			header_up Authorization "Bearer {file./etc/agentgateway/key}"

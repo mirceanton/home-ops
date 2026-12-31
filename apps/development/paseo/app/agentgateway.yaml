@@ -39,6 +39,32 @@ spec:
     clientId: agentgateway
 
 ---
+#! Not `mcp.flux`: that includes applying, patching and deleting anything in the cluster.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-flux-readonly
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.flux.readonly
+
+---
+#! Not `mcp.grafana`: that includes editing dashboards, alerts and data sources.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-grafana-readonly
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.grafana.readonly
+
+---
 #! Not `mcp.modelhub`: that includes deleting models and purging the trash.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1

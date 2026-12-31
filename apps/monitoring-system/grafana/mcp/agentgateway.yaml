@@ -36,7 +36,16 @@ spec:
           matchExpressions:
             - >-
               ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
-              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles ||
+              ("mcp.grafana.readonly" in jwt.realm_access.roles && mcp.tool.name in [
+                "search_dashboards", "search_folders", "get_dashboard_by_uid", "get_dashboard_summary", "get_dashboard_property",
+                "get_dashboard_panel_queries", "run_panel_query", "get_annotations", "generate_deeplink",
+                "list_datasources", "get_datasource", "check_datasources_health",
+                "query_prometheus", "query_prometheus_histogram", "list_prometheus_metric_names", "list_prometheus_metric_metadata",
+                "list_prometheus_label_names", "list_prometheus_label_values",
+                "query_loki_logs", "query_loki_stats", "query_loki_patterns", "list_loki_label_names", "list_loki_label_values",
+                "alerting_rules_read", "alerting_silences_read"
+              ])
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
@@ -100,3 +109,17 @@ spec:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
       path: /monitoring
+
+---
+#? For AI agents that may look but not touch: the tools listed in the policy above. Not `grafana_api_request`, which can
+#? write. A new tool is not in it until it is listed.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-grafana-readonly
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.grafana.readonly
+  definition:
+    description: The grafana MCP server without the tools that change Grafana
