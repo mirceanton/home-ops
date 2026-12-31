@@ -96,6 +96,7 @@ spec:
               AGENTGATEWAY_TOKEN: unused
               MCP_BASE_URL: http://127.0.0.1:4000/mcp
               AUDIO_BASE_URL: http://127.0.0.1:4000/audio/v1
+              HYPERFRAMES_BROWSER_PATH: /opt/chrome/chrome-headless-shell
 
             probes:
               liveness:
@@ -193,8 +194,8 @@ spec:
             app:
               - path: /etc/gh
                 readOnly: true
-      #? Finished videos and shared assets, at the path they have on the Mac. The NAS maps every client to the owner of
-      #? the files, so only this mount keeps agents from changing them. While the NAS is down, the pod doesn't start.
+      #! Footage, finished videos and shared assets, at the path they have on the Mac. Agents can change and delete them:
+      #! the way back is the NAS's daily snapshots, kept for 2 weeks. While the NAS is down, the pod doesn't start.
       projects-mirceanton:
         type: nfs
         server: nas.stor.h.mirceanton.com
@@ -203,6 +204,14 @@ spec:
           paseo:
             app:
               - path: /Volumes/Projects/mirceanton
+      chrome:
+        type: configMap
+        name: paseo-chrome
+        defaultMode: 0555
+        advancedMounts:
+          paseo:
+            app:
+              - path: /opt/chrome
                 readOnly: true
       #? Chromium needs more than the 64Mi of Kubernetes. Counts toward the memory limit of the container.
       dshm:
