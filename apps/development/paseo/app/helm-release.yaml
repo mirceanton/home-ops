@@ -87,6 +87,9 @@ spec:
               #? Otherwise it downloads speech models.
               PASEO_DICTATION_ENABLED: "false"
               PASEO_VOICE_MODE_ENABLED: "false"
+              #? Otherwise mise, which starts the agents and gh, refuses to in a repository that has a mise.toml.
+              MISE_TRUSTED_CONFIG_PATHS: /workspace:/home/paseo
+              GH_CONFIG_DIR: /etc/gh
 
             probes:
               liveness:
@@ -158,14 +161,32 @@ spec:
         name: paseo-config
         advancedMounts:
           paseo:
-            tools: &config
+            tools:
               - path: /etc/mise/config.toml
                 subPath: mise.toml
                 readOnly: true
               - path: /etc/opencode/opencode.jsonc
                 subPath: opencode.jsonc
                 readOnly: true
-            app: *config
+            app:
+              - path: /etc/mise/config.toml
+                subPath: mise.toml
+                readOnly: true
+              - path: /etc/opencode/opencode.jsonc
+                subPath: opencode.jsonc
+                readOnly: true
+              - path: /etc/gitconfig
+                subPath: gitconfig
+                readOnly: true
+      #? As a directory, because a file by subPath would keep the first token.
+      github-token:
+        type: secret
+        name: paseo-github-token
+        advancedMounts:
+          paseo:
+            app:
+              - path: /etc/gh
+                readOnly: true
       tmp:
         type: emptyDir
         sizeLimit: 10Gi

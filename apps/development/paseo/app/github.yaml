@@ -1,0 +1,78 @@
+---
+#? Agents reach GitHub as the App Mr Borboto, which Renovate uses too.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  #! The App's private key opens every repository. Only for the generator below, never for the pod.
+  name: &name paseo-github-app
+spec:
+  refreshInterval: 1h
+
+  secretStoreRef:
+    name: onepassword
+    kind: ClusterSecretStore
+
+  target:
+    name: *name
+    creationPolicy: Owner
+
+  data:
+    - secretKey: private-key
+      remoteRef:
+        key: Renovate Operator - GitHub App PEM
+        property: key
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/githubaccesstoken_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: paseo-github
+spec:
+  appID: "900136"
+  installID: "53131225"
+  auth:
+    privateKey:
+      secretRef:
+        name: paseo-github-app
+        key: private-key
+
+  #! For every repository of the App, this one included, so what an agent pushes to its main branch is deployed. To
+  #! limit that, list the names under `repositories`.
+  permissions:
+    checks: read
+    contents: write
+    issues: write
+    metadata: read
+    pull_requests: write
+    statuses: read
+
+---
+#? The configuration directory of gh, which reads it on every call, and git asks gh. So nothing restarts for a new token.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &token paseo-github-token
+spec:
+  refreshInterval: 30m #? a token is valid for an hour
+  target:
+    name: *token
+    creationPolicy: Owner
+    template:
+      data:
+        config.yml: |
+          version: "1"
+          git_protocol: https
+        hosts.yml: |
+          github.com:
+            oauth_token: "{{ .token }}"
+            user: x-access-token
+            git_protocol: https
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: GithubAccessToken
+          name: paseo-github
