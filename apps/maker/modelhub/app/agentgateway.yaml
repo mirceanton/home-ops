@@ -39,7 +39,14 @@ spec:
           matchExpressions: #FIXME - should get access to mcp if the user has access to the tool, i.e. has modelhub client roles
             - >-
               ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
-              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles ||
+              ("mcp.modelhub.workspace" in jwt.realm_access.roles && mcp.tool.name in [
+                "list_models", "get_model", "list_tags", "list_projects", "get_project", "list_trash",
+                "diff_versions", "get_download_url", "download_file", "download_model",
+                "create_model_upload_url", "create_upload_url", "create_model", "upload_files", "update_model",
+                "add_model_tag", "remove_model_tag", "restore_version",
+                "create_project", "update_project", "pin_model", "update_pin", "set_pin_printed"
+              ])
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
@@ -88,3 +95,17 @@ spec:
     existingGroup:
       clusterRealmRef: { name: homelab-utils }
       path: /maker
+
+---
+#? For AI agents that need no more: reads and reversible writes, as listed in the policy above. Not what loses data or
+#? touches the whole library: deleting, the trash, unpinning and the sync. A new tool is not in it until it is listed.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-modelhub-workspace
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.modelhub.workspace
+  definition:
+    description: The modelhub MCP server without its destructive tools
