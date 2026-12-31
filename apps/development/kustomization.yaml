@@ -10,6 +10,7 @@ resources:
 
   - ./atuin
   - ./vataf
+  - ./paseo
   - ./carbon
   - ./figcraft
   - ./kubesearch-mcp

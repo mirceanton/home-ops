@@ -1,0 +1,201 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app paseo
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: paseo
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      #! Agents run in this pod. Never give it access to the cluster: no service account token, kubeconfig or
+      #! talosconfig.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      paseo:
+        type: statefulset
+        annotations:
+          #! Not `auto`: the AgentGateway token changes every 12 h, and a restart stops the agents that are at work.
+          configmap.reloader.stakater.com/reload: paseo-config,paseo-model-proxy
+          secret.reloader.stakater.com/reload: paseo-secret
+
+        #? Repositories, worktrees, conversations, the installed tools and the agents' logins. Not backed up.
+        statefulset:
+          volumeClaimTemplates:
+            - name: data
+              storageClass: openebs-zfs
+              accessMode: ReadWriteOnce
+              size: 50Gi
+              advancedMounts:
+                tools: &data
+                  - path: /home/paseo
+                    subPath: home
+                  - path: /workspace
+                    subPath: workspace
+                app: *data
+
+        initContainers:
+          #? Installs files/mise.toml. What is there already is not downloaded again.
+          tools:
+            image: &image
+              repository: ghcr.io/getpaseo/paseo
+              tag: 0.23.2@sha256:dc42c5f0c0ef0dc8a17a5d36ed781344b5a90f49e5c9c03321ce147fceec8c87
+            command: ["mise", "install", "--yes"]
+            env:
+              PATH: &path /home/paseo/.local/share/mise/shims:/opt/mise:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+            resources: &resources
+              requests:
+                cpu: 500m
+                memory: 1Gi
+              limits:
+                memory: 8Gi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+        containers:
+          app:
+            image: *image
+            env:
+              TZ: Europe/Bucharest
+              PATH: *path
+              PASEO_PASSWORD:
+                valueFrom:
+                  secretKeyRef: { name: paseo-secret, key: PASEO_PASSWORD }
+              #? Paseo answers under no other name.
+              PASEO_HOSTNAMES: paseo.home.mirceanton.com
+              #? The pod network, for the X-Forwarded-Proto of the gateway: without it the web app tries ws://.
+              PASEO_TRUSTED_PROXIES: loopback,10.244.0.0/16
+              PASEO_RELAY_ENABLED: "false"
+              #? Otherwise it downloads speech models.
+              PASEO_DICTATION_ENABLED: "false"
+              PASEO_VOICE_MODE_ENABLED: "false"
+
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /api/health, port: 6767 }
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /api/health, port: 6767 }
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /api/health, port: 6767 }
+                  periodSeconds: 5
+                  failureThreshold: 30
+
+            #? Each agent takes several hundred MB; what it builds and tests comes on top.
+            resources: *resources
+            securityContext: *securityContext
+
+          #? See files/Caddyfile.
+          model-proxy:
+            image:
+              repository: docker.io/library/caddy
+              tag: 2.11.9-alpine
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext: *securityContext
+
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: 6767
+
+    route:
+      #? No Keycloak in front: Paseo's apps for the phone and the desktop sign in with its own password.
+      app:
+        hostnames: ["paseo.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+
+    persistence:
+      mise:
+        type: image
+        image: ghcr.io/jdx/mise:2026.12.23
+        advancedMounts:
+          paseo:
+            tools: &mise
+              - path: /opt/mise
+                subPath: usr/local/bin
+                readOnly: true
+            app: *mise
+      config:
+        type: configMap
+        name: paseo-config
+        advancedMounts:
+          paseo:
+            tools: &config
+              - path: /etc/mise/config.toml
+                subPath: mise.toml
+                readOnly: true
+              - path: /etc/opencode/opencode.jsonc
+                subPath: opencode.jsonc
+                readOnly: true
+            app: *config
+      tmp:
+        type: emptyDir
+        sizeLimit: 10Gi
+        advancedMounts:
+          paseo:
+            tools: &tmp
+              - path: /tmp
+            app: *tmp
+
+      caddyfile:
+        type: configMap
+        name: paseo-model-proxy
+        advancedMounts:
+          paseo:
+            model-proxy:
+              - path: /etc/caddy
+                readOnly: true
+      #! Only for the model-proxy container.
+      agentgateway-token:
+        type: secret
+        name: paseo-agentgateway-key
+        advancedMounts:
+          paseo:
+            model-proxy:
+              - path: /etc/agentgateway
+                readOnly: true
+      caddy-data:
+        type: emptyDir
+        advancedMounts:
+          paseo:
+            model-proxy:
+              - path: /data
+              - path: /config

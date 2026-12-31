@@ -91,6 +91,11 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
       "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "Paseo and its agents (Claude Code, OpenCode) release almost daily, and every update restarts the pod, which stops the agents that are at work. Once a week is enough",
+      "matchFileNames": ["apps/development/paseo/**"],
+      "schedule": ["before 6am on monday"]
     }
   ]
 }
