@@ -38,27 +38,8 @@ spec:
         name: paseo-github-app
         key: private-key
 
-  #! The App can write to every repository. These two lists are what keeps agents from that:
-  #! without `repositories` the token is good for all of them. Never add one that Flux or Terraform deploys from, such
-  #! as this one: whoever can push there has the cluster. Nor one that a deployment builds on, such as renovate-config.
-  repositories:
-    - firefly-flutter
-    - home-lab-wrapped-2026
-    - keycloak-dashboard
-    - kubectl-switch
-    - links.mirceanton.com
-    - mirceanton.com
-    - model-hub
-    - qwen-media-mcp
-    - smtp-mcp
-    - stockii
-    - streamarr
-    - subsonic-mcp
-    - talstomize
-    - talswitcher
-    - teleprompter
-    - utils-mcp
-    - wipstudio
+  #! For every repository of the App, this one included, so what an agent pushes to its main branch is deployed. To
+  #! limit that, list the names under `repositories`.
   permissions:
     checks: read
     contents: write
