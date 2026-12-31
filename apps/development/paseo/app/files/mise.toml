@@ -1,0 +1,6 @@
+# What agents work with, beside what the Paseo image has (Node.js, git, curl, ssh). An init container installs it
+# on the volume. A repository that needs more says so in a mise.toml of its own.
+[tools]
+claude-code = "2.1.358"
+opencode = "2.7.0"
+gh = "2.108.0"

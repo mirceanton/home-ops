@@ -1,0 +1,25 @@
+# The way from OpenCode to AgentGateway, which takes only Keycloak tokens, and those expire. OpenCode has no token:
+# this puts the current one into every request, and reads its file each time. So nothing restarts for a new token,
+# and agents never see one.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:4000 {
+	#! Only for this pod.
+	bind 127.0.0.1
+
+	@llm path /v1/models /v1/chat/completions
+	handle @llm {
+		reverse_proxy agentgateway.ai-system.svc.cluster.local:4000 {
+			header_up Authorization "Bearer {file./etc/agentgateway/key}"
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond "not found" 404
+	}
+}

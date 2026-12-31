@@ -1,0 +1,61 @@
+---
+#? An agent reaches whatever this pod reaches, and many Services in the cluster and devices at home trust whoever can.
+#? So: the internet, AgentGateway, and the gateway for MCP servers. Through the gateway an agent sees what any device at
+#? home sees, so apps there need a login of their own. Not the rest of the cluster, the Kubernetes and Talos APIs, or
+#? the home network.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: paseo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: paseo
+      app.kubernetes.io/controller: paseo
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: network-system
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      ports:
+        - { port: 6767, protocol: TCP }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    #? *.home.mirceanton.com; Cilium applies the policy after it has turned the LoadBalancer IP into the pod
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: network-system
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      ports:
+        - { port: 10443, protocol: TCP }
+    #? It asks for a token, which only the model-proxy container has. Its metrics, on another port, ask for none.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-system
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+      ports:
+        - { port: 4000, protocol: TCP }
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
