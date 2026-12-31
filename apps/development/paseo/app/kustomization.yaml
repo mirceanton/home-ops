@@ -15,6 +15,7 @@ configMapGenerator:
     files:
       - ./files/mise.toml
       - ./files/opencode.jsonc
+      - ./files/codex.toml
       - ./files/gitconfig
   - name: paseo-chrome
     files:

@@ -1,0 +1,5 @@
+# Codex's machine-wide settings. Those of the user and of a trusted project win over them.
+
+# Through the model-proxy container of this pod, which adds the token (Caddyfile).
+[mcp_servers.modelhub]
+url = "http://127.0.0.1:4000/mcp/modelhub"

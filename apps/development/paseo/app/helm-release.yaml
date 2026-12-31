@@ -182,6 +182,9 @@ spec:
               - path: /etc/opencode/opencode.jsonc
                 subPath: opencode.jsonc
                 readOnly: true
+              - path: /etc/codex/config.toml
+                subPath: codex.toml
+                readOnly: true
               - path: /etc/gitconfig
                 subPath: gitconfig
                 readOnly: true
