@@ -64,7 +64,9 @@ spec:
                 cpu: 500m
                 memory: 1Gi
               limits:
-                memory: 8Gi
+                #? A 4K ProRes render takes about 5 GB beside the agents. At 8Gi or less, HyperFrames also limits itself
+                #? to one worker.
+                memory: 12Gi
             securityContext: &securityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -90,6 +92,11 @@ spec:
               #? Otherwise mise, which starts the agents and gh, refuses to in a repository that has a mise.toml.
               MISE_TRUSTED_CONFIG_PATHS: /workspace:/home/paseo
               GH_CONFIG_DIR: /etc/gh
+              #? The model-proxy container adds the real token; some scripts refuse to start without one.
+              AGENTGATEWAY_TOKEN: unused
+              MCP_BASE_URL: http://127.0.0.1:4000/mcp
+              AUDIO_BASE_URL: http://127.0.0.1:4000/audio/v1
+              HYPERFRAMES_BROWSER_PATH: /opt/chrome/chrome-headless-shell
 
             probes:
               liveness:
@@ -175,6 +182,9 @@ spec:
               - path: /etc/opencode/opencode.jsonc
                 subPath: opencode.jsonc
                 readOnly: true
+              - path: /etc/codex/config.toml
+                subPath: codex.toml
+                readOnly: true
               - path: /etc/gitconfig
                 subPath: gitconfig
                 readOnly: true
@@ -187,6 +197,34 @@ spec:
             app:
               - path: /etc/gh
                 readOnly: true
+      #! Footage, finished videos and shared assets, at the path they have on the Mac. Agents can change and delete them:
+      #! the way back is the NAS's daily snapshots, kept for 2 weeks. While the NAS is down, the pod doesn't start.
+      projects-mirceanton:
+        type: nfs
+        server: nas.stor.h.mirceanton.com
+        path: /mnt/tank/Projects/mirceanton
+        advancedMounts:
+          paseo:
+            app:
+              - path: /Volumes/Projects/mirceanton
+      chrome:
+        type: configMap
+        name: paseo-chrome
+        defaultMode: 0555
+        advancedMounts:
+          paseo:
+            app:
+              - path: /opt/chrome
+                readOnly: true
+      #? Chromium needs more than the 64Mi of Kubernetes. Counts toward the memory limit of the container.
+      dshm:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Gi
+        advancedMounts:
+          paseo:
+            app:
+              - path: /dev/shm
       tmp:
         type: emptyDir
         sizeLimit: 10Gi

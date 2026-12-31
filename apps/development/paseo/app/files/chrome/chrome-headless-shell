@@ -1,0 +1,9 @@
+#!/bin/sh
+# Chrome with the libraries that mise.toml installs, because the image has none. Only Chrome gets them: in the environment
+# of every agent, they would replace the libraries of git, curl and the rest.
+installs="$HOME/.local/share/mise/installs"
+for lib in "$installs"/conda-*/latest/lib; do
+	LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib"
+done
+export LD_LIBRARY_PATH FONTCONFIG_FILE=/opt/chrome/fonts.conf
+exec "$installs"/http-chrome-headless-shell/latest/chrome-headless-shell "$@"

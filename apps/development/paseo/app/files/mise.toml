@@ -7,3 +7,18 @@ opencode = "2.7.0"
 # Access": the others use Codex's own sandbox, which cannot start in this pod. The pod is the sandbox.
 "npm:@openai/codex" = "0.180.0"
 gh = "2.108.0"
+
+# Chrome for HyperFrames, started through chrome/chrome-headless-shell, and what it needs beside it. The version is the
+# one HyperFrames would download itself; Renovate doesn't update it, so raise it with HyperFrames.
+"http:chrome-headless-shell" = { version = "152.0.7977.30", url = "https://storage.googleapis.com/chrome-for-testing-public/{{version}}/linux64/chrome-headless-shell-linux64.zip" }
+"conda:nss" = "3.118"
+"conda:libgbm" = "1.1.2"
+"conda:alsa-lib" = "1.2.16.1"
+"conda:at-spi2-atk" = "2.38.0"
+"conda:xorg-libxcomposite" = "0.4.7"
+"conda:xorg-libxdamage" = "1.1.7"
+"conda:xorg-libxrandr" = "1.5.5"
+"conda:libxkbcommon" = "1.13.3"
+"conda:unzip" = "6.0"
+"conda:fonts-conda-forge" = "1"
+"conda:font-ttf-noto-emoji" = "2.034"

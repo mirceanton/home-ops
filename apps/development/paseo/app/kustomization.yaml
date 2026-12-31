@@ -15,7 +15,12 @@ configMapGenerator:
     files:
       - ./files/mise.toml
       - ./files/opencode.jsonc
+      - ./files/codex.toml
       - ./files/gitconfig
+  - name: paseo-chrome
+    files:
+      - ./files/chrome/chrome-headless-shell
+      - ./files/chrome/fonts.conf
   - name: paseo-model-proxy
     files:
       - ./files/Caddyfile

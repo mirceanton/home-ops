@@ -12,7 +12,7 @@ spec:
     name: paseo-agentgateway-oidc-secret
   definition:
     name: Paseo AgentGateway
-    description: Machine identity for Paseo LLM access via AgentGateway
+    description: Machine identity for Paseo access to LLMs, MCP servers and audio via AgentGateway
     protocol: openid-connect
     publicClient: false
     standardFlowEnabled: false
@@ -37,6 +37,45 @@ spec:
   role:
     name: llm.all-models
     clientId: agentgateway
+
+---
+#! Not `mcp.modelhub`: that includes deleting models and purging the trash.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-modelhub-workspace
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.modelhub.workspace
+
+---
+#? Public data only: the server has an API key, no login to the channel.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-youtube-public
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.youtube-public
+
+---
+#! Not `mcp.youtube-analytics`: that server is logged in to the channel, and its other tools can edit and delete videos.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-tool-youtube-analytics-query
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: tool.youtube-analytics.analytics_query
 
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
