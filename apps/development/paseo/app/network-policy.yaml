@@ -45,7 +45,7 @@ spec:
               gateway.envoyproxy.io/owning-gateway-name: envoy-internal
       ports:
         - { port: 10443, protocol: TCP }
-    #? It asks for a token, which only the model-proxy container has.
+    #? It asks for a token, which only the model-proxy container has. Its metrics, on another port, ask for none.
     - to:
         - namespaceSelector:
             matchLabels:
@@ -53,6 +53,8 @@ spec:
           podSelector:
             matchLabels:
               gateway.networking.k8s.io/gateway-name: agentgateway
+      ports:
+        - { port: 4000, protocol: TCP }
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
