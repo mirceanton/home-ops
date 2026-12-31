@@ -9,6 +9,7 @@ resources:
   - ./agentgateway.yaml
   - ./github.yaml
   - ./network-policy.yaml
+  - ./model-gateway.yaml
 
 configMapGenerator:
   - name: paseo-config
@@ -24,6 +25,9 @@ configMapGenerator:
   - name: paseo-model-proxy
     files:
       - ./files/Caddyfile
+  - name: paseo-model-gateway
+    files:
+      - ./files/model-gateway/Caddyfile
 
 generatorOptions:
   disableNameSuffixHash: true

@@ -1,0 +1,30 @@
+# The way to the models for Paseo on the gaming PC, which is not in the cluster. AgentGateway takes only Keycloak
+# tokens, and those expire, so the PC has a fixed key and this puts the current token in its place. Models only: the
+# token also opens the MCP servers and audio, which stay closed here.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:4000 {
+	@health path /health
+	handle @health {
+		respond "ok"
+	}
+
+	@llm {
+		header Authorization "Bearer {env.GATEWAY_KEY}"
+		path /v1/models /v1/chat/completions
+	}
+	handle @llm {
+		reverse_proxy agentgateway.ai-system.svc.cluster.local:4000 {
+			header_up Authorization "Bearer {file./etc/agentgateway/key}"
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond "unauthorized" 401
+	}
+}

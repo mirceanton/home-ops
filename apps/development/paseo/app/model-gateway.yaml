@@ -1,0 +1,131 @@
+---
+#? What Paseo on the gaming PC shows to the gateway (files/model-gateway/Caddyfile). Generated once, and copied to the PC
+#? by hand.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: paseo-model-gateway-key
+spec:
+  length: 64
+  digits: 10
+  symbols: 0
+  allowRepeat: true
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &name paseo-model-gateway-key
+spec:
+  refreshInterval: "0"
+  target:
+    name: *name
+    creationPolicy: Owner
+    template:
+      data:
+        key: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: paseo-model-gateway-key
+
+---
+#? A release of its own, so that nothing about it restarts Paseo.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app paseo-model-gateway
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: paseo
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      paseo-model-gateway:
+        annotations:
+          #! Not `auto`: the token changes every 12 h, and a restart would cut off the answers that are under way.
+          configmap.reloader.stakater.com/reload: paseo-model-gateway
+          secret.reloader.stakater.com/reload: paseo-model-gateway-key
+
+        containers:
+          app:
+            image:
+              repository: docker.io/library/caddy
+              tag: 2.11.9-alpine
+            env:
+              GATEWAY_KEY:
+                valueFrom:
+                  secretKeyRef: { name: paseo-model-gateway-key, key: key }
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health, port: 4000 }
+              readiness: *probe
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: 4000
+
+    route:
+      app:
+        hostnames: ["paseo-models.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+
+    persistence:
+      caddyfile:
+        type: configMap
+        name: paseo-model-gateway
+        globalMounts:
+          - path: /etc/caddy
+            readOnly: true
+      agentgateway-token:
+        type: secret
+        name: paseo-agentgateway-key
+        globalMounts:
+          - path: /etc/agentgateway
+            readOnly: true
+      caddy-data:
+        type: emptyDir
+        globalMounts:
+          - path: /data
+          - path: /config
