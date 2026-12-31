@@ -9,7 +9,6 @@ resources:
   - ./keycloak-group.yaml
 
   - ./atuin
-  - ./vataf
   - ./paseo
   - ./carbon
   - ./figcraft
