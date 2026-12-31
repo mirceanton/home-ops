@@ -52,7 +52,7 @@ spec:
             #? Update together with the Runner (../runner/helm-release.yaml).
             image:
               repository: ghcr.io/mirceanton/vataf-server
-              tag: 7c4a50e@sha256:e527396d872fe8fcff65b2db5573668db6373a2da414787acfae194be91b7881
+              tag: 00ef0b3@sha256:a2ba86a524b432e7b8ddaf280ba043bd0b1cc8a3363241d6d0bb6cd71d0c40e7
             env:
               #? The Server answers under no other name.
               VATAF_PUBLIC_URL: https://vataf.home.mirceanton.com
