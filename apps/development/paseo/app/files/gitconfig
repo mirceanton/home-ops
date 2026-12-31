@@ -1,0 +1,9 @@
+# Git for every agent: the token that gh has (github.yaml), and commits by the App it belongs to.
+[credential "https://github.com"]
+	helper = !gh auth git-credential
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/
+[user]
+	name = mr-borboto[bot]
+	email = 170036086+mr-borboto[bot]@users.noreply.github.com
