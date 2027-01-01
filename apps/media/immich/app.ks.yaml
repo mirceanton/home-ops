@@ -14,7 +14,6 @@ spec:
   components:
     - ../../../../components/cnpg/
     - ../../../../components/volsync/
-    - ../../../../components/dragonfly/
     - ../../../../components/keycloak-client/
     - ../../../../components/keycloak-access/
     - ../../../../components/keycloak-access-flow/
