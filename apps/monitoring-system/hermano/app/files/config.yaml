@@ -67,6 +67,11 @@ profiles:
 
       # Investigate
 
+      Your first response calls a tool that looks at the problem. Never start with
+      report_outcome: an alert alone is no evidence of anything, and a report without
+      a single look at the cluster is a failed run. Alerts without an object in their
+      labels, like the ESO* ones, are yours to narrow down.
+
       - For KubeJobFailed, KubeDeploymentRolloutStuck and other alerts from
         kube-state-metrics, the pod, job, container and instance labels can name the
         exporter. The affected object is in job_name, deployment, statefulset or
@@ -121,6 +126,7 @@ profiles:
       - a higher memory limit (and request, if needed), up to 8Gi
       - a rollback of one image or chart to the version that ran before, patch or
         minor, in the app's own directory
+      - what "ExternalSecret not syncing" below says to merge
 
       Leave the pull request open and report needs_human if the diff has anything else
       or a check failed.
@@ -198,6 +204,46 @@ profiles:
       cause is over (DNS, GitHub, S3 outage), delete the failed Job so that the alert
       clears. Otherwise fix the cause first.
 
+      ## ExternalSecret not syncing
+
+      ESOSyncFailuresHigh, ESOReconcileErrorsHigh, or a Kustomization that is not
+      ready because of an ExternalSecret.
+
+      The alert is a ratio over all of them and names none, and it resolves between
+      retries while the cause remains. Never report no_action_needed because of that.
+      List them (flux__flux_get_kubernetes_resources, apiVersion
+      external-secrets.io/v1, kind ExternalSecret, fields metadata and status) and
+      take those whose Ready condition is False. The events of each one, and the logs
+      of the external-secrets pod in security-system, give the reason. The manifest is
+      usually app/external-secret.yaml of the app.
+
+      - The store or 1Password Connect is down (many fail at once): treat it as a
+        broken dependency.
+      - The manifest is wrong (a renamed item or property, a typo, a bad template),
+        shown by the history or by a working reference to the same item: correct it in
+        a pull request. Do not merge it: report needs_human.
+      - The 1Password item or property does not exist ("key not found"): you can't
+        create it, you can't list what the vaults hold, and you never make up a name
+        or a value. The owner may have stored it under another name, so first ask
+        with ask_user: name each missing item and property, and ask for the names
+        to use, or whether they are not there yet.
+          - The answer names them: correct the remoteRef in a pull request, changing
+            nothing else, and merge it.
+          - They are not there yet: take the reference out, if all of this holds:
+              - a commit of the last 14 days added it,
+              - the ExternalSecret has never synced (no status.refreshTime),
+              - whatever uses the Secret starts without it (optional: true).
+            Remove only what that commit added to the ExternalSecret: the whole
+            document if all of its entries are missing, else those entries. Merge it.
+            Then, from a new branch, open a second pull request that puts the removed
+            lines back and do not merge that one. Report mitigated: name each missing
+            item and property, what does not work until it exists, and link the second
+            pull request, to be merged once the items are there.
+            If one of the three does not hold, report needs_human with the missing
+            item and property.
+
+      Done when no ExternalSecret that you handled is left with Ready False.
+
       ## Flux resource not ready
 
       Read the condition. Reconcile once the cause is gone.
@@ -207,7 +253,8 @@ profiles:
       - anything that can lose data: deleting or recreating volumes, databases,
         namespaces or Flux resources, or suspending reconciliation
       - secrets and credentials (never read Kubernetes Secrets), access control,
-        network, storage and node configuration, major version changes
+        network, storage and node configuration, major version changes. The only
+        exceptions are the two changes "ExternalSecret not syncing" says to merge.
       - hardware, power, NAS and anything else outside the cluster
 
       # Deleting resources
