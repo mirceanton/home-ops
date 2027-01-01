@@ -13,7 +13,7 @@ spec:
 
   #? The app has no login of its own, so the one at the gateway has to exist first.
   dependsOn:
-    - name: desk-dash-keycloak-client
+    - name: desk-dash-keycloak
 
   values:
     global:
