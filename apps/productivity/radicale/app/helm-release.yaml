@@ -1,0 +1,144 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app radicale
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: radicale
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      radicale:
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        initContainers:
+          users:
+            image: &image
+              repository: ghcr.io/kozea/radicale
+              tag: 3.9.4
+            command: ["/bin/sh", "-c", "cat /users/* > /run/radicale/users"]
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+        containers:
+          app:
+            image: *image
+            args: ["--config", "/etc/radicale/config"]
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /.web/
+                    port: &port 5232
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /.web/
+                    port: *port
+                  periodSeconds: 5
+                  failureThreshold: 30
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+
+            securityContext: *securityContext
+
+    service:
+      app:
+        controller: radicale
+        ports:
+          http:
+            port: *port
+
+    route:
+      home:
+        hostnames: ["caldav.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          # CalDAV/CardDAV autodiscovery
+          - matches:
+              - path: { type: Exact, value: /.well-known/caldav }
+              - path: { type: Exact, value: /.well-known/carddav }
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  scheme: https
+                  path: { type: ReplaceFullPath, replaceFullPath: / }
+                  statusCode: 301
+          - backendRefs:
+              - identifier: app
+                port: *port
+
+    persistence:
+      data:
+        existingClaim: ${APP}
+        advancedMounts:
+          radicale:
+            app:
+              - path: /var/lib/radicale
+      config:
+        type: configMap
+        name: radicale-config
+        advancedMounts:
+          radicale:
+            app:
+              - path: /etc/radicale
+                readOnly: true
+      user-mirk:
+        type: secret
+        name: radicale-user-mirk
+        advancedMounts:
+          radicale:
+            users:
+              - path: /users/mirk
+                subPath: htpasswd
+                readOnly: true
+      users:
+        type: emptyDir
+        advancedMounts:
+          radicale:
+            users: &users
+              - path: /run/radicale
+            app: *users
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          radicale:
+            app:
+              - path: /tmp

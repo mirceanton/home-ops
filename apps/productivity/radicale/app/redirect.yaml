@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: radicale-redirect
+spec:
+  hostnames: ["radicale.home.mirceanton.com"]
+  parentRefs:
+    - name: envoy-internal
+      namespace: network-system
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: caldav.home.mirceanton.com
+            statusCode: 301

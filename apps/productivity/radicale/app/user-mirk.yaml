@@ -1,0 +1,72 @@
+---
+# A Radicale user. To add another: copy this file, replace every "mirk", list it
+# in kustomization.yaml and mount its htpasswd line in helm-release.yaml.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: radicale-user-mirk
+spec:
+  length: 32
+  digits: 5
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &name radicale-user-mirk
+spec:
+  # Generate once
+  refreshInterval: "0"
+
+  target:
+    name: *name
+    creationPolicy: Owner
+    template:
+      data:
+        username: mirk
+        password: "{{ .password }}"
+        htpasswd: |
+          {{ htpasswd "mirk" .password "bcrypt" }}
+
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: radicale-user-mirk
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/pushsecret_v1alpha1.json
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: radicale-user-mirk
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  updatePolicy: Replace
+
+  secretStoreRefs:
+    - name: onepassword
+      kind: ClusterSecretStore
+
+  selector:
+    secret:
+      name: radicale-user-mirk
+
+  data:
+    - match:
+        secretKey: username
+        remoteRef:
+          remoteKey: radicale-mirk
+          property: username
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: radicale-mirk
+          property: password
