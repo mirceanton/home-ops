@@ -6,7 +6,6 @@ resources:
   - ./oci-repository.yaml
   - ./configmap.yaml
   - ./helm-release.yaml
-  - ./dragonfly.oci-repository.yaml
   - ./dragonfly.helm-release.yaml
   - ./network-policy.yaml
   - ./pod-monitor.yaml

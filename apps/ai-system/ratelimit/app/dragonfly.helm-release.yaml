@@ -7,9 +7,15 @@ metadata:
   name: ratelimit-dragonfly
 spec:
   interval: 10m
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: ratelimit-dragonfly
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/dragonfly
+      ref:
+        tag: 0.1.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
   #? Recreates the store if it gets deleted outside of Helm.
   driftDetection:
     mode: enabled
