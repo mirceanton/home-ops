@@ -251,6 +251,18 @@ spec:
             model-proxy:
               - path: /etc/agentgateway
                 readOnly: true
+      #! Only for the model-proxy container. Optional, so a missing 1Password item does not keep the pod from starting.
+      upstream-tokens:
+        type: custom
+        volumeSpec:
+          secret:
+            secretName: paseo-upstream-tokens
+            optional: true
+        advancedMounts:
+          paseo:
+            model-proxy:
+              - path: /etc/upstream-tokens
+                readOnly: true
       caddy-data:
         type: emptyDir
         advancedMounts:
