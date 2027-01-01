@@ -62,11 +62,11 @@ spec:
             resources: &resources
               requests:
                 cpu: 500m
-                memory: 1Gi
+                memory: 4Gi
               limits:
                 #? A 4K ProRes render takes about 5 GB beside the agents. At 8Gi or less, HyperFrames also limits itself
                 #? to one worker.
-                memory: 12Gi
+                memory: 24Gi
             securityContext: &securityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -134,7 +134,7 @@ spec:
                 cpu: 10m
                 memory: 32Mi
               limits:
-                memory: 128Mi
+                memory: 256Mi
             securityContext: *securityContext
 
     service:
