@@ -9,4 +9,3 @@ resources:
   - ./keycloak-group.yaml
 
   - ./miniflux
-  - ./vikunja
