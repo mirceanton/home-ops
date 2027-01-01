@@ -47,6 +47,7 @@ spec:
     metadata: read
     pull_requests: write
     statuses: read
+    workflows: write
 
 ---
 #? The configuration directory of gh, which reads it on every call, and git asks gh. So nothing restarts for a new token.
