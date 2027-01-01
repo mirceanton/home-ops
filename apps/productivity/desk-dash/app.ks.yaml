@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app desk-dash
+  name: desk-dash
 spec:
   interval: 10m
   prune: true
@@ -12,47 +12,11 @@ spec:
   targetNamespace: productivity
 
   path: ./apps/productivity/desk-dash/app
-  components:
-    - ../../../../components/keycloak-client/
-    # Not keycloak-access: it grants the role to a group, see access.ks.yaml.
-    - ../../../../components/keycloak-access-flow/
-    - ../../../../components/oidc/
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
 
-  postBuild:
-    substitute:
-      APP: *app
-      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/mirceanton/desk-dash/v0.1.0/internal/server/web/icon.svg"
-      KEYCLOAK_CLIENT_NAME: "Desk"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Calendar, Pomodoro and Tasks"
-      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://desk.home.mirceanton.com/*"]'
-      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://desk.home.mirceanton.com"]'
-      KEYCLOAK_CLIENT_HOME_URL: "https://desk.home.mirceanton.com"
-      KEYCLOAK_CLIENT_OPTIONAL_SCOPES: '["offline_access"]'
-      OIDC_REDIRECT_URL: "https://desk.home.mirceanton.com/oauth2/callback"
-
-  patches:
-    # The kiosk has to stay logged in. An offline token outlives the realm's 12 h
-    # session limit, and each refresh renews it. The TTL is for a kiosk that was off.
-    - target:
-        group: gateway.envoyproxy.io
-        version: v1alpha1
-        kind: SecurityPolicy
-        # Matches the name in the component, before Flux substitutes APP.
-        name: '\$\{APP\}-oidc'
-      patch: |
-        - op: add
-          path: /spec/oidc/scopes
-          value: ["openid", "offline_access"]
-        - op: add
-          path: /spec/oidc/defaultRefreshTokenTTL
-          value: 720h
-
-  decryption: { provider: sops }
   dependsOn:
     - name: keycloak-homelab
       namespace: security-system

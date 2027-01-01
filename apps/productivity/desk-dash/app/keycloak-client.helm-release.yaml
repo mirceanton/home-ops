@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: desk-dash-keycloak-client
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
+      ref:
+        tag: 0.1.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: desk-dash
+    app:
+      host: desk.home.mirceanton.com
+    client:
+      name: Desk
+      description: Calendar, Pomodoro and Tasks
+      optionalScopes: ["offline_access"]
+    dashboard:
+      enabled: true
+      icon: https://raw.githubusercontent.com/mirceanton/desk-dash/v0.1.0/internal/server/web/icon.svg
+    access:
+      enabled: true
+      group: desk-dash #? its own group, see ../keycloak-group.yaml
+    loginFlow:
+      enabled: true
+    gateway:
+      enabled: true
+      #? The kiosk has to stay logged in. An offline token outlives the realm's 12 h
+      #? session limit, and each refresh renews it.
+      scopes: ["openid", "offline_access"]
+
+  postRenderers:
+    - kustomize:
+        patches:
+          #? For a kiosk that was switched off: the default is 7 days, and the chart has no value for it.
+          - target:
+              kind: SecurityPolicy
+              name: desk-dash-oidc
+            patch: |
+              - op: add
+                path: /spec/oidc/defaultRefreshTokenTTL
+                value: 720h

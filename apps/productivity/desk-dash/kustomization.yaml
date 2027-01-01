@@ -4,4 +4,4 @@ kind: Kustomization
 
 resources:
   - ./app.ks.yaml
-  - ./access.ks.yaml
+  - ./keycloak-group.yaml

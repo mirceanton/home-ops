@@ -1,15 +1,19 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
-# Acts as ONE CalDAV user (mirk), whoever opens it. Access is limited to that user, see ../access.
+# Acts as ONE CalDAV user (mirk), whoever opens it. Access is limited to that user, see ../keycloak-group.yaml.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app desk-dash
+  name: desk-dash
 spec:
   interval: 30m
   chartRef:
     kind: OCIRepository
     name: desk-dash
+
+  #? The app has no login of its own, so the one at the gateway has to exist first.
+  dependsOn:
+    - name: desk-dash-keycloak-client
 
   values:
     global:
