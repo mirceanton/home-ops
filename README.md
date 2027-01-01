@@ -182,7 +182,7 @@ flowchart LR
 
 ## 🤝 Gratitude and Thanks
 
-There is a template over at [onedr0p/flux-cluster-template](https://github.com/onedr0p/flux-cluster-template).
+There is a template over at [onedr0p/flux-cluster-template](https://github.com/onedr0p/cluster-template).
 
 Thanks to all the people who donate their time to the [Home Operations](https://discord.gg/home-operations) Discord community. Be sure to check out [kubesearch.dev](https://kubesearch.dev/) for ideas on how to deploy applications or get ideas on what you could deploy.
 
