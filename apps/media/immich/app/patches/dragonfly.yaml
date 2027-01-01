@@ -1,0 +1,19 @@
+---
+# Temporary, for the move to the dragonfly Helm chart: Flux must not delete the live store, which holds
+# Immich's job queue, when the component is removed.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/dragonflydb.io/dragonfly_v1alpha1.json
+apiVersion: dragonflydb.io/v1alpha1
+kind: Dragonfly
+metadata:
+  name: ${APP}-dragonfly
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/monitoring.coreos.com/podmonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: ${APP}-dragonfly
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
