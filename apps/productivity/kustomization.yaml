@@ -8,4 +8,6 @@ resources:
   - ./namespace.yaml
   - ./keycloak-group.yaml
 
+  - ./calino
   - ./miniflux
+  - ./radicale

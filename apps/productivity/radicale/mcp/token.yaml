@@ -1,0 +1,37 @@
+---
+# Shared secret between agentgateway and the server; nobody else needs it.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: caldav-mcp-token
+spec:
+  length: 48
+  digits: 10
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: &name caldav-mcp-token
+spec:
+  # Generate once
+  refreshInterval: "0"
+
+  target:
+    name: *name
+    creationPolicy: Owner
+    template:
+      data:
+        MCP_AUTH_TOKEN: "{{ .password }}"
+
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: caldav-mcp-token

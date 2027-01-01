@@ -1,0 +1,16 @@
+[server]
+type = cheroot
+hosts = 0.0.0.0:5232
+
+[auth]
+type = htpasswd
+htpasswd_filename = /run/radicale/users
+htpasswd_encryption = bcrypt
+
+[rights]
+type = owner_only
+
+[storage]
+filesystem_folder = /var/lib/radicale/collections
+# Created for each user on their first login
+predefined_collections = {"calendar": {"D:displayname": "Calendar", "tag": "VCALENDAR", "C:supported-calendar-component-set": "VEVENT,VJOURNAL"}, "tasks": {"D:displayname": "Tasks", "tag": "VCALENDAR", "C:supported-calendar-component-set": "VTODO"}, "contacts": {"D:displayname": "Contacts", "tag": "VADDRESSBOOK"}}

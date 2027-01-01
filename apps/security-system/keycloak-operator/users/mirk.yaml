@@ -34,3 +34,29 @@ spec:
     secretName: keycloak-user-mirk
     passwordKey: password
     create: false
+
+---
+# The caldav MCP server acts on mirk's calendars (apps/productivity/radicale/mcp),
+# so the role is mapped to this user and deliberately to no group. It lives here
+# because userRef only resolves within the namespace.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-caldav
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.caldav
+  definition:
+    description: All tools of the caldav MCP server
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: agentgateway-mcp-caldav-mirk
+spec:
+  roleRef: { name: agentgateway-mcp-caldav }
+  subject:
+    userRef: { name: mirk }
