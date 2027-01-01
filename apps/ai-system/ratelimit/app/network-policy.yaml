@@ -66,7 +66,7 @@ spec:
 ---
 # Dragonfly accepts Redis traffic from the limiter, admin-port traffic from the
 # dragonfly-operator (health checks and the master label/Service endpoints) and
-# metrics scrapes from vmsingle (the dragonfly component's PodMonitor selects the
+# metrics scrapes from vmsingle (the dragonfly chart's PodMonitor selects the
 # admin port on the pod).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

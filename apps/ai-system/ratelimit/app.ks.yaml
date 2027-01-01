@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app ratelimit
+  name: ratelimit
 spec:
   interval: 10m
   prune: true
@@ -12,24 +12,10 @@ spec:
   targetNamespace: ai-system
 
   path: ./apps/ai-system/ratelimit/app
-  components:
-    - ../../../../components/dragonfly/
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-
-  postBuild:
-    substitute:
-      APP: *app
-      #? Counter store only (a handful of per-user token counters), but Dragonfly refuses
-      #? to start below 256MiB per proactor thread ("There are 1 threads, so 256.00MiB are
-      #? required") and derives --maxmemory from this limit, so 256Mi is the floor. The
-      #? component also feeds this value to the snapshot PVC request; see the patch in
-      #? app/kustomization.yaml, which keeps the PVC at 128Mi.
-      DRAGONFLY_CPU_REQUEST: 10m
-      DRAGONFLY_MEMORY_REQUEST: 128Mi
-      DRAGONFLY_MEMORY_LIMIT: 256Mi
 
   dependsOn:
     - name: dragonfly-operator

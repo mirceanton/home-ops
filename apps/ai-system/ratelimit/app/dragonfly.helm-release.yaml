@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Counter store for the rate-limit service: a handful of per-user token counters.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ratelimit-dragonfly
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: ratelimit-dragonfly
+  #? Recreates the store if it gets deleted outside of Helm.
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: ratelimit
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 256Mi #? the minimum: Dragonfly needs 256Mi per proactor thread
+    snapshot:
+      size: 128Mi #? can't change on an existing volume
