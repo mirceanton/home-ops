@@ -104,6 +104,58 @@ spec:
     name: tool.youtube-analytics.analytics_query
 
 ---
+#! Reads and changes mirk's calendars and tasks.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-caldav
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.caldav
+
+---
+#? Acts with the token the model proxy adds.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-firefly
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.firefly
+
+---
+#? Acts with the token the model proxy adds.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-navidrome
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.navidrome
+
+---
+#? Acts as the Home Assistant account of its token.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-home-assistant
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.home-assistant
+
+---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password

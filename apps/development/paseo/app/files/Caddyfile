@@ -20,10 +20,30 @@
 	}
 
 	#! By name, not /mcp/*: every agent in the pod can use what is listed here.
-	@mcp path /mcp/flux /mcp/grafana /mcp/modelhub /mcp/youtube-analytics /mcp/youtube-public
+	@mcp path /mcp/caldav /mcp/flux /mcp/grafana /mcp/home-assistant /mcp/modelhub /mcp/youtube-analytics /mcp/youtube-public
 	handle @mcp {
 		reverse_proxy agentgateway.ai-system.svc.cluster.local:3000 {
 			header_up Authorization "Bearer {file./etc/agentgateway/key}"
+			flush_interval -1
+		}
+	}
+
+	#? These two servers hold no credential: each request carries the user's own token, and the gateway turns it into
+	#? the Authorization header (without "Bearer" here, the gateway adds it). Like the rest, open to every agent.
+	@firefly path /mcp/firefly
+	handle @firefly {
+		reverse_proxy agentgateway.ai-system.svc.cluster.local:3000 {
+			header_up Authorization "Bearer {file./etc/agentgateway/key}"
+			header_up x-upstream-authorization "{file./etc/upstream-tokens/firefly}"
+			flush_interval -1
+		}
+	}
+
+	@navidrome path /mcp/navidrome
+	handle @navidrome {
+		reverse_proxy agentgateway.ai-system.svc.cluster.local:3000 {
+			header_up Authorization "Bearer {file./etc/agentgateway/key}"
+			header_up x-upstream-authorization "{file./etc/upstream-tokens/navidrome}"
 			flush_interval -1
 		}
 	}
