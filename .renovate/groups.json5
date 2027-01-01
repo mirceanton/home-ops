@@ -23,13 +23,6 @@
       "minimumGroupSize": 2
     },
     {
-      "description": "Group 1Password Connect components",
-      "groupName": "1password-connect",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/1password/"],
-      "minimumGroupSize": 2
-    },
-    {
       "description": "Group Flux operator components",
       "groupName": "flux-operator",
       "matchDatasources": ["docker"],
@@ -37,26 +30,12 @@
       "minimumGroupSize": 3
     },
     {
-      "description": "Group GitHub Actions runner components",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/gha-runner-scale-set-controller/", "/gha-runner-scale-set/"],
-      "groupName": "actions-runner",
-      "minimumGroupSize": 2
-    },
-    {
       "description": "Group envoy-gateway chart updates (OCIRepository + helmfile in sync)",
       "groupName": "envoy-gateway",
       "matchPackageNames": ["/envoyproxy.gateway-helm/"]
     },
     {
-      "description": "Group the CNPG postgres operand + seed image updates of components/cnpg (must stay in lockstep - the seed job's base backup has to be recoverable by the actual Cluster operand)",
-      "groupName": "cnpg-postgres",
-      "matchDatasources": ["docker"],
-      "matchFileNames": ["components/cnpg/**"],
-      "matchPackageNames": ["/cloudnative-pg/postgresql/"]
-    },
-    {
-      "description": "One PR per app for major postgres updates of clusters that set their own version, so they can be upgraded one at a time. Without the branch prefix, Renovate puts the same update of all apps in one PR",
+      "description": "One PR per app for major postgres updates",
       "matchDatasources": ["docker"],
       "matchFileNames": ["apps/**"],
       "matchPackageNames": ["/cloudnative-pg/postgresql/"],
