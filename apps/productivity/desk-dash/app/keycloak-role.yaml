@@ -1,0 +1,13 @@
+---
+# Required to log in and by the gateway. Who has it: ../access
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: desk-dash-access
+spec:
+  clientRef:
+    name: desk-dash
+  name: access
+  definition:
+    description: "Allowed to use desk-dash"

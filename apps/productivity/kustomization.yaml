@@ -9,5 +9,6 @@ resources:
   - ./keycloak-group.yaml
 
   - ./calino
+  - ./desk-dash
   - ./miniflux
   - ./radicale

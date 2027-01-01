@@ -1,0 +1,80 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Acts as ONE CalDAV user (mirk), whoever opens it. Access is limited to that user, see ../access.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app desk-dash
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: desk-dash
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      desk-dash:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/mirceanton/desk-dash
+              tag: v0.1.0
+            env:
+              TZ: Europe/Bucharest
+              CALDAV_URL: http://radicale.productivity.svc.cluster.local:5232
+              CALDAV_USERNAME:
+                valueFrom:
+                  secretKeyRef: { name: radicale-user-mirk, key: username }
+              CALDAV_PASSWORD:
+                valueFrom:
+                  secretKeyRef: { name: radicale-user-mirk, key: password }
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8080
+              readiness: *probe
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    service:
+      app:
+        controller: desk-dash
+        ports:
+          http:
+            port: *port
+
+    route:
+      home:
+        hostnames: ["desk.home.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
