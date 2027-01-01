@@ -23,13 +23,6 @@
       "minimumGroupSize": 2
     },
     {
-      "description": "Group 1Password Connect components",
-      "groupName": "1password-connect",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/1password/"],
-      "minimumGroupSize": 2
-    },
-    {
       "description": "Group Flux operator components",
       "groupName": "flux-operator",
       "matchDatasources": ["docker"],
@@ -37,22 +30,18 @@
       "minimumGroupSize": 3
     },
     {
-      "description": "Group GitHub Actions runner components",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/gha-runner-scale-set-controller/", "/gha-runner-scale-set/"],
-      "groupName": "actions-runner",
-      "minimumGroupSize": 2
-    },
-    {
       "description": "Group envoy-gateway chart updates (OCIRepository + helmfile in sync)",
       "groupName": "envoy-gateway",
       "matchPackageNames": ["/envoyproxy.gateway-helm/"]
     },
     {
-      "description": "Group CNPG postgres operand + seed image updates (must stay in lockstep - the seed job's base backup has to be recoverable by the actual Cluster operand)",
-      "groupName": "cnpg-postgres",
+      "description": "One PR per app for major postgres updates",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["/cloudnative-pg/postgresql/"]
+      "matchFileNames": ["apps/**"],
+      "matchPackageNames": ["/cloudnative-pg/postgresql/"],
+      "matchUpdateTypes": ["major"],
+      "additionalBranchPrefix": "{{packageFileDir}}/",
+      "commitMessageSuffix": "in {{packageFileDir}}"
     },
     {
       "description": "Group Talos version updates (talosctl CLI in mise + container image, siderolabs/installer) so they land as a single commit instead of separate PRs per source",
