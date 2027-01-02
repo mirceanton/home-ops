@@ -115,9 +115,10 @@ next login (and on access-token expiry at the gateway).
 
 ## Worked example: WIP Studio (`apps/band/wipstudio`)
 
+- Uses the `keycloak-client` Helm chart (`app/keycloak-client.helm-release.yaml`) instead of the components.
 - Client `wipstudio`, client role `access` → `wipstudio.access`.
-- Group `band` (`apps/band/keycloak-group.yaml`), `KEYCLOAK_ACCESS_GROUP: band` → mapping `wipstudio-access-band`.
-- Gateway requires `resource_access.wipstudio.roles: ["access"]` (`apps/band/wipstudio/app/oidc.yaml`).
+- Group `band` (`apps/band/keycloak-group.yaml`), `access.group: band` → mapping `wipstudio-access-band`.
+- Gateway requires `resource_access.wipstudio.roles: ["access"]` (`gateway.enabled`).
 - The app does **not** set `OPENID_REQUIRED_GROUP`: it is role-gated at Keycloak and the gateway, so `band` membership
   is only how a user gets the role.
 - Response for `groups` uses bare names (`full.path: false` on the `groups` client-scope mapper), so a claim value is
