@@ -30,7 +30,7 @@ spec:
               tag: 1.38.0
             env:
               # OIDC client credentials from the Keycloak-operator-managed
-              # secret (components/keycloak-client), rendered into
+              # secret (keycloak-client.helm-release.yaml), rendered into
               # /config/gitops/secrets.yaml for HA's !secret mechanism.
               OIDC_CLIENT_ID:
                 valueFrom:
