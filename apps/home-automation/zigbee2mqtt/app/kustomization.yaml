@@ -5,5 +5,6 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./helm-release.yaml
+  - ./keycloak-client.helm-release.yaml
   - ./oci-repository.yaml
   - ./scaled-object.yaml
