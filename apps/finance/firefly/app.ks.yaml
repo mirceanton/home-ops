@@ -13,7 +13,6 @@ spec:
 
   path: ./apps/finance/firefly/app
   components:
-    - ../../../../components/cnpg/
     - ../../../../components/volsync/
   sourceRef:
     kind: GitRepository
