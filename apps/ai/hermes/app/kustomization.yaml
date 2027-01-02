@@ -6,6 +6,7 @@ resources:
   - ./agentgateway.yaml
   - ./external-secret.yaml
   - ./helm-release.yaml
+  - ./keycloak-client.helm-release.yaml
   - ./oci-repository.yaml
   - ./network-policy.yaml
 
