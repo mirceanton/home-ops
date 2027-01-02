@@ -145,15 +145,17 @@ profiles:
       for the app: a volume below 1Gi goes straight to 1Gi, any other gets twice its
       size. The size is set by:
       - PVC <app>: VOLSYNC_CAPACITY in app.ks.yaml (default 5Gi)
-      - PVC <app>-postgres-N: CNPG_DATA_STORAGE_SIZE in app.ks.yaml (default 4Gi)
-      - PVC <app>-postgres-N-wal: CNPG_WAL_STORAGE_SIZE in app.ks.yaml (default 2Gi).
+      - PVC <app>-postgres-N: storage.size in postgres.helm-release.yaml (default 4Gi)
+      - PVC <app>-postgres-N-wal: walStorage.size in postgres.helm-release.yaml (default
+        2Gi).
         A full WAL volume often means that archiving to S3 fails: check the logs of the
         plugin-barman-cloud container and pg_wal first. If so, the size is not the
         cause.
       - any other PVC: the manifest or Helm values that define it
 
-      If the variable is not set, add it under postBuild.substitute. Never shrink a
-      volume and never delete data to make room.
+      If VOLSYNC_CAPACITY is not set, add it under postBuild.substitute. If a Postgres
+      size is not set, add it under spec.values. Never shrink a volume and never delete
+      data to make room.
 
       Done when the PVC's status.capacity shows the new size.
 
@@ -161,7 +163,8 @@ profiles:
 
       Compare the container's memory over the last days with its limit. Growth or a
       spike that reached the limit: raise the limit to at most double. The value is in
-      the app's Helm values, or CNPG_MEMORY_LIMIT for Postgres (default 1Gi).
+      the app's Helm values, or resources.limits.memory in postgres.helm-release.yaml for
+      Postgres (default 1Gi).
 
       An OOM that happened once, long after the start, and has recovered still gets the
       higher limit, unless usage normally stays below half of it: then report
