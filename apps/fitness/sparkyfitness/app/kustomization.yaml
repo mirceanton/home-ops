@@ -6,7 +6,6 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./postgres.helm-release.yaml
-  - ./postgres-backup.yaml
   - ./keycloak-client.helm-release.yaml
   - ./external-secret.yaml
   - ./agentgateway.yaml
