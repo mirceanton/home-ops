@@ -1,0 +1,13 @@
+---
+#? One-off backup before the upgrade to PostgreSQL 19. Removing this file doesn't delete the backup from S3.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/postgresql.cnpg.io/backup_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: bookorbit-postgres-before-19
+spec:
+  cluster:
+    name: bookorbit-postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
