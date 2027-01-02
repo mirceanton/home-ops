@@ -4,6 +4,9 @@ apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakClient
 metadata:
   name: "${APP}"
+  annotations:
+    #? Deleting this would break the login, so it stays when an app moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   clusterRealmRef:
     #? homelab-utils = the Homelab realm on the utils Keycloak
