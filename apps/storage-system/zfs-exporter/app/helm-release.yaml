@@ -25,6 +25,13 @@ spec:
             image:
               repository: ghcr.io/pdf/zfs_exporter
               tag: v3.1.0@sha256:30a09606c4801215d97c497338ad865c9fd186d1b288bf175c679ca99ebe08fd
+            #? These flags replace the upstream defaults, so each list is the defaults plus the
+            #? properties our alerts and dashboard need: capacity for the pool, and
+            #? compressratio, usedbychildren and usedbysnapshots for the datasets.
+            args:
+              - --properties.pool=allocated,capacity,dedupratio,fragmentation,free,freeing,health,leaked,readonly,size
+              - --properties.dataset-filesystem=available,compressratio,logicalused,mountpoint,quota,referenced,used,usedbychildren,usedbydataset,usedbysnapshots,written
+              - --properties.dataset-volume=available,compressratio,logicalused,referenced,used,usedbychildren,usedbydataset,usedbysnapshots,volsize,written
             resources:
               requests:
                 cpu: 10m
