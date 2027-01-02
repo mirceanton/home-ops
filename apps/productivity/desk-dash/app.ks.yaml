@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: desk-dash
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  timeout: 15m
+  targetNamespace: productivity
+
+  path: ./apps/productivity/desk-dash/app
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  dependsOn:
+    - name: keycloak-homelab
+      namespace: security-system
+    # Provides the KeycloakUser mirk
+    - name: keycloak-homelab-users
+      namespace: security-system
+    # Provides the radicale-user-mirk secret
+    - name: radicale
+      namespace: productivity
