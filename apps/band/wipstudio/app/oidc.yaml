@@ -5,6 +5,9 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
   name: wipstudio-keycloak
+  annotations:
+    #? Keeps the login in place while it moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   endpoints:
     - fqdn:
@@ -16,6 +19,9 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: BackendTLSPolicy
 metadata:
   name: wipstudio-keycloak-tls
+  annotations:
+    #? Keeps the login in place while it moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   targetRefs:
     - group: gateway.envoyproxy.io
@@ -30,6 +36,9 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
   name: wipstudio-oidc
+  annotations:
+    #? Keeps the login in place while it moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
