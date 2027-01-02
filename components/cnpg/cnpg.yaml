@@ -6,6 +6,7 @@ metadata:
   name: ${APP}-postgres
   annotations:
     cnpg.io/skipEmptyWalArchiveCheck: enabled
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   instances: ${CNPG_REPLICAS:-1}
   # Keep in lockstep with the seed Job's image (seed.job.yaml) so the seeded
