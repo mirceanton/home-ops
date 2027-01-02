@@ -24,8 +24,10 @@ spec:
         containers:
           main:
             image:
-              repository: ghcr.io/langmail/caldav-mcp
-              tag: 3.1.1@sha256:7d7f93196c8a5979d61ddad1cec3594aed55d925946c92e86760ea443f04f1f1
+              # Fork of langmail/caldav-mcp: single occurrences, repeating and
+              # whole-day tasks. Go back to upstream once it has released them.
+              repository: ghcr.io/mirceanton/caldav-mcp
+              tag: 3.1.1-homelab.2@sha256:60cd4b6e8d180ba92fb24fa3ad81da0d44a316c9df368b90ad9d989531d2853b
             env:
               TZ: Europe/Bucharest
               CALDAV_BASE_URL: http://radicale.productivity.svc.cluster.local:5232
@@ -40,7 +42,7 @@ spec:
               MCP_AUTH_TOKEN:
                 valueFrom:
                   secretKeyRef: { name: caldav-mcp-token, key: MCP_AUTH_TOKEN }
-              # Refuses writes to events with attendees
+              # Refuses writes to events and tasks with attendees
               MCP_ACCESS: no-send
 
             probes:
