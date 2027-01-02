@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru-keycloak
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
+      ref:
+        tag: 0.3.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: miru
+    client:
+      name: Miru
+      description: Jellyfin Monitor
+      redirectPaths: [/api/v1/auth/oidc/callback]
+      directAccessGrants: false
+      serviceAccount: false
+    dashboard:
+      enabled: true
+      icon: https://raw.githubusercontent.com/hononeko/miru/2.11.0/web/static/favicon.svg
+    access:
+      enabled: true
+      group: media

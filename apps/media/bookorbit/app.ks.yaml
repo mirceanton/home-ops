@@ -16,9 +16,6 @@ spec:
     - ../../../../components/cnpg/
     - ../../../../components/volsync/
     - ../../../../components/nfs-scaler/
-    - ../../../../components/keycloak-client/
-    - ../../../../components/keycloak-access/
-    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -27,17 +24,9 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/booklore.webp"
-      KEYCLOAK_CLIENT_NAME: "BookOrbit"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Book Library"
-      KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_PUID: "568"
       VOLSYNC_PGID: "568"
-      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://books.home.mirceanton.com/*"]'
-      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://books.home.mirceanton.com"]'
-      KEYCLOAK_CLIENT_HOME_URL: "https://books.home.mirceanton.com"
 
   decryption: { provider: sops }
   dependsOn:

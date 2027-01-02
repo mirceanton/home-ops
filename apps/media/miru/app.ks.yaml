@@ -14,8 +14,6 @@ spec:
   path: ./apps/media/miru/app
   components:
     - ../../../../components/volsync/
-    - ../../../../components/keycloak-client/
-    - ../../../../components/keycloak-access/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -24,14 +22,6 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/hononeko/miru/2.11.0/web/static/favicon.svg"
-      KEYCLOAK_CLIENT_NAME: "Miru"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Jellyfin Monitor"
-      KEYCLOAK_ACCESS_GROUP: media
-      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://miru.home.mirceanton.com/api/v1/auth/oidc/callback"]'
-      KEYCLOAK_CLIENT_DIRECT_ACCESS_GRANTS: "false"
-      KEYCLOAK_CLIENT_SERVICE_ACCOUNTS: "false"
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_PUID: "10001"
       VOLSYNC_PGID: "10001"
