@@ -94,7 +94,7 @@ spec:
 
 - **Persistent data with backup** → add `components: [../../../../components/volsync/]` and add `dependsOn` entries for `external-secrets-operator-cluster-secret-store` (security-system), `volsync` (storage-system), and `openebs` (storage-system).
 - **Secrets via ExternalSecret** → add `dependsOn` for `external-secrets-operator-cluster-secret-store` (security-system).
-- **CNPG Postgres** → add `components: [../../../../components/cnpg/]` and relevant deps.
+- **CNPG Postgres** → add a `HelmRelease` for the `postgres` chart, like `apps/productivity/miniflux/app/postgres.helm-release.yaml`, and `dependsOn` entries for `cloudnative-pg-operator` (database-system), `cloudnative-pg-plugins` (database-system), and `external-secrets-operator-cluster-secret-store` (security-system). A new app has no backup to recover from, so set `bootstrap.mode: initdb` for its first deploy, and remove it once the first backup has completed.
 - **If no substitutions** → use `postBuild: substitute: {}`.
 
 ### 3c. `apps/<namespace>/<app-name>/app/oci-repository.yaml`

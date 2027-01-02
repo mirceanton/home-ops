@@ -7,8 +7,8 @@
 
 ## Infrastructure Patterns
 
-- **Managed Databases**: Dragonfly instances use the `dragonfly` Helm chart from `mirceanton/helm-charts`; CNPG/Postgres instances are typically injected via Kustomize components in `app.ks.yaml`.
-- **Configuration**: Use Flux `postBuild` variables within `app.ks.yaml` to configure these components.
+- **Managed Databases**: Dragonfly and CNPG/Postgres instances use the `dragonfly` and `postgres` Helm charts from `mirceanton/helm-charts`.
+- **Configuration**: Use Flux `postBuild` variables within `app.ks.yaml` to configure Kustomize components like `volsync`.
 
 ## Key Tasks
 

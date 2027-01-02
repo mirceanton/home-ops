@@ -33,13 +33,6 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track CNPG Cluster spec.imageName - a non-standard CRD field the built-in kubernetes manager doesn't recognize (it only matches image: inside standard workload container specs)",
-      "managerFilePatterns": ["/\\.yaml(?:\\.j2)?$/"],
-      "matchStrings": ["imageName:\\s*(?<depName>[^:\\s]+):(?<currentValue>\\S+)\\s"],
-      "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
       "description": "Track full image references (<image>:<tag>[@<digest>]) in fields no built-in manager parses, like image volumes and CNPG extensions (image.reference). Opt-in via a `# renovate: datasource=docker` comment on the line above. The shared `# renovate: depName=...` comment can't be used for these, as it captures the whole reference as the version",
       "managerFilePatterns": ["/\\.yaml(?:\\.j2)?$/"],
       "matchStrings": [
