@@ -1,0 +1,98 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: imap-mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: imap
+        static:
+          host: imap-mcp.ai.svc.cluster.local
+          port: 8080
+          path: /mcp
+          protocol: StreamableHTTP
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: imap-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: imap-mcp
+  backend:
+    # A search downloads up to 100 MB and parses it; large HTML mail alone can take over 30s.
+    http:
+      requestTimeout: 180s
+    auth:
+      secretRef:
+        name: imap-mcp-token
+        key: MCP_AUTH_TOKEN
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              ("mcp." + mcp.tool.target) in jwt.realm_access.roles ||
+              ("tool." + mcp.tool.target + "." + mcp.tool.name) in jwt.realm_access.roles
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: imap-mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      namespace: ai-system
+      sectionName: mcp
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/imap
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: imap-mcp
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: imap-mcp-host-rewrite
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: imap-mcp
+  traffic:
+    hostRewrite:
+      mode: Auto
+    timeouts:
+      request: 180s
+
+---
+# Reads a personal mailbox: mapped to NOBODY (no user, group or service account), and never to the
+# shared Paseo identity. It is meant for a separate, locked-down assistant that does not exist yet.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRole
+metadata:
+  name: agentgateway-mcp-imap
+spec:
+  clusterRealmRef: { name: homelab-utils }
+  name: mcp.imap
+  definition: { description: All tools of the imap MCP server (read-only mail) }
