@@ -12,7 +12,6 @@ spec:
 
   path: ./apps/media/immich/app
   components:
-    - ../../../../components/cnpg/
     - ../../../../components/volsync/
   sourceRef:
     kind: GitRepository
