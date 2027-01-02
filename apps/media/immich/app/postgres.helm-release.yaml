@@ -53,12 +53,15 @@ spec:
     database:
       extensions:
         - name: vector
+          version: "0.8.7"
         - name: vchord
+          version: "1.1.1"
         - name: cube
         - name: earthdistance
         - name: postgis
           version: "3.7.1"
         - name: timescaledb
+          ensure: absent
     managed:
       roles:
         - name: immich

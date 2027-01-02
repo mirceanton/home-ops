@@ -8,6 +8,7 @@ resources:
   - ./immich-ml.helm-release.yaml
   - ./dragonfly.helm-release.yaml
   - ./postgres.helm-release.yaml
+  - ./postgres-backup.yaml
   - ./keycloak-client.helm-release.yaml
   - ./cache.pvc.yaml
 
