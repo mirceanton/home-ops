@@ -20,6 +20,9 @@ spec:
   dependsOn:
     - name: keycloak-homelab
       namespace: security-system
+    # Provides the KeycloakUser mirk
+    - name: keycloak-homelab-users
+      namespace: security-system
     # Provides the radicale-user-mirk secret
     - name: radicale
       namespace: productivity

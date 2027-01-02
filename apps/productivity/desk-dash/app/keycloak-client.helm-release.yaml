@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
       ref:
-        tag: 0.2.0
+        tag: 0.3.0
       layerSelector:
         mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
         operation: copy
@@ -31,7 +31,8 @@ spec:
       icon: https://raw.githubusercontent.com/mirceanton/desk-dash/v0.1.0/internal/server/web/icon.svg
     access:
       enabled: true
-      group: desk-dash #? its own group, see ../keycloak-group.yaml
+      #? The app shows mirk's calendar to whoever opens it, so only this user gets in and no group.
+      users: ["mirk"]
     loginFlow:
       enabled: true
     gateway:
