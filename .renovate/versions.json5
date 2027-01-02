@@ -96,6 +96,33 @@
       "description": "Paseo and its agents (Claude Code, OpenCode, Codex) release almost daily, and every update restarts the pod, which stops the agents that are at work. Once a week is enough",
       "matchFileNames": ["apps/development/paseo/**"],
       "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "Only offer stable arr releases: image tags don't mark betas, GitHub releases do. No automerge, as some releases have no image",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/^ghcr\\.io/home-operations/(sonarr|radarr|prowlarr|lidarr)$/"],
+      "overrideDatasource": "github-releases",
+      "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)\\.\\d+$",
+      "versioning": "loose",
+      "ignoreUnstable": true,
+      "pinDigests": false,
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/sonarr"],
+      "overridePackageName": "Sonarr/Sonarr"
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/radarr"],
+      "overridePackageName": "Radarr/Radarr"
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/prowlarr"],
+      "overridePackageName": "Prowlarr/Prowlarr"
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/lidarr"],
+      "overridePackageName": "Lidarr/Lidarr"
     }
   ]
 }
