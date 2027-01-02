@@ -85,8 +85,8 @@ spec:
       request: 180s
 
 ---
-# Reads a personal mailbox: mapped to NOBODY (no user, group or service account), and never to the
-# shared Paseo identity. It is meant for a separate, locked-down assistant that does not exist yet.
+# Reads a personal mailbox, so no group gets it. Only the Paseo identity does
+# (apps/development/paseo/app/agentgateway.yaml), which every agent in that pod uses.
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrole_v1beta1.json
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakRole

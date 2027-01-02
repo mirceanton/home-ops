@@ -156,6 +156,19 @@ spec:
     name: mcp.home-assistant
 
 ---
+#! Reads mirk's mail. The model proxy is shared, so this is every agent in the pod, not only the personal workspace.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/keycloak.hostzero.com/keycloakrolemapping_v1beta1.json
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: paseo-agentgateway-mcp-imap
+spec:
+  subject:
+    serviceAccountRef: { name: paseo-agentgateway }
+  role:
+    name: mcp.imap
+
+---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/generators.external-secrets.io/password_v1alpha1.json
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
