@@ -28,7 +28,7 @@ spec:
       serviceAccount: false
     dashboard:
       enabled: true
-      icon: https://raw.githubusercontent.com/hononeko/miru/2.11.0/web/static/favicon.svg
+      icon: https://raw.githubusercontent.com/hononeko/miru/2.12.0/web/static/favicon.svg
     access:
       enabled: true
       group: media
