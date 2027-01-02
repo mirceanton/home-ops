@@ -23,19 +23,6 @@ spec:
     substitute:
       APP: *app
 
-  #? Keeps the live database when it moves from the cnpg component to the postgres chart.
-  patches:
-    - target: { kind: Cluster|Database|ObjectStore|ScheduledBackup }
-      patch: &keep |
-        apiVersion: any
-        kind: any
-        metadata:
-          name: any
-          annotations:
-            kustomize.toolkit.fluxcd.io/prune: disabled
-    - target: { kind: ExternalSecret, name: .*-cnpg-backup }
-      patch: *keep
-
   dependsOn:
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system

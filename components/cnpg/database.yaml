@@ -4,6 +4,8 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: ${APP}
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   name: ${APP}
   owner: ${APP}
