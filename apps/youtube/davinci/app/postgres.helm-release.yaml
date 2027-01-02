@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: davinci-postgres
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/postgres
+      ref:
+        tag: 0.1.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: davinci
+    image:
+      repository: ghcr.io/cloudnative-pg/postgresql
+      tag: 18.7-minimal-trixie
+    managed:
+      services:
+        additional:
+          - selectorType: rw
+            serviceTemplate:
+              metadata:
+                name: davinci-postgres-lb
+                annotations:
+                  lbipam.cilium.io/ips: 10.0.10.251
+                  external-dns.kubernetes.io/hostname: davinci-pg.home.mirceanton.com
+              spec:
+                type: LoadBalancer
