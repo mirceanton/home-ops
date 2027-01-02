@@ -68,7 +68,7 @@ spec:
     redirectURL: ${OIDC_REDIRECT_URL:-"https://${APP}.home.mirceanton.com/oauth2/callback"}
     logoutPath: ${OIDC_LOGOUT_PATH:-"/oauth2/logout"}
     #? Forward the access token as an Authorization: Bearer header so the jwt stage below can verify it
-    #? (forwardIDToken is a known no-op, see apps/finance/firefly/app/oidc.yaml).
+    #? (forwardIDToken is a known no-op: https://github.com/envoyproxy/gateway/issues/9082).
     forwardAccessToken: true
 
   #? Verify the access token against Keycloak's JWKS so the claims checked below can be trusted.
