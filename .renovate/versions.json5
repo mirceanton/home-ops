@@ -96,6 +96,33 @@
       "description": "Paseo and its agents (Claude Code, OpenCode, Codex) release almost daily, and every update restarts the pod, which stops the agents that are at work. Once a week is enough",
       "matchFileNames": ["apps/development/paseo/**"],
       "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "home-operations arr images follow upstream's develop branch and their tags don't say which builds are betas, so look versions up in the upstream GitHub releases, where betas are flagged as pre-releases and ignoreUnstable skips them. Uses x.y.z tags because the exact x.y.z.build of a stable release often has no image. Never automerge: some releases have no image at all, and Renovate doesn't check",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/^ghcr\\.io/home-operations/(sonarr|radarr|prowlarr|lidarr)$/"],
+      "overrideDatasource": "github-releases",
+      "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)\\.\\d+$",
+      "versioning": "loose",
+      "ignoreUnstable": true,
+      "pinDigests": false,
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/sonarr"],
+      "overridePackageName": "Sonarr/Sonarr"
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/radarr"],
+      "overridePackageName": "Radarr/Radarr"
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/prowlarr"],
+      "overridePackageName": "Prowlarr/Prowlarr"
+    },
+    {
+      "matchPackageNames": ["ghcr.io/home-operations/lidarr"],
+      "overridePackageName": "Lidarr/Lidarr"
     }
   ]
 }
