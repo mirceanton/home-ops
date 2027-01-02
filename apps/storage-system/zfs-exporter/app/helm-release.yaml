@@ -24,7 +24,7 @@ spec:
           zfs-exporter:
             image:
               repository: ghcr.io/pdf/zfs_exporter
-              tag: v2.5.2@sha256:4a32a55665c5ebe54131adb735bdd9fdbc8f55df660b3d6a0390758b69f1c45d
+              tag: v3.1.0@sha256:30a09606c4801215d97c497338ad865c9fd186d1b288bf175c679ca99ebe08fd
             resources:
               requests:
                 cpu: 10m
