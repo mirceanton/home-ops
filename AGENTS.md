@@ -41,16 +41,17 @@ This repository manages the home cluster.
 Every Keycloak-backed app can be restricted to chosen users. Each app has a client role `access`; one `KeycloakGroup`
 per namespace bundles the `access` role of every app in it; Mircea assigns users to groups in the Keycloak UI.
 
-- Add `components/keycloak-access/` and `KEYCLOAK_ACCESS_GROUP: <group>` to the app's `app.ks.yaml`, and make it depend
-  on `keycloak-homelab` in `security-system`.
+- Each app's client, role and login come from the `keycloak-client` Helm chart (`mirceanton/helm-charts`), in
+  `app/keycloak-client.helm-release.yaml`. Set `access.enabled` and `access.group: <group>`, and make the app's Flux
+  `Kustomization` depend on `keycloak-homelab` in `security-system`.
 - The group lives in `apps/<namespace>/keycloak-group.yaml` and is included in the namespace-level kustomization.
   Install the Keycloak operator CRDs from `bootstrap/crds/helmfile.yaml` before Flux reconciles a fresh cluster.
   The prune-disabled annotation preserves group resources and memberships when Flux ownership changes.
-- Enforcement: apps behind `components/oidc` are checked at the gateway (`resource_access.<app>.roles` in the access
+- Enforcement: apps with `gateway.enabled` are checked at the gateway (`resource_access.<app>.roles` in the access
   token). Native-OIDC apps check the `groups` claim where the app can deny login (Grafana, Home Assistant).
 - Access is the client role; the group only grants it. Full flow, resource names and checklists:
   `.agents/skills/keycloak-access.md`.
 
 ## Dashboard catalogue
 
-App clients are hidden from the dashboard by default. Opt user-facing applications in with `KEYCLOAK_DASHBOARD_ENABLED: '"true"'` (the embedded quotes preserve the Keycloak string attribute through Flux substitution). The shared client component writes `dashboard.enabled` and `dashboard.icon` (from `KEYCLOAK_DASHBOARD_ICON`); these affect presentation only. Leave service clients and the dashboard itself hidden. When patching client attributes, patch individual keys so visibility metadata is retained.
+App clients are hidden from the dashboard by default. Opt user-facing applications in with `dashboard.enabled: true` and `dashboard.icon` in the `keycloak-client` chart values. They only affect presentation. Leave service clients and the dashboard itself hidden. Set other client attributes under `client.definition.attributes`; the chart merges them with these.
