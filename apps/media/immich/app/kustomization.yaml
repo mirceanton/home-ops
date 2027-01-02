@@ -7,6 +7,7 @@ resources:
   - ./immich-server.helm-release.yaml
   - ./immich-ml.helm-release.yaml
   - ./dragonfly.helm-release.yaml
+  - ./keycloak-client.helm-release.yaml
   - ./cache.pvc.yaml
 
 patchesStrategicMerge:

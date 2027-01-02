@@ -12,12 +12,9 @@ spec:
   targetNamespace: media
 
   path: ./apps/media/navidrome/app
-  # Catalogue access roles only; authentication remains local to the app.
   components:
     - ../../../../components/volsync/
     - ../../../../components/nfs-scaler/
-    - ../../../../components/keycloak-client/
-    - ../../../../components/keycloak-access/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -26,11 +23,6 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/navidrome.webp"
-      KEYCLOAK_CLIENT_NAME: "Navidrome"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Music Server"
-      KEYCLOAK_ACCESS_GROUP: media
       VOLSYNC_CAPACITY: 1Gi
       VOLSYNC_PUID: "568"
       VOLSYNC_PGID: "568"
