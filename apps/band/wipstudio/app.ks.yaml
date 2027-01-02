@@ -11,7 +11,6 @@ spec:
   targetNamespace: band
   path: ./apps/band/wipstudio/app
   components:
-    - ../../../../components/cnpg/
     - ../../../../components/volsync/
   sourceRef:
     kind: GitRepository
