@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
+  - ./keycloak-client.helm-release.yaml
