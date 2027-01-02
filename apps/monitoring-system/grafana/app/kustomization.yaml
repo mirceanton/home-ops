@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - ./grafana.yaml
+  - ./keycloak-client.helm-release.yaml
   - ./external-secret.yaml
   - ./data-sources.yaml
   - ./service-monitor.yaml
