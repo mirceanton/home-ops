@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: keycloak-dashboard-keycloak
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
+      ref:
+        tag: 0.3.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: keycloak-dashboard
+    app:
+      host: home.mirceanton.com
+    client:
+      name: Homelab
+      description: App Dashboard
+      redirectPaths: [/auth/callback]
+      directAccessGrants: false
+      serviceAccount: false
+      #? Keycloak's basic scope supplies the access-token sub claim required by the dashboard.
+      defaultScopes: [basic, profile, email, roles]
+      definition:
+        fullScopeAllowed: true
+        attributes:
+          post.logout.redirect.uris: https://home.mirceanton.com/
+    dashboard:
+      enabled: false #? The launcher must not link to itself.
+      icon: https://home.mirceanton.com/favicon.svg
