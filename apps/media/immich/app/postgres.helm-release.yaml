@@ -22,46 +22,39 @@ spec:
     nameOverride: immich
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 18.7-minimal-trixie
+      tag: 19.0-minimal-trixie
     postgresql:
       shared_preload_libraries:
         - "vchord.so"
-        - "timescaledb"
       parameters:
-        timescaledb.telemetry_level: "off"
         max_locks_per_transaction: "128"
       extensions:
         - name: pgvector
           image:
             # renovate: datasource=docker
-            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
+            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-19-trixie
         - name: postgis
           ld_library_path: [system]
           image:
             # renovate: datasource=docker
-            reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.1-18-trixie
+            reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.1-19-trixie
         - name: vchord
           image:
             # renovate: datasource=docker
-            reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1@sha256:bdea43bed2a414e21bbf71767bf6f0739747ac480b267b51772dc214ac28dcb3
-          dynamic_library_path: ["/usr/lib/postgresql/18/lib"]
-          extension_control_path: ["/usr/share/postgresql/18/"]
-        - name: timescaledb
-          image:
-            # renovate: datasource=docker
-            reference: ghcr.io/shusaan/timescaledb-testing:2.24.0-18-trixie@sha256:dae25c2dde06455214ac5553b51d3ef2d48fe84795c2cfa48c51c6e15877044e
+            reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19@sha256:b153163e0c6d131f946849c9fb18b4e40bd5da375d83585a0bcc45af84c0893f
     database:
       extensions:
         - name: vector
           version: "0.8.7"
         - name: vchord
-          version: "1.1.1"
+          version: "1.5.0"
         - name: cube
         - name: earthdistance
         - name: postgis
           version: "3.7.1"
-        - name: timescaledb
-          ensure: absent
+    backup:
+      #? A major upgrade starts a new database system, so its backups need their own folder.
+      serverName: immich-postgres-19
     managed:
       roles:
         - name: immich
