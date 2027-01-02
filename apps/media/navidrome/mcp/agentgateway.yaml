@@ -1,5 +1,5 @@
 ---
-# Service-account route (Hermes): the caller authenticates to the gateway with
+# Service-account route (Paseo): the caller authenticates to the gateway with
 # its Keycloak JWT as usual and sends its own Navidrome API key (nds_...) in
 # x-upstream-authorization; the transformation below moves that key into
 # Authorization for subsonic-mcp. There is no shared key: a call without the

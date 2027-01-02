@@ -1,5 +1,5 @@
 ---
-# Service-account route (Hermes): the caller authenticates to the gateway with
+# Service-account route (Paseo): the caller authenticates to the gateway with
 # its Keycloak JWT as usual and sends its own Firefly PAT in
 # x-upstream-authorization; the transformation below moves that PAT into
 # Authorization for fireflyiii-mcp. There is no shared token: a call without
