@@ -63,3 +63,6 @@ spec:
         - name: immich
           ensure: present
           login: true
+    bootstrap:
+      recovery:
+        serverName: immich-postgres-19
