@@ -22,4 +22,4 @@ spec:
     nameOverride: wipstudio
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 18.7-minimal-trixie
+      tag: 19.0-minimal-trixie
