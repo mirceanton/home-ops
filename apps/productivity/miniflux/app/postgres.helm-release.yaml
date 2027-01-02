@@ -26,3 +26,6 @@ spec:
     backup:
       #? A major upgrade starts a new database system, so its backups need their own folder.
       serverName: miniflux-postgres-19
+    bootstrap:
+      recovery:
+        serverName: miniflux-postgres-19
