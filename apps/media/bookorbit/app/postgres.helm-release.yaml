@@ -22,15 +22,18 @@ spec:
     nameOverride: bookorbit
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 18.7-minimal-trixie
+      tag: 19.0-minimal-trixie
     postgresql:
       extensions:
         - name: pgvector
           image:
             # renovate: datasource=docker
-            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
+            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-19-trixie
     database:
       extensions:
         - name: vector
         - name: pg_trgm
         - name: uuid-ossp
+    backup:
+      #? A major upgrade starts a new database system, so its backups need their own folder.
+      serverName: bookorbit-postgres-19
