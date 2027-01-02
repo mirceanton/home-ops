@@ -13,7 +13,6 @@ spec:
 
   path: ./apps/media/bookorbit/app
   components:
-    - ../../../../components/cnpg/
     - ../../../../components/volsync/
     - ../../../../components/nfs-scaler/
   sourceRef:

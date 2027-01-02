@@ -5,8 +5,6 @@ kind: Kustomization
 resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
+  - ./postgres.helm-release.yaml
   - ./keycloak-client.helm-release.yaml
   - ./external-secret.yaml
-
-patchesStrategicMerge:
-  - ./patches/cnpg.yaml
