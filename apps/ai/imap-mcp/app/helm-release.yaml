@@ -1,0 +1,97 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app imap-mcp
+spec:
+  interval: 30m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.5.2
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+
+  values:
+    fullnameOverride: *app
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      imap-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/mirceanton/smtp-mcp
+              tag: 0.2.0
+            command: [imap-mcp]
+            envFrom:
+              - secretRef: { name: imap-mcp-credentials }
+            env:
+              MCP_AUTH_TOKEN:
+                valueFrom:
+                  secretKeyRef: { name: imap-mcp-token, key: MCP_AUTH_TOKEN }
+              IMAP_HOST: imap.migadu.com
+              IMAP_PORT: "993"
+              # Agent mail must not be readable back. Both addresses smtp-mcp sends as, now or later.
+              IMAP_HIDDEN_SENDERS: '["agents@mirceanton.com","agents.bot@mirceanton.com"]'
+              LOG_LEVEL: INFO
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: 8080 }
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: 8080 }
+                  failureThreshold: 30
+                  periodSeconds: 2
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                # Messages of up to 15 MB are parsed in memory: about 250Mi for one search,
+                # 600Mi for three at once.
+                memory: 1Gi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      app:
+        controller: imap-mcp
+        ports:
+          http:
+            port: 8080
+
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

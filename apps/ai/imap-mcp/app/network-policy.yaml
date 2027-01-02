@@ -1,0 +1,43 @@
+---
+# The pod holds a mailbox password: only AgentGateway may connect, and it may only reach Migadu's IMAP.
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: imap-mcp
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: imap-mcp
+      app.kubernetes.io/controller: imap-mcp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ai-system
+            gateway.networking.k8s.io/gateway-name: agentgateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # The cluster.local pattern allows the search-domain probes.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchName: imap.migadu.com
+              - matchPattern: "**.cluster.local"
+    - toFQDNs:
+        - matchName: imap.migadu.com
+      toPorts:
+        - ports:
+            - port: "993"
+              protocol: TCP
