@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: wordcraft-keycloak
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
+      ref:
+        tag: 0.3.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: wordcraft
+    app:
+      host: office.home.mirceanton.com
+      path: /word
+    client:
+      name: WordCraft
+      description: Document Editor
+    dashboard:
+      enabled: true
+      icon: https://raw.githubusercontent.com/storytold/wordcraft/c658b7a3bab2cc7eca452772ea9c31be9322897b/assets/app-icon/hicolor/128x128/apps/ai.storyteller.wordcraft.png
+    access:
+      enabled: true
+      group: office
+    loginFlow:
+      enabled: true
+    gateway:
+      enabled: true

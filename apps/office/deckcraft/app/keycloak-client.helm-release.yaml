@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: deckcraft-keycloak
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
+      ref:
+        tag: 0.3.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: deckcraft
+    app:
+      host: office.home.mirceanton.com
+      path: /powerpoint
+    client:
+      name: DeckCraft
+      description: Presentation Editor
+    dashboard:
+      enabled: true
+      icon: https://raw.githubusercontent.com/storytold/slidecraft/053061d820d1b5d1a029e56173d884587eb89348/assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png
+    access:
+      enabled: true
+      group: office
+    loginFlow:
+      enabled: true
+    gateway:
+      enabled: true
