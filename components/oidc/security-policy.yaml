@@ -4,6 +4,9 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
   name: "${APP}-keycloak"
+  annotations:
+    #? Deleting this would break the login, so it stays when an app moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   endpoints:
     - fqdn:
@@ -15,6 +18,9 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: BackendTLSPolicy
 metadata:
   name: "${APP}-keycloak-tls"
+  annotations:
+    #? Deleting this would break the login, so it stays when an app moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   targetRefs:
     - group: gateway.envoyproxy.io
@@ -29,6 +35,9 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
   name: "${APP}-oidc"
+  annotations:
+    #? Deleting this would break the login, so it stays when an app moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io

@@ -9,6 +9,9 @@ apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakAuthenticationFlow
 metadata:
   name: "${APP}-browser"
+  annotations:
+    #? Deleting this would break the login, so it stays when an app moves to the keycloak-client chart.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   clusterRealmRef:
     name: ${KEYCLOAK_REALM:-homelab-utils}
