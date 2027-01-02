@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: wipstudio-keycloak
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
+      ref:
+        tag: 0.3.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: wipstudio
+    app:
+      host: studio.home.mirceanton.com
+    client:
+      name: WIP Studio
+      description: Music Workspace
+      #? The gateway and the app each log in with this client.
+      redirectPaths: [/oauth2/callback, /api/auth/oauth2/callback/keycloak]
+    dashboard:
+      enabled: true
+      icon: https://raw.githubusercontent.com/mirceanton/wipstudio/f0cb1ed5582b2839a63112895b4d1d436ea11560/app/icon0.svg
+    access:
+      enabled: true
+      group: band
+    loginFlow:
+      enabled: true
+    gateway:
+      enabled: true
