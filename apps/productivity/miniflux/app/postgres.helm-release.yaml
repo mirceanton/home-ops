@@ -22,4 +22,7 @@ spec:
     nameOverride: miniflux
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 18.7-minimal-trixie
+      tag: 19.0-minimal-trixie
+    backup:
+      #? A major upgrade starts a new database system, so its backups need their own folder.
+      serverName: miniflux-postgres-19
