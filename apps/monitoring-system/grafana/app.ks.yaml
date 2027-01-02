@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app grafana
+  name: grafana
 spec:
   interval: 10m
   prune: true
@@ -11,26 +11,10 @@ spec:
   targetNamespace: monitoring-system
 
   path: ./apps/monitoring-system/grafana/app
-  components:
-    - ../../../../components/keycloak-client/
-    - ../../../../components/keycloak-access/
-    - ../../../../components/keycloak-access-flow/
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-
-  postBuild:
-    substitute:
-      APP: *app
-      KEYCLOAK_DASHBOARD_ENABLED: '"true"'
-      KEYCLOAK_DASHBOARD_ICON: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/webp/grafana.webp"
-      KEYCLOAK_CLIENT_NAME: "Grafana"
-      KEYCLOAK_CLIENT_DESCRIPTION: "Monitoring Dashboard"
-      KEYCLOAK_ACCESS_GROUP: monitoring
-      KEYCLOAK_CLIENT_REDIRECT_URLS: '["https://grafana.home.mirceanton.com/*"]'
-      KEYCLOAK_CLIENT_WEB_ORIGINS: '["https://grafana.home.mirceanton.com"]'
-      KEYCLOAK_CLIENT_HOME_URL: "https://grafana.home.mirceanton.com"
 
   dependsOn:
     #? wait for the secret store to be ready

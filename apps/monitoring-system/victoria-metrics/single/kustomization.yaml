@@ -8,3 +8,4 @@ resources:
   - ./vmalert.yaml
   - ./vmalertmanager.yaml
   - ./routes.yaml
+  - ./keycloak-client.helm-release.yaml
