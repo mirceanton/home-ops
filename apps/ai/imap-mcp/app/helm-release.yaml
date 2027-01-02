@@ -6,9 +6,15 @@ metadata:
   name: &app imap-mcp
 spec:
   interval: 30m
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: imap-mcp
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.5.2
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
 
   values:
     fullnameOverride: *app
