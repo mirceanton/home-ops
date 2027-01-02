@@ -14,7 +14,6 @@ spec:
   path: ./apps/fitness/sparkyfitness/app
   components:
     - ../../../../components/volsync/
-    - ../../../../components/cnpg/
   sourceRef:
     kind: GitRepository
     name: flux-system
