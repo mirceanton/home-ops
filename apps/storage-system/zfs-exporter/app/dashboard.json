@@ -1105,7 +1105,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "zfs_dataset_compression_ratio{pool=~\"$pool\", name!~\".*@.*\"}",
+          "expr": "1 / zfs_dataset_compression_ratio{pool=~\"$pool\", name!~\".*@.*\"}",
           "legendFormat": "{{ name }}",
           "refId": "A"
         }
