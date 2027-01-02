@@ -11,6 +11,14 @@ resources:
   - ./keycloak-client.helm-release.yaml
   - ./cache.pvc.yaml
 
+#? Only for the move to the postgres chart; remove together with the cnpg component. Flux can apply this directory once
+#? while app.ks.yaml still includes the component, and the database would lose its extensions. Without it, these match nothing.
+patches:
+  - path: ./patches/cnpg.yaml
+    target: { kind: Cluster, group: postgresql.cnpg.io }
+  - path: ./patches/cnpg-database.yaml
+    target: { kind: Database, group: postgresql.cnpg.io }
+
 configMapGenerator:
   - name: immich-config-template
     files:
